@@ -646,6 +646,36 @@ const limitFrom =
 // The paths of better-auth's own rules for sign-in and for the endpoints that send mail.
 // The first matching key wins, so the magic link paths come before /sign-in/*. A `*` does
 // not cross a `/`: `/sign-in*` would miss `/sign-in/email`.
+
+// Fired when a session is created — the funnel every sign-in method passes through.
+// The api's audit log listens here; a listener that throws is logged, never fails the
+// sign-in.
+type SessionCreatedListener = (session: {
+  userId: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+}) => Promise<void>;
+
+const sessionCreatedListeners: SessionCreatedListener[] = [];
+
+export function onSessionCreated(listener: SessionCreatedListener): void {
+  sessionCreatedListeners.push(listener);
+}
+
+async function fireSessionCreated(session: {
+  userId: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+}): Promise<void> {
+  for (const listener of sessionCreatedListeners) {
+    try {
+      await listener(session);
+    } catch (error) {
+      console.error('[auth] session-created listener failed:', error);
+    }
+  }
+}
+
 export const authRateLimitRules = {
   '/sign-in/magic-link*': limitFrom('magicLinkRateLimit'),
   '/magic-link/verify*': limitFrom('magicLinkRateLimit'),
@@ -973,6 +1003,9 @@ function createAuth() {
                 message: 'This account is deactivated',
               });
             }
+          },
+          after: async (session) => {
+            await fireSessionCreated(session);
           },
         },
       },

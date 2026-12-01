@@ -4,6 +4,7 @@ import { dispatchInvocations } from '#modules/agents/invocation/service';
 import { pruneAgentTraces } from '#modules/agents/core/runtime/trace-retention';
 import { sweepStaleIssues } from '#modules/issues/auto-archive';
 import { sweepExpiredShares } from '#modules/share/service';
+import { sweepAuditLog } from './pro/audit-log';
 
 // The api's background jobs, started by index.ts rather than assembled into the app,
 // so importing the app in a test starts nothing. Several api replicas run them without
@@ -26,6 +27,7 @@ export function startBackgroundJobs(): void {
   // token away; once a minute keeps the stored state close to what users see.
   startLoop('share-expiry', expireShares, (jobs) => minutes(jobs.sweeps.shareExpiryMinutes));
   startLoop('agent-traces', pruneTraces, (jobs) => minutes(jobs.sweeps.tracePruneMinutes));
+  startLoop('audit-log', pruneAuditLog, () => 24 * 60 * 60_000);
 }
 
 function minutes(value: number): number {
@@ -35,6 +37,17 @@ function minutes(value: number): number {
 async function autoArchive(): Promise<void> {
   const archived = await sweepStaleIssues();
   if (archived > 0) console.log(`[background] auto-archived ${archived} stale issues`);
+}
+
+// Audit rows are append-only but for the retention sweep: rows older than
+// AUDIT_LOG_RETENTION_DAYS (90 by default) are deleted once a day.
+async function pruneAuditLog(): Promise<void> {
+  const days = Number(process.env.AUDIT_LOG_RETENTION_DAYS ?? 90);
+  const deleted = await sweepAuditLog(days).catch((error: unknown) => {
+    console.error('[background] audit-log sweep failed:', error);
+    return 0;
+  });
+  if (deleted > 0) console.log(`[background] deleted ${deleted} expired audit rows`);
 }
 
 async function expireShares(): Promise<void> {
