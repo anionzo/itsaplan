@@ -129,3 +129,9 @@ Gotchas: api suite runs `--parallel=5 --no-isolate` dropping/recreating per-work
 — nothing may be connected to the test DB at suite start; never run two api suites at
 once. `bunfig.toml` preload in apps/api installs test-time defaults (credential checks
 answer "unknown", cheap scrypt) — our installers must not fight the preload.
+
+## Dev server access over Tailscale (hard-won)
+
+Next dev refuses non-localhost origins: pages render but never hydrate (clicks dead,
+forms submit natively, no errors shown). Fix: `export DEV_ALLOWED_ORIGINS=<tailscale-ip>`
+before `bunx next dev`. Symptom in log: Next prints the `allowedDevOrigins` hint.
