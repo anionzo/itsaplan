@@ -125,8 +125,7 @@ describe('forms', () => {
 
     // The issue exists in the project, titled by the first text answer.
     const board = await asOwner.projects({ projectKey: 'MKT' }).issues.get();
-    const items = board.data!.items ?? board.data!;
-    const filed = (Array.isArray(items) ? items : []).find((row: { title: string }) =>
+    const filed = (Array.isArray(board.data) ? board.data : []).find((row: { title: string }) =>
       row.title.includes('export is broken'),
     );
     expect(filed).toBeDefined();

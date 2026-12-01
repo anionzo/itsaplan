@@ -152,16 +152,19 @@ export const proEmailDomainRoutes = new Elysia({
   .delete(
     '/workspaces/:workspaceId/email-domains/:domainId',
     async ({ standing, params }) => {
-      const rows = await db
-        .delete(workspaceEmailDomain)
+      const existing = await db
+        .select()
+        .from(workspaceEmailDomain)
         .where(
           and(
             eq(workspaceEmailDomain.id, params.domainId),
             eq(workspaceEmailDomain.workspaceId, standing.workspaceId),
           ),
-        )
-        .returning();
-      if (rows.length === 0) throw new HttpError(404, 'Domain not found');
+        );
+      if (existing.length === 0) throw new HttpError(404, 'Domain not found');
+      const { assertNoSsoProviderDependsOn } = await import('./sso');
+      await assertNoSsoProviderDependsOn(standing.workspaceId, existing[0].domain);
+      await db.delete(workspaceEmailDomain).where(eq(workspaceEmailDomain.id, params.domainId));
       return noContent();
     },
     {

@@ -17,6 +17,7 @@
     "@better-auth/mcp": "1.7.16",
     "@better-auth/oauth-provider": "1.7.16",
     "@better-auth/passkey": "1.7.16",
+    "@better-auth/sso": "1.7.16",
     "@repo/crypto": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/mailer": "workspace:*",

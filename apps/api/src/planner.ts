@@ -40,6 +40,7 @@ import { settingsRoutes } from './modules/settings';
 import { godRoutes } from './modules/god';
 import { proWorkspaceRoutes } from './pro/workspaces';
 import { proEmailDomainRoutes } from './pro/email-domains';
+import { proSsoRoutes } from './pro/sso';
 import { proAgentBudgetRoutes } from './pro/agent-budgets';
 import { proHttpToolRoutes } from './pro/http-tools';
 import { proWorkspaceDashboardRoutes } from './pro/workspace-dashboard';
@@ -142,6 +143,7 @@ export const planner = new Elysia({ name: 'planner' })
   // installers stay in pro/index.ts, which nothing in this chain imports.
   .use(proWorkspaceRoutes)
   .use(proEmailDomainRoutes)
+  .use(proSsoRoutes)
   .use(proAgentBudgetRoutes)
   .use(proHttpToolRoutes)
   .use(proWorkspaceDashboardRoutes)

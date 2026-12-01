@@ -13,6 +13,7 @@ import { createAuthMiddleware, APIError } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { passkey } from '@better-auth/passkey';
 import { apiKey } from '@better-auth/api-key';
+import { sso } from '@better-auth/sso';
 import { mcp } from '@better-auth/mcp';
 import {
   oauthProviderAuthServerMetadata,
@@ -37,6 +38,7 @@ import {
 } from './instance';
 import { emailLocale, sendAuthEmail } from './mail';
 import { readAuthExtensions } from './extensions';
+export { extendAuth } from './extensions';
 import { trustedOrigins } from './origins';
 
 export { trustedOrigins };
@@ -714,6 +716,7 @@ function createAuth() {
         oauthAccessToken: schema.oauthAccessToken,
         oauthConsent: schema.oauthConsent,
         oauthClientAssertion: schema.oauthClientAssertion,
+        ssoProvider: schema.ssoProvider,
         ...extensions.schema,
       },
     }),
@@ -1026,6 +1029,11 @@ function createAuth() {
       // enableSessionForAPIKeys makes a request carrying an `x-api-key` header resolve
       // to the key owner's session, so getSession (and every planner guard built on it)
       // accepts API keys without any change in apps/api.
+      // Runtime-registered SAML/OIDC single sign-on providers, one row per
+      // connection in the `ssoProvider` table. Workspace owners register them
+      // through the api's pro routes, which guard registration behind a verified
+      // email domain — the mutation endpoints are disabled for direct client use.
+      sso({ domainVerification: { enabled: true } }),
       apiKey({
         enableSessionForAPIKeys: true,
         // Brand prefix so a leaked key is identifiable by secret scanners and in logs.

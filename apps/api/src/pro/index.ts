@@ -1,4 +1,4 @@
-import { setWorkspaceScim } from '@repo/auth';
+import { setWorkspaceScim, extendAuth } from '@repo/auth';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
 import { installScheduleIssueEvents } from './schedule-issue-events';
 import { installEmailDomainPolicies } from './email-domains';
@@ -11,6 +11,12 @@ import { installAuditLog } from './audit-log';
 // puts the registrations before the planner chain composes. CE's test suite asserts
 // CE defaults (one workspace per person), so the installers run only outside tests —
 // a test of fork behavior calls the installer itself, as CE's own seam tests do.
+// SSO provider mutation endpoints answer only through the pro routes, which gate on
+// workspace ownership and a verified domain. Server-side auth.api calls still pass.
+extendAuth({
+  disabledPaths: ['/sso/register', '/sso/update-provider', '/sso/delete-provider'],
+});
+
 if (process.env.NODE_ENV !== 'test') {
   setOwnedWorkspaceLimit(0);
   setWorkspaceScim(true);
