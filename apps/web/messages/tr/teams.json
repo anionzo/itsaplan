@@ -794,6 +794,12 @@
   "workspace": {
     "rail": "Çalışma Alanları",
     "create": "Yeni çalışma alanı",
+    "createDialog": {
+      "name": "Workspace name",
+      "nameRequired": "Enter a workspace name.",
+      "submit": "Create workspace",
+      "created": "Workspace created"
+    },
     "createUnavailableTitle": "Daha fazla çalışma alanı",
     "createUnavailableHint": "Kişi başına daha fazla çalışma alanı Cloud ve Pro sürümlerinde mevcuttur.",
     "general": "Genel",
@@ -858,7 +864,14 @@
       "removeAction": "Yöneticiyi kaldır",
       "removeTitle": "{name} yöneticilikten çıkarılsın mı?",
       "removeDescription": "Takımlarında kalırlar ancak çalışma alanını yönetemezler.",
-      "removed": "{name} artık yönetici değil"
+      "removed": "{name} artık yönetici değil",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "Hand the workspace to one of its admins. You stay on as an admin.",
+      "transferAction": "Transfer ownership",
+      "transferConfirmTitle": "Transfer the workspace to {name}?",
+      "transferConfirmDescription": "You become an admin. Only they can transfer it back.",
+      "transferred": "{name} now owns the workspace",
+      "noAdmins": "Add an admin first — only an admin can take over the workspace."
     },
     "scim": {
       "title": "SCIM",

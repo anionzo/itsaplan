@@ -1,0 +1,14 @@
+import { setOwnedWorkspaceLimit } from '#shared/limits';
+import { planner } from '../planner';
+import { proWorkspaceRoutes } from './workspaces';
+
+// The fork's extension root: every seam installer and route module of this build
+// installs from here. app.ts imports this module once, and module evaluation order
+// puts the registrations before the planner chain composes. CE's test suite asserts
+// CE defaults (one workspace per person), so the installers run only outside tests —
+// a test of fork behavior calls the installer itself, as CE's own seam tests do.
+if (process.env.NODE_ENV !== 'test') {
+  setOwnedWorkspaceLimit(0);
+}
+
+planner.use(proWorkspaceRoutes);

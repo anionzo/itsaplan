@@ -794,6 +794,12 @@
   "workspace": {
     "rail": "Espacios de trabajo",
     "create": "Nuevo espacio de trabajo",
+    "createDialog": {
+      "name": "Workspace name",
+      "nameRequired": "Enter a workspace name.",
+      "submit": "Create workspace",
+      "created": "Workspace created"
+    },
     "createUnavailableTitle": "Más espacios de trabajo",
     "createUnavailableHint": "Más espacios de trabajo por persona están disponibles en Cloud y en Pro autoalojado.",
     "general": "General",
@@ -858,7 +864,14 @@
       "removeAction": "Quitar administrador",
       "removeTitle": "¿Quitar a {name} como administrador?",
       "removeDescription": "Seguirá en sus equipos, pero no podrá gestionar el espacio de trabajo.",
-      "removed": "{name} ya no es administrador"
+      "removed": "{name} ya no es administrador",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "Hand the workspace to one of its admins. You stay on as an admin.",
+      "transferAction": "Transfer ownership",
+      "transferConfirmTitle": "Transfer the workspace to {name}?",
+      "transferConfirmDescription": "You become an admin. Only they can transfer it back.",
+      "transferred": "{name} now owns the workspace",
+      "noAdmins": "Add an admin first — only an admin can take over the workspace."
     },
     "scim": {
       "title": "SCIM",

@@ -1,7 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addWorkspaceAdmin,
+  createWorkspace,
   createWorkspaceScimToken,
+  transferWorkspace,
   deleteWorkspace,
   getWorkspace,
   getWorkspaceScim,
@@ -32,6 +34,29 @@ export function useWorkspaceQuery(workspaceId: number) {
   return useQuery({
     queryKey: qk.workspace(workspaceId),
     queryFn: () => getWorkspace(workspaceId),
+  });
+}
+
+export function useCreateWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => createWorkspace(name),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.workspaces });
+    },
+  });
+}
+
+// Hands the workspace to one of its admins; the caller stays on as an admin, so both
+// the workspace's own query and the list change for them.
+export function useTransferWorkspace(workspaceId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => transferWorkspace(workspaceId, userId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.workspaces });
+      void qc.invalidateQueries({ queryKey: qk.workspace(workspaceId) });
+    },
   });
 }
 

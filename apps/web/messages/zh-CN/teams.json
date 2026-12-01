@@ -794,6 +794,12 @@
   "workspace": {
     "rail": "工作区",
     "create": "新建工作区",
+    "createDialog": {
+      "name": "Workspace name",
+      "nameRequired": "Enter a workspace name.",
+      "submit": "Create workspace",
+      "created": "Workspace created"
+    },
     "createUnavailableTitle": "更多工作区",
     "createUnavailableHint": "每人拥有多个工作区的功能可在 Cloud 和自托管 Pro 版中使用。",
     "general": "常规",
@@ -858,7 +864,14 @@
       "removeAction": "移除管理员",
       "removeTitle": "将 {name} 从管理员中移除？",
       "removeDescription": "对方仍留在自己的团队中，但无法再管理工作区。",
-      "removed": "{name} 不再是管理员"
+      "removed": "{name} 不再是管理员",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "Hand the workspace to one of its admins. You stay on as an admin.",
+      "transferAction": "Transfer ownership",
+      "transferConfirmTitle": "Transfer the workspace to {name}?",
+      "transferConfirmDescription": "You become an admin. Only they can transfer it back.",
+      "transferred": "{name} now owns the workspace",
+      "noAdmins": "Add an admin first — only an admin can take over the workspace."
     },
     "scim": {
       "title": "SCIM",

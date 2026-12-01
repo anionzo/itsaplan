@@ -794,6 +794,12 @@
   "workspace": {
     "rail": "Workspace",
     "create": "Workspace baru",
+    "createDialog": {
+      "name": "Workspace name",
+      "nameRequired": "Enter a workspace name.",
+      "submit": "Create workspace",
+      "created": "Workspace created"
+    },
     "createUnavailableTitle": "Lebih banyak workspace",
     "createUnavailableHint": "Lebih banyak workspace per orang tersedia di Cloud dan Pro self-hosted.",
     "general": "Umum",
@@ -858,7 +864,14 @@
       "removeAction": "Hapus admin",
       "removeTitle": "Hapus {name} sebagai admin?",
       "removeDescription": "Mereka tetap di tim, tetapi tidak bisa mengelola workspace.",
-      "removed": "{name} bukan admin lagi"
+      "removed": "{name} bukan admin lagi",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "Hand the workspace to one of its admins. You stay on as an admin.",
+      "transferAction": "Transfer ownership",
+      "transferConfirmTitle": "Transfer the workspace to {name}?",
+      "transferConfirmDescription": "You become an admin. Only they can transfer it back.",
+      "transferred": "{name} now owns the workspace",
+      "noAdmins": "Add an admin first — only an admin can take over the workspace."
     },
     "scim": {
       "title": "SCIM",

@@ -794,6 +794,12 @@
   "workspace": {
     "rail": "فضاهای کار",
     "create": "فضای کار جدید",
+    "createDialog": {
+      "name": "Workspace name",
+      "nameRequired": "Enter a workspace name.",
+      "submit": "Create workspace",
+      "created": "Workspace created"
+    },
     "createUnavailableTitle": "فضاهای کار بیشتر",
     "createUnavailableHint": "فضاهای کار بیشتر برای هر نفر در Cloud و نسخه Pro خودمیزبان در دسترس است.",
     "general": "عمومی",
@@ -858,7 +864,14 @@
       "removeAction": "حذف مدیر",
       "removeTitle": "حذف {name} از مدیریت؟",
       "removeDescription": "او در تیم‌هایش می‌ماند اما نمی‌تواند فضای کار را مدیریت کند.",
-      "removed": "{name} دیگر مدیر نیست"
+      "removed": "{name} دیگر مدیر نیست",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "Hand the workspace to one of its admins. You stay on as an admin.",
+      "transferAction": "Transfer ownership",
+      "transferConfirmTitle": "Transfer the workspace to {name}?",
+      "transferConfirmDescription": "You become an admin. Only they can transfer it back.",
+      "transferred": "{name} now owns the workspace",
+      "noAdmins": "Add an admin first — only an admin can take over the workspace."
     },
     "scim": {
       "title": "SCIM",

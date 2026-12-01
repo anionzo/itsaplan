@@ -794,6 +794,12 @@
   "workspace": {
     "rail": "مساحات العمل",
     "create": "مساحة عمل جديدة",
+    "createDialog": {
+      "name": "Workspace name",
+      "nameRequired": "Enter a workspace name.",
+      "submit": "Create workspace",
+      "created": "Workspace created"
+    },
     "createUnavailableTitle": "مساحات عمل أكتر",
     "createUnavailableHint": "مساحات عمل أكتر لكل شخص متاحة في Cloud وفي نسخة Pro للاستضافة الذاتية.",
     "general": "عام",
@@ -858,7 +864,14 @@
       "removeAction": "إزالة المسؤول",
       "removeTitle": "إزالة {name} من المسؤولين؟",
       "removeDescription": "سيبقى في فرقه، لكنه لن يتمكن من إدارة مساحة العمل.",
-      "removed": "لم يعد {name} مسؤولًا"
+      "removed": "لم يعد {name} مسؤولًا",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "Hand the workspace to one of its admins. You stay on as an admin.",
+      "transferAction": "Transfer ownership",
+      "transferConfirmTitle": "Transfer the workspace to {name}?",
+      "transferConfirmDescription": "You become an admin. Only they can transfer it back.",
+      "transferred": "{name} now owns the workspace",
+      "noAdmins": "Add an admin first — only an admin can take over the workspace."
     },
     "scim": {
       "title": "SCIM",

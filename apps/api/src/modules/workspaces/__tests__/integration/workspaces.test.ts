@@ -468,7 +468,7 @@ describe('workspaces', () => {
       ]);
     });
 
-    it('makes none for an AI agent, and no route creates one', async () => {
+    it('makes none for an AI agent, and creation over the limit is refused', async () => {
       const { owner, ownerApi } = await setup();
       await createProject(ownerApi, { key: 'MKT', name: 'Marketing' });
       const created = await createAgent(ownerApi, 'MKT', {
@@ -487,7 +487,9 @@ describe('workspaces', () => {
           body: JSON.stringify({ name: 'Second' }),
         }),
       );
-      expect(post.status).toBe(404);
+      // The fork mounts POST /workspaces (see src/pro). In tests the owned limit stays 1,
+      // so the owner, who already owns one, is refused with 409.
+      expect(post.status).toBe(409);
     });
 
     it('goes with a deleted account while it holds no project', async () => {

@@ -794,6 +794,12 @@
   "workspace": {
     "rail": "Workspaces",
     "create": "New workspace",
+    "createDialog": {
+      "name": "Workspace name",
+      "nameRequired": "Enter a workspace name.",
+      "submit": "Create workspace",
+      "created": "Workspace created"
+    },
     "createUnavailableTitle": "More workspaces",
     "createUnavailableHint": "More workspaces per person are available in Cloud and self-hosted Pro.",
     "general": "General",
@@ -858,7 +864,14 @@
       "removeAction": "Remove admin",
       "removeTitle": "Remove {name} as admin?",
       "removeDescription": "They stay in their teams but can't manage the workspace.",
-      "removed": "{name} is no longer an admin"
+      "removed": "{name} is no longer an admin",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "Hand the workspace to one of its admins. You stay on as an admin.",
+      "transferAction": "Transfer ownership",
+      "transferConfirmTitle": "Transfer the workspace to {name}?",
+      "transferConfirmDescription": "You become an admin. Only they can transfer it back.",
+      "transferred": "{name} now owns the workspace",
+      "noAdmins": "Add an admin first — only an admin can take over the workspace."
     },
     "scim": {
       "title": "SCIM",

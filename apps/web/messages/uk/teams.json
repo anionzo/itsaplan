@@ -794,6 +794,12 @@
   "workspace": {
     "rail": "Воркспейси",
     "create": "Новий воркспейс",
+    "createDialog": {
+      "name": "Workspace name",
+      "nameRequired": "Enter a workspace name.",
+      "submit": "Create workspace",
+      "created": "Workspace created"
+    },
     "createUnavailableTitle": "Більше воркспейсів",
     "createUnavailableHint": "Більше воркспейсів на людину доступно в Cloud і в Pro-версії для власного сервера.",
     "general": "Загальні",
@@ -858,7 +864,14 @@
       "removeAction": "Зняти адміна",
       "removeTitle": "Зняти {name} з ролі адміна?",
       "removeDescription": "Людина залишиться у своїх командах, але не зможе керувати воркспейсом.",
-      "removed": "{name} більше не адмін"
+      "removed": "{name} більше не адмін",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "Hand the workspace to one of its admins. You stay on as an admin.",
+      "transferAction": "Transfer ownership",
+      "transferConfirmTitle": "Transfer the workspace to {name}?",
+      "transferConfirmDescription": "You become an admin. Only they can transfer it back.",
+      "transferred": "{name} now owns the workspace",
+      "noAdmins": "Add an admin first — only an admin can take over the workspace."
     },
     "scim": {
       "title": "SCIM",

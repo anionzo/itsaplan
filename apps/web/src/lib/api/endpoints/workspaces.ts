@@ -60,6 +60,15 @@ export interface WorkspaceManager extends WorkspacePerson {
 
 export const listWorkspaces = () => request<WorkspaceSummary[]>('/workspaces');
 
+export const createWorkspace = (name: string) =>
+  request<Workspace>('/workspaces', { method: 'POST', body: JSON.stringify({ name }) });
+
+export const transferWorkspace = (workspaceId: number, userId: string) =>
+  request<void>(`/workspaces/${workspaceId}/transfer`, {
+    method: 'POST',
+    body: JSON.stringify({ userId }),
+  });
+
 export const getWorkspace = (workspaceId: number) =>
   request<Workspace>(`/workspaces/${workspaceId}`);
 
