@@ -267,6 +267,9 @@ export interface WorkspaceAgentBudgetInput {
   capUsd: number;
 }
 
+export const listWorkspaceAgentBudgetPeople = (workspaceId: number) =>
+  request<WorkspacePerson[]>(`/workspaces/${workspaceId}/agent-budgets/people`);
+
 export const listWorkspaceAgentBudgets = (workspaceId: number) =>
   request<WorkspaceAgentBudget[]>(`/workspaces/${workspaceId}/agent-budgets`);
 

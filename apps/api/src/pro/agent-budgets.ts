@@ -8,6 +8,7 @@ import { guards } from '#shared/guards';
 import { noContent } from '#shared/http';
 import { errors } from '#shared/responses';
 import { workspaceParams } from '#modules/workspaces/model';
+import { workspacePeople } from '#modules/workspaces/service';
 import { addRunRefusal, type InternalWork } from '#modules/agents/core/run-refusal';
 import { estimateCost, priceKey, type OwnPrices } from '#modules/agents/core/runtime/model-pricing';
 import { spansTableExists } from '#modules/agents/core/runtime/store';
@@ -83,7 +84,16 @@ export async function syncAgentSpend(limit = 200): Promise<number> {
   `)) as unknown as { trace_id: string; metadata: Record<string, unknown>; ended_at: string }[];
   let written = 0;
   for (const row of rows) {
-    if (await syncOne(row)) written++;
+    try {
+      if (await syncOne(row)) written++;
+    } catch (error) {
+      // A trace whose team or run is gone since must not hold the rest of the ledger
+      // back: it is skipped and retried until the retention deletes it.
+      console.warn(
+        'agent spend sync skipped a trace:',
+        error instanceof Error ? error.message : error,
+      );
+    }
   }
   return written;
 }
@@ -361,6 +371,27 @@ function validScope(body: { scopeType: string; scopeId?: string | null }): void 
   }
 }
 
+async function assertNoDuplicate(
+  workspaceId: number,
+  scopeType: string,
+  scopeId: string | null,
+  period: string,
+  exceptId?: number,
+): Promise<void> {
+  const rows = await db
+    .select({ id: agentBudget.id })
+    .from(agentBudget)
+    .where(
+      and(
+        eq(agentBudget.workspaceId, workspaceId),
+        eq(agentBudget.scopeType, scopeType),
+        eq(agentBudget.period, period),
+        scopeId ? eq(agentBudget.scopeId, scopeId) : sql`${agentBudget.scopeId} IS NULL`,
+      ),
+    );
+  if (rows.some((row) => row.id !== exceptId)) throw new HttpError(409, 'Budget already set');
+}
+
 const budgetParams = t.Object({
   workspaceId: t.Numeric(),
   budgetId: t.Numeric(),
@@ -389,25 +420,39 @@ export const proAgentBudgetRoutes = new Elysia({
     },
   )
 
+  .get(
+    '/workspaces/:workspaceId/agent-budgets/people',
+    async ({ standing }) => {
+      // The people a person budget may name: everyone in a team of the workspace,
+      // owner and admins included, which the admin-candidate list leaves out.
+      return db
+        .select({ userId: user.id, name: user.name, email: user.email })
+        .from(user)
+        .where(workspacePeople(standing.workspaceId))
+        .orderBy(user.name);
+    },
+    {
+      workspaceManager: true,
+      params: workspaceParams,
+      response: { 200: t.Array(t.Any()), ...errors(401, 403, 404) },
+      detail: {
+        summary: 'List the people a person budget may name',
+        description: 'Everyone in a team of the workspace, owner and admins included.',
+      },
+    },
+  )
+
   .post(
     '/workspaces/:workspaceId/agent-budgets',
     async ({ standing, body, set }) => {
       validScope(body);
       await scopedTargetExists(standing.workspaceId, body.scopeType, body.scopeId ?? undefined);
-      const existing = await db
-        .select({ id: agentBudget.id })
-        .from(agentBudget)
-        .where(
-          and(
-            eq(agentBudget.workspaceId, standing.workspaceId),
-            eq(agentBudget.scopeType, body.scopeType),
-            eq(agentBudget.period, body.period),
-            body.scopeId
-              ? eq(agentBudget.scopeId, body.scopeId)
-              : sql`${agentBudget.scopeId} IS NULL`,
-          ),
-        );
-      if (existing.length > 0) throw new HttpError(409, 'Budget already set');
+      await assertNoDuplicate(
+        standing.workspaceId,
+        body.scopeType,
+        body.scopeId ?? null,
+        body.period,
+      );
       const rows = await db
         .insert(agentBudget)
         .values({
@@ -444,6 +489,26 @@ export const proAgentBudgetRoutes = new Elysia({
   .patch(
     '/workspaces/:workspaceId/agent-budgets/:budgetId',
     async ({ standing, params, body }) => {
+      if (body.period != null) {
+        const current = await db
+          .select()
+          .from(agentBudget)
+          .where(
+            and(
+              eq(agentBudget.id, params.budgetId),
+              eq(agentBudget.workspaceId, standing.workspaceId),
+            ),
+          );
+        if (current.length > 0) {
+          await assertNoDuplicate(
+            standing.workspaceId,
+            current[0].scopeType,
+            current[0].scopeId,
+            body.period,
+            params.budgetId,
+          );
+        }
+      }
       const rows = await db
         .update(agentBudget)
         .set({

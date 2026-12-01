@@ -7,7 +7,7 @@ import type { WorkspaceAgentBudget } from '@/lib/api/endpoints/workspaces';
 import {
   useCreateWorkspaceAgentBudget,
   useUpdateWorkspaceAgentBudget,
-  useWorkspaceManagerCandidatesQuery,
+  useWorkspaceAgentBudgetPeopleQuery,
   useWorkspaceProjectOptionsQuery,
 } from '@/services/workspaces.service';
 import { useTeamsQuery } from '@/services/teams.service';
@@ -48,7 +48,7 @@ export default function WorkspaceAgentBudgetDialog({
   const update = useUpdateWorkspaceAgentBudget(workspaceId);
   const teams = (useTeamsQuery().data ?? []).filter((team) => team.workspaceId === workspaceId);
   const projects = useWorkspaceProjectOptionsQuery(workspaceId).data ?? [];
-  const people = useWorkspaceManagerCandidatesQuery(workspaceId, '').data ?? [];
+  const people = useWorkspaceAgentBudgetPeopleQuery(workspaceId).data ?? [];
 
   const [scopeType, setScopeType] = useState<WorkspaceAgentBudget['scopeType']>('workspace');
   const [scopeId, setScopeId] = useState('');

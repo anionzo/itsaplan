@@ -24,6 +24,7 @@ import {
   updateWorkspaceDiscordSettings,
   type WorkspaceDiscordSettingsPatch,
   listWorkspaceAgentBudgets,
+  listWorkspaceAgentBudgetPeople,
   createWorkspaceAgentBudget,
   updateWorkspaceAgentBudget,
   deleteWorkspaceAgentBudget,
@@ -255,6 +256,13 @@ export function useVerifyWorkspaceEmailDomain(workspaceId: number) {
 
 // The budgets on what the workspace's internal agents may spend, owner-written and
 // read by the owner and admins.
+export function useWorkspaceAgentBudgetPeopleQuery(workspaceId: number) {
+  return useQuery({
+    queryKey: ['workspace-agent-budget-people', workspaceId] as const,
+    queryFn: () => listWorkspaceAgentBudgetPeople(workspaceId),
+  });
+}
+
 export function useWorkspaceAgentBudgetsQuery(workspaceId: number) {
   return useQuery({
     queryKey: qk.workspaceAgentBudgets(workspaceId),

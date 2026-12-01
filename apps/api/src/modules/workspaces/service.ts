@@ -476,7 +476,7 @@ export async function listManagers(workspaceId: number) {
 
 // People in a team of the workspace, the only ones who may be made its admin. An
 // agent's bot user is in a team but is not a person.
-function workspacePeople(workspaceId: number): SQL {
+export function workspacePeople(workspaceId: number): SQL {
   return sql`${user.id} in (${db
     .select({ id: teamMember.userId })
     .from(teamMember)

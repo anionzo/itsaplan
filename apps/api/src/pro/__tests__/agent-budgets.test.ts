@@ -183,6 +183,38 @@ describe('agent budget routes', () => {
     expect(write.status).toBeOneOf([403, 404]);
     void asOwner;
   });
+
+  it('names the owner among the people a person budget may target', async () => {
+    const { asOwner, workspaceId, owner } = await setup();
+    const res = await budgets(asOwner, workspaceId).people.get();
+    expect(res.status).toBe(200);
+    expect(res.data!.map((p) => p.userId)).toContain(owner.userId);
+  });
+
+  it('refuses a period change onto a budget already set with 409', async () => {
+    const { asOwner, workspaceId } = await setup();
+    await createBudget(asOwner, workspaceId, { scopeType: 'workspace', period: 'day', capUsd: 5 });
+    const second = await createBudget(asOwner, workspaceId, {
+      scopeType: 'workspace',
+      period: 'week',
+      capUsd: 5,
+    });
+    const clash = await budgets(
+      asOwner,
+      workspaceId,
+    )({ budgetId: second.data!.id }).patch({
+      period: 'day',
+    });
+    expect(clash.status).toBe(409);
+    // A period nobody else holds still moves.
+    const fine = await budgets(
+      asOwner,
+      workspaceId,
+    )({ budgetId: second.data!.id }).patch({
+      period: 'month',
+    });
+    expect(fine.status).toBe(200);
+  });
 });
 
 describe('syncAgentSpend', () => {
