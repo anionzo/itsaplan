@@ -456,6 +456,11 @@ export const AgentAnalyticsResponse = t.Object({
   projects: t.Array(t.Object({ projectId: t.Number(), name: t.String(), ...totalsFields })),
   teams: t.Array(t.Object({ teamId: t.Number(), name: t.String(), ...totalsFields })),
   tokensPerDay: t.Array(t.Object({ day: t.String(), ...usageFields })),
+  byTrigger: t.Array(t.Object({ trigger: t.String(), ...usageFields })),
+  byPerson: t.Array(t.Object({ userId: t.String(), name: t.String(), ...usageFields })),
+  bySchedule: t.Array(t.Object({ scheduleId: t.Number(), name: t.String(), ...usageFields })),
+  tools: t.Array(t.Object({ tool: t.String(), calls: t.Number(), failures: t.Number() })),
+  latency: t.Array(t.Object({ day: t.String(), medianMs: t.Number(), p95Ms: t.Number() })),
 });
 
 export const TeamAgentAnalyticsResponse = t.Composite([

@@ -1,4 +1,4 @@
-import { db, aiAgent, modelPrice, project, team, user } from '@repo/db';
+import { db, agentSchedule, aiAgent, modelPrice, project, team, user } from '@repo/db';
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { iso, num } from '#shared/lib';
 import { spansTableExists } from './store';
@@ -51,6 +51,11 @@ export interface AgentAnalytics {
   projects: (AgentAnalyticsTotals & { projectId: number; name: string })[];
   teams: (AgentAnalyticsTotals & { teamId: number; name: string })[];
   tokensPerDay: (Usage & { day: string })[];
+  byTrigger: (Usage & { trigger: string })[];
+  byPerson: (Usage & { userId: string; name: string })[];
+  bySchedule: (Usage & { scheduleId: number; name: string })[];
+  tools: { tool: string; calls: number; failures: number }[];
+  latency: { day: string; medianMs: number; p95Ms: number }[];
 }
 
 // The period a dashboard reads and the one before it. A window of a day is grouped by
@@ -164,8 +169,14 @@ export function tracedRuns(scope: AnalyticsScope, from: Date): SQL {
            r."startedAtZ" AS started_at,
            r."endedAtZ" AS ended_at,
            (r.error IS NOT NULL) AS failed,
-           r.metadata AS metadata
+           r.metadata AS metadata,
+           r.metadata->>'trigger' AS trigger,
+           coalesce(r.metadata->>'userId', ar.requested_by_user_id) AS user_id,
+           CASE WHEN r.metadata->>'scheduleId' ~ '^[0-9]+$'
+                THEN (r.metadata->>'scheduleId')::int END AS schedule_id
       FROM mastra_ai_spans r
+      LEFT JOIN agent_run ar
+        ON r.metadata->>'runId' ~ '^[0-9]+$' AND ar.id = (r.metadata->>'runId')::int
      WHERE r."parentSpanId" IS NULL
        AND ${teamId} IN (${ids(scope.teamIds)})
        AND r."startedAtZ" >= ${from.toISOString()}::timestamptz${projects}
@@ -190,6 +201,9 @@ type CallRow = {
   team_id: number | null;
   agent_id: number | null;
   project_id: number | null;
+  trigger: string | null;
+  user_id: string | null;
+  schedule_id: number | null;
   provider: string | null;
   model: string | null;
   calls: number;
@@ -211,6 +225,9 @@ async function modelCalls(scope: AnalyticsScope, window: AnalyticsWindow): Promi
            runs.team_id,
            runs.agent_id,
            runs.project_id,
+           runs.trigger,
+           runs.user_id,
+           runs.schedule_id,
            s.attributes->>'provider' AS provider,
            s.attributes->>'model' AS model,
            (SELECT count(*) FROM unnest(ARRAY[${sizes}]::bigint[]) AS size
@@ -225,7 +242,7 @@ async function modelCalls(scope: AnalyticsScope, window: AnalyticsWindow): Promi
       FROM mastra_ai_spans s
       JOIN runs ON runs.trace_id = s."traceId"
      WHERE s."spanType" = 'model_inference'
-     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
   `);
   return rows as unknown as CallRow[];
 }
@@ -258,6 +275,9 @@ type RunRow = {
   team_id: number | null;
   agent_id: number | null;
   project_id: number | null;
+  trigger: string | null;
+  user_id: string | null;
+  schedule_id: number | null;
   runs: number;
   errors: number;
 };
@@ -269,10 +289,13 @@ async function runsPerPeriod(scope: AnalyticsScope, window: AnalyticsWindow): Pr
            team_id,
            agent_id,
            project_id,
+           trigger,
+           user_id,
+           schedule_id,
            count(*)::int AS runs,
            count(*) FILTER (WHERE failed)::int AS errors
       FROM runs
-     GROUP BY 1, 2, 3, 4
+     GROUP BY 1, 2, 3, 4, 5, 6, 7
   `);
   return rows as unknown as RunRow[];
 }
@@ -317,6 +340,50 @@ function entryOf<K, V>(map: Map<K, V>, key: K, init: () => V): V {
 const tokensOf = (entry: Usage) => entry.inputTokens + entry.outputTokens;
 const byTokens = (a: Usage, b: Usage) => tokensOf(b) - tokensOf(a);
 
+// Tool calls the runs of the scope made, grouped by the tool, with how many failed.
+// The span of a tool call is named after the tool.
+async function toolCalls(
+  scope: AnalyticsScope,
+  window: AnalyticsWindow,
+): Promise<{ tool: string; calls: number; failures: number }[]> {
+  const rows = await db.execute(sql`
+    WITH runs AS (${tracedRuns(scope, window.from)})
+    SELECT s.name AS tool,
+           count(*)::int AS calls,
+           count(*) FILTER (WHERE s.error IS NOT NULL)::int AS failures
+      FROM mastra_ai_spans s
+      JOIN runs ON runs.trace_id = s."traceId"
+     WHERE s."spanType" = 'tool_call'
+       AND s."startedAtZ" >= ${window.from.toISOString()}::timestamptz
+     GROUP BY 1
+     ORDER BY calls DESC, 1
+  `);
+  return rows as unknown as { tool: string; calls: number; failures: number }[];
+}
+
+// Median and p95 run duration per bucket, off the root spans: how long a run takes,
+// however many model calls it makes.
+async function latencyPerDay(
+  scope: AnalyticsScope,
+  window: AnalyticsWindow,
+): Promise<{ day: unknown; median_ms: unknown; p95_ms: unknown }[]> {
+  const rows = await db.execute(sql`
+    WITH runs AS (${tracedRuns(scope, window.from)})
+    SELECT date_trunc(${window.bucket}::text, started_at) AS day,
+           percentile_cont(0.5) WITHIN GROUP (
+             ORDER BY extract(epoch FROM ended_at - started_at) * 1000
+           ) AS median_ms,
+           percentile_cont(0.95) WITHIN GROUP (
+             ORDER BY extract(epoch FROM ended_at - started_at) * 1000
+           ) AS p95_ms
+      FROM runs
+     WHERE ended_at IS NOT NULL
+     GROUP BY 1
+     ORDER BY 1
+  `);
+  return rows as unknown as { day: unknown; median_ms: unknown; p95_ms: unknown }[];
+}
+
 export async function getAgentAnalytics(
   scope: AnalyticsScope,
   days: number,
@@ -334,10 +401,15 @@ export async function getAgentAnalytics(
     projects: [],
     teams: [],
     tokensPerDay: [],
+    byTrigger: [],
+    byPerson: [],
+    bySchedule: [],
+    tools: [],
+    latency: [],
   };
   if (emptyScope(scope) || !(await spansTableExists())) return result;
 
-  const [calls, runs, agentRows, projectRows, teamRows, own] = await Promise.all([
+  const [calls, runs, agentRows, projectRows, teamRows, own, tools, latency] = await Promise.all([
     modelCalls(scope, window),
     runsPerPeriod(scope, window),
     db
@@ -351,6 +423,8 @@ export async function getAgentAnalytics(
       .where(inArray(project.teamId, scope.teamIds)),
     db.select({ id: team.id, name: team.name }).from(team).where(inArray(team.id, scope.teamIds)),
     ownPrices(scope),
+    toolCalls(scope, window),
+    latencyPerDay(scope, window),
   ]);
 
   const agentNames = new Map(agentRows.map((row) => [row.id, row.name]));
@@ -372,6 +446,15 @@ export async function getAgentAnalytics(
     }));
   const teamEntry = (id: number) =>
     entryOf(byTeam, id, () => ({ teamId: id, name: teamNames.get(id) ?? '', ...emptyTotals() }));
+  const byTriggerMap = new Map<string, AgentAnalytics['byTrigger'][number]>();
+  const byPersonMap = new Map<string, AgentAnalytics['byPerson'][number]>();
+  const byScheduleMap = new Map<number, AgentAnalytics['bySchedule'][number]>();
+  const triggerEntry = (trigger: string) =>
+    entryOf(byTriggerMap, trigger, () => ({ trigger, ...emptyUsage() }));
+  const personEntry = (userId: string) =>
+    entryOf(byPersonMap, userId, () => ({ userId, name: '', ...emptyUsage() }));
+  const scheduleEntry = (scheduleId: number) =>
+    entryOf(byScheduleMap, scheduleId, () => ({ scheduleId, name: '', ...emptyUsage() }));
 
   for (const row of calls) {
     const usage = callUsage(row);
@@ -394,6 +477,9 @@ export async function getAgentAnalytics(
     if (row.agent_id != null) addUsage(agentEntry(row.agent_id), usage, cost);
     if (row.project_id != null) addUsage(projectEntry(row.project_id), usage, cost);
     if (row.team_id != null) addUsage(teamEntry(row.team_id), usage, cost);
+    if (row.trigger) addUsage(triggerEntry(row.trigger), usage, cost);
+    if (row.user_id) addUsage(personEntry(row.user_id), usage, cost);
+    if (row.schedule_id != null) addUsage(scheduleEntry(row.schedule_id), usage, cost);
     const key = iso(dayOf(row.day));
     addUsage(
       entryOf(byDay, key, () => ({ day: key, ...emptyUsage() })),
@@ -413,6 +499,41 @@ export async function getAgentAnalytics(
     if (row.team_id != null) addRuns(teamEntry(row.team_id), row);
   }
 
+  // Names of the people and schedules the breakdowns carry, resolved in one pass each.
+  const personIds = [...byPersonMap.keys()];
+  if (personIds.length > 0) {
+    const rows = await db
+      .select({ id: user.id, name: user.name })
+      .from(user)
+      .where(inArray(user.id, personIds));
+    for (const row of rows) {
+      const entry = byPersonMap.get(row.id);
+      if (entry) entry.name = row.name;
+    }
+  }
+  const scheduleIds = [...byScheduleMap.keys()];
+  if (scheduleIds.length > 0) {
+    const rows = await db
+      .select({ id: agentSchedule.id, name: agentSchedule.name })
+      .from(agentSchedule)
+      .where(inArray(agentSchedule.id, scheduleIds));
+    for (const row of rows) {
+      const entry = byScheduleMap.get(row.id);
+      if (entry) entry.name = row.name;
+    }
+  }
+
+  result.byTrigger = [...byTriggerMap.values()].sort(byTokens);
+  result.byPerson = [...byPersonMap.values()].sort(byTokens);
+  result.bySchedule = [...byScheduleMap.values()].sort(byTokens);
+  result.tools = tools;
+  result.latency = latency
+    .filter((row) => row.median_ms != null)
+    .map((row) => ({
+      day: iso(dayOf(row.day)),
+      medianMs: Math.round(num(row.median_ms)),
+      p95Ms: Math.round(num(row.p95_ms)),
+    }));
   result.models = [...byModel.values()].sort(byTokens);
   result.agents = [...byAgent.values()].sort(byTokens);
   result.projects = [...byProject.values()].sort(byTokens);

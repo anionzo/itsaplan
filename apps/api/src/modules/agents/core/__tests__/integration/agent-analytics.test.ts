@@ -389,4 +389,75 @@ describe('agent analytics', () => {
     const res = await workspaceDashboard(asMember, await ownWorkspaceId(asOwner)).get();
     expect(res.status).toBe(404);
   });
+
+  it('breaks the window down by trigger, person and schedule without losing a run', async () => {
+    const { asOwner, teamId } = await setup();
+    const agentId = await createScout(asOwner);
+    const projectId = await projectIdOf(asOwner, 'MKT');
+    const base = { agentId, teamId, projectId };
+    await seedRun('bd-1', { ...base, trigger: 'mention', runId: '1' }, daysAgo(1), {
+      inputTokens: 1000,
+      outputTokens: 100,
+    });
+    await seedRun('bd-2', { ...base, trigger: 'chat', userId: 'person-1' }, daysAgo(1), {
+      inputTokens: 2000,
+      outputTokens: 200,
+    });
+    await seedRun('bd-3', { ...base, trigger: 'schedule', scheduleId: '7' }, daysAgo(2), {
+      inputTokens: 4000,
+      outputTokens: 400,
+    });
+
+    const res = await teamDashboard(asOwner, teamId).get({ query: { days: 30 } });
+    expect(res.status).toBe(200);
+    const body = res.data!;
+
+    // Conservation: each breakdown sums to the totals of the window.
+    const sum = (rows: { inputTokens: number; outputTokens: number }[]) =>
+      rows.reduce((acc, row) => acc + row.inputTokens + row.outputTokens, 0);
+    const totalTokens = body.totals.inputTokens + body.totals.outputTokens;
+    expect(sum(body.byTrigger)).toBe(totalTokens);
+    // Only the chat run attributes to a person here: the mention run's runId joins no
+    // agent_run row in this fixture.
+    expect(sum(body.byPerson)).toBe(2200);
+    expect(sum(body.bySchedule)).toBe(4400);
+
+    expect(body.byTrigger.map((row) => row.trigger).sort()).toEqual([
+      'chat',
+      'mention',
+      'schedule',
+    ]);
+    // The chat run attributes to its user; the mention run joins no agent_run row in
+    // this fixture, so it carries no person.
+    expect(body.byPerson).toHaveLength(1);
+    expect(body.byPerson[0]).toMatchObject({ userId: 'person-1' });
+    expect(body.bySchedule[0]).toMatchObject({ scheduleId: 7, name: '' });
+  });
+
+  it('counts tool calls and their failures', async () => {
+    const { asOwner, teamId } = await setup();
+    const agentId = await createScout(asOwner);
+    const projectId = await projectIdOf(asOwner, 'MKT');
+    const meta = { agentId, teamId, projectId };
+    await seedRun('tl-1', meta, daysAgo(1), { inputTokens: 10, outputTokens: 10 });
+    await seedRun('tl-2', meta, daysAgo(1), { inputTokens: 10, outputTokens: 10 });
+
+    const res = await teamDashboard(asOwner, teamId).get({ query: { days: 30 } });
+    expect(res.status).toBe(200);
+    expect(res.data!.tools).toEqual([{ tool: 'create_issue', calls: 2, failures: 0 }]);
+  });
+
+  it('reports median and p95 run latency per bucket', async () => {
+    const { asOwner, teamId } = await setup();
+    const agentId = await createScout(asOwner);
+    const projectId = await projectIdOf(asOwner, 'MKT');
+    const meta = { agentId, teamId, projectId };
+    await seedRun('lt-1', meta, daysAgo(1), { inputTokens: 10, outputTokens: 10 });
+
+    const res = await teamDashboard(asOwner, teamId).get({ query: { days: 30 } });
+    expect(res.status).toBe(200);
+    // Every seeded run lasts 2000ms.
+    expect(res.data!.latency.length).toBeGreaterThan(0);
+    expect(res.data!.latency[0]).toMatchObject({ medianMs: 2000, p95Ms: 2000 });
+  });
 });
