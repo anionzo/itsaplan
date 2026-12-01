@@ -1015,6 +1015,33 @@
       "verify": "Verificare",
       "verifySuccess": "{domain} verificato",
       "verifyInstructions": "Per verificare, aggiungi un record DNS TXT su {domain}: itsaplan-verify={token}"
+    },
+    "agentBudgets": {
+      "title": "Budget dell'intelligenza artificiale",
+      "description": "Limita la spesa che gli agenti interni di quest'area di lavoro possono spendere, in dollari al giorno, alla settimana o al mese. Gli agenti esterni non scrivono tracce di utilizzo, quindi i budget coprono solo gli agenti interni.",
+      "create": "Nuovo bilancio",
+      "createTitle": "Nuovo bilancio",
+      "editTitle": "Modifica budget",
+      "created": "Budget creato",
+      "updated": "Bilancio aggiornato",
+      "save": "Salva",
+      "cap": "Limite (USD)",
+      "period": "Periodo",
+      "scope": "Ambito",
+      "pickTarget": "Scegli un obiettivo",
+      "empty": "Nessun budget impostato: l'utilizzo dell'agente è illimitato.",
+      "remove": "Rimuovere",
+      "scopes": {
+        "workspace": "Intero spazio di lavoro",
+        "team": "Squadra",
+        "project": "Progetto",
+        "person": "Persona"
+      },
+      "periods": {
+        "day": "al giorno",
+        "week": "a settimana",
+        "month": "al mese"
+      }
     }
   }
 }

@@ -1015,6 +1015,33 @@
       "verify": "Verify",
       "verifySuccess": "{domain} verified",
       "verifyInstructions": "To verify, add a DNS TXT record at {domain}: itsaplan-verify={token}"
+    },
+    "agentBudgets": {
+      "title": "AI budgets",
+      "description": "Cap what this workspace's internal agents may spend, in dollars per day, week or month. External agents write no usage traces, so budgets cover internal agents only.",
+      "create": "New budget",
+      "createTitle": "New budget",
+      "editTitle": "Edit budget",
+      "created": "Budget created",
+      "updated": "Budget updated",
+      "save": "Save",
+      "cap": "Cap (USD)",
+      "period": "Period",
+      "scope": "Scope",
+      "pickTarget": "Choose a target",
+      "empty": "No budgets set — agent usage is unlimited.",
+      "remove": "Remove",
+      "scopes": {
+        "workspace": "Whole workspace",
+        "team": "Team",
+        "project": "Project",
+        "person": "Person"
+      },
+      "periods": {
+        "day": "per day",
+        "week": "per week",
+        "month": "per month"
+      }
     }
   }
 }

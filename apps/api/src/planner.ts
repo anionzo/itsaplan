@@ -38,6 +38,9 @@ import { analyticsRoutes } from './modules/analytics';
 import { chartRoutes } from './modules/charts';
 import { settingsRoutes } from './modules/settings';
 import { godRoutes } from './modules/god';
+import { proWorkspaceRoutes } from './pro/workspaces';
+import { proEmailDomainRoutes } from './pro/email-domains';
+import { proAgentBudgetRoutes } from './pro/agent-budgets';
 import { agentScheduleRoutes } from './modules/agents/schedules';
 import { modelPriceRoutes } from './modules/agents/prices';
 import { runnerQueueRoutes } from './modules/agents/queue';
@@ -130,4 +133,9 @@ export const planner = new Elysia({ name: 'planner' })
   .use(syncRoutes)
   .use(linkPreviewRoutes)
   .use(settingsRoutes)
-  .use(godRoutes);
+  .use(godRoutes)
+  // The fork's own routes, chained here so `type App` carries them. Their seam
+  // installers stay in pro/index.ts, which nothing in this chain imports.
+  .use(proWorkspaceRoutes)
+  .use(proEmailDomainRoutes)
+  .use(proAgentBudgetRoutes);

@@ -1015,6 +1015,33 @@
       "verify": "核實",
       "verifySuccess": "{domain} 已驗證",
       "verifyInstructions": "若要進行驗證，請在 {domain} 處新增 DNS TXT 記錄：itsaplan-verify={token}"
+    },
+    "agentBudgets": {
+      "title": "人工智慧預算",
+      "description": "限制此工作空間的內部代理商可能花費的金額（以每天、每週或每月的美元為單位）。外部代理不寫入使用痕跡，因此預算僅涵蓋內部代理。",
+      "create": "新預算",
+      "createTitle": "新預算",
+      "editTitle": "編輯預算",
+      "created": "已建立預算",
+      "updated": "預算已更新",
+      "save": "節省",
+      "cap": "上限（美元）",
+      "period": "時期",
+      "scope": "範圍",
+      "pickTarget": "選擇目標",
+      "empty": "沒有設定預算－代理使用不受限制。",
+      "remove": "消除",
+      "scopes": {
+        "workspace": "整個工作空間",
+        "team": "團隊",
+        "project": "專案",
+        "person": "人"
+      },
+      "periods": {
+        "day": "每天",
+        "week": "每週",
+        "month": "每月"
+      }
     }
   }
 }

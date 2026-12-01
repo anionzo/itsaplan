@@ -8,6 +8,13 @@
       "when": 1796121600000,
       "tag": "0000_workspace_email_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796400000000,
+      "tag": "0001_agent_budget",
+      "breakpoints": true
     }
   ]
 }

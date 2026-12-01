@@ -30,6 +30,7 @@ export const qk = {
   workspace: (workspaceId: number) => ['workspace', workspaceId] as const,
   workspaceManagers: (workspaceId: number) => ['workspace', workspaceId, 'managers'] as const,
   workspaceSlack: (workspaceId: number) => ['workspace', workspaceId, 'slack'] as const,
+  workspaceAgentBudgets: (workspaceId: number) => ['workspace-agent-budgets', workspaceId] as const,
   workspaceEmailDomains: (workspaceId: number) =>
     ['workspace', workspaceId, 'email-domains'] as const,
   workspaceDiscord: (workspaceId: number) => ['workspace', workspaceId, 'discord'] as const,

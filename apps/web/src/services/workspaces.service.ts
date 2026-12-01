@@ -23,6 +23,11 @@ import {
   getWorkspaceDiscordSettings,
   updateWorkspaceDiscordSettings,
   type WorkspaceDiscordSettingsPatch,
+  listWorkspaceAgentBudgets,
+  createWorkspaceAgentBudget,
+  updateWorkspaceAgentBudget,
+  deleteWorkspaceAgentBudget,
+  type WorkspaceAgentBudgetInput,
   listWorkspaceEmailDomains,
   addWorkspaceEmailDomain,
   removeWorkspaceEmailDomain,
@@ -245,5 +250,46 @@ export function useVerifyWorkspaceEmailDomain(workspaceId: number) {
   return useMutation({
     mutationFn: (domainId: number) => verifyWorkspaceEmailDomain(workspaceId, domainId),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceEmailDomains(workspaceId) }),
+  });
+}
+
+// The budgets on what the workspace's internal agents may spend, owner-written and
+// read by the owner and admins.
+export function useWorkspaceAgentBudgetsQuery(workspaceId: number) {
+  return useQuery({
+    queryKey: qk.workspaceAgentBudgets(workspaceId),
+    queryFn: () => listWorkspaceAgentBudgets(workspaceId),
+  });
+}
+
+export function useCreateWorkspaceAgentBudget(workspaceId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: WorkspaceAgentBudgetInput) =>
+      createWorkspaceAgentBudget(workspaceId, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceAgentBudgets(workspaceId) }),
+  });
+}
+
+export function useUpdateWorkspaceAgentBudget(workspaceId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      budgetId,
+      ...patch
+    }: {
+      budgetId: number;
+      capUsd?: number;
+      period?: 'day' | 'week' | 'month';
+    }) => updateWorkspaceAgentBudget(workspaceId, budgetId, patch),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceAgentBudgets(workspaceId) }),
+  });
+}
+
+export function useDeleteWorkspaceAgentBudget(workspaceId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (budgetId: number) => deleteWorkspaceAgentBudget(workspaceId, budgetId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceAgentBudgets(workspaceId) }),
   });
 }

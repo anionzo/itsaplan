@@ -1015,6 +1015,33 @@
       "verify": "Doğrulamak",
       "verifySuccess": "{domain} doğrulandı",
       "verifyInstructions": "Doğrulamak için {domain}'e bir DNS TXT kaydı ekleyin: itsaplan-verify={token}"
+    },
+    "agentBudgets": {
+      "title": "Yapay zeka bütçeleri",
+      "description": "Bu çalışma alanının dahili temsilcilerinin harcayabileceği miktarı günlük, haftalık veya aylık dolar cinsinden sınırlayın. Harici aracılar kullanım izi yazmadığından bütçeler yalnızca dahili aracıları kapsar.",
+      "create": "Yeni bütçe",
+      "createTitle": "Yeni bütçe",
+      "editTitle": "Bütçeyi düzenle",
+      "created": "Bütçe oluşturuldu",
+      "updated": "Bütçe güncellendi",
+      "save": "Kaydetmek",
+      "cap": "Kap (USD)",
+      "period": "Dönem",
+      "scope": "Kapsam",
+      "pickTarget": "Bir hedef seçin",
+      "empty": "Bütçe belirlenmedi; temsilci kullanımı sınırsızdır.",
+      "remove": "Kaldırmak",
+      "scopes": {
+        "workspace": "Tüm çalışma alanı",
+        "team": "Takım",
+        "project": "Proje",
+        "person": "Kişi"
+      },
+      "periods": {
+        "day": "günlük",
+        "week": "haftada",
+        "month": "aylık"
+      }
     }
   }
 }

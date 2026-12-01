@@ -1015,6 +1015,33 @@
       "verify": "확인하다",
       "verifySuccess": "{domain}가 확인되었습니다.",
       "verifyInstructions": "확인하려면 {domain}: itaplan-verify={token}에 DNS TXT 레코드를 추가하세요."
+    },
+    "agentBudgets": {
+      "title": "AI 예산",
+      "description": "이 워크스페이스의 내부 상담원이 지출할 수 있는 금액을 일별, 주별 또는 월별 달러 단위로 제한합니다. 외부 에이전트는 사용 추적을 작성하지 않으므로 예산은 내부 에이전트에만 적용됩니다.",
+      "create": "새로운 예산",
+      "createTitle": "새로운 예산",
+      "editTitle": "예산 수정",
+      "created": "예산이 생성됨",
+      "updated": "예산이 업데이트되었습니다.",
+      "save": "구하다",
+      "cap": "한도(USD)",
+      "period": "기간",
+      "scope": "범위",
+      "pickTarget": "타겟을 선택하세요",
+      "empty": "예산이 설정되지 않았습니다. 에이전트 사용량이 무제한입니다.",
+      "remove": "제거하다",
+      "scopes": {
+        "workspace": "전체 작업 공간",
+        "team": "팀",
+        "project": "프로젝트",
+        "person": "사람"
+      },
+      "periods": {
+        "day": "하루에",
+        "week": "주당",
+        "month": "매월"
+      }
     }
   }
 }

@@ -1015,6 +1015,33 @@
       "verify": "Memeriksa",
       "verifySuccess": "{domain} terverifikasi",
       "verifyInstructions": "Untuk memverifikasi, tambahkan data TXT DNS di {domain}: itsaplan-verify={token}"
+    },
+    "agentBudgets": {
+      "title": "anggaran AI",
+      "description": "Batasi pengeluaran yang mungkin dikeluarkan oleh agen internal ruang kerja ini, dalam dolar per hari, minggu, atau bulan. Agen eksternal tidak menulis jejak penggunaan, sehingga anggaran hanya mencakup agen internal.",
+      "create": "Anggaran baru",
+      "createTitle": "Anggaran baru",
+      "editTitle": "Sunting anggaran",
+      "created": "Anggaran dibuat",
+      "updated": "Anggaran diperbarui",
+      "save": "Menyimpan",
+      "cap": "Batas (USD)",
+      "period": "Periode",
+      "scope": "Cakupan",
+      "pickTarget": "Pilih sasaran",
+      "empty": "Tidak ada anggaran yang ditetapkan — penggunaan agen tidak terbatas.",
+      "remove": "Menghapus",
+      "scopes": {
+        "workspace": "Seluruh ruang kerja",
+        "team": "Tim",
+        "project": "Proyek",
+        "person": "Orang"
+      },
+      "periods": {
+        "day": "per hari",
+        "week": "per minggu",
+        "month": "per bulan"
+      }
     }
   }
 }

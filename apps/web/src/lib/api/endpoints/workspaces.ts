@@ -245,3 +245,46 @@ export const verifyWorkspaceEmailDomain = (workspaceId: number, domainId: number
   request<WorkspaceEmailDomain>(`/workspaces/${workspaceId}/email-domains/${domainId}/verify`, {
     method: 'POST',
   });
+
+// A budget on what the workspace's internal agents may spend, in dollars per UTC day,
+// week or month over one scope. `spentUsd` is what the scope spent in the current
+// period; `scopeName` resolves the team, project or person the budget targets.
+export interface WorkspaceAgentBudget {
+  id: number;
+  scopeType: 'workspace' | 'team' | 'project' | 'person';
+  scopeId: string | null;
+  scopeName: string | null;
+  period: 'day' | 'week' | 'month';
+  capUsd: number;
+  spentUsd: number;
+  createdAt: string;
+}
+
+export interface WorkspaceAgentBudgetInput {
+  scopeType: WorkspaceAgentBudget['scopeType'];
+  scopeId?: string;
+  period: WorkspaceAgentBudget['period'];
+  capUsd: number;
+}
+
+export const listWorkspaceAgentBudgets = (workspaceId: number) =>
+  request<WorkspaceAgentBudget[]>(`/workspaces/${workspaceId}/agent-budgets`);
+
+export const createWorkspaceAgentBudget = (workspaceId: number, input: WorkspaceAgentBudgetInput) =>
+  request<WorkspaceAgentBudget>(`/workspaces/${workspaceId}/agent-budgets`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+
+export const updateWorkspaceAgentBudget = (
+  workspaceId: number,
+  budgetId: number,
+  patch: { capUsd?: number; period?: WorkspaceAgentBudget['period'] },
+) =>
+  request<WorkspaceAgentBudget>(`/workspaces/${workspaceId}/agent-budgets/${budgetId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+
+export const deleteWorkspaceAgentBudget = (workspaceId: number, budgetId: number) =>
+  request<void>(`/workspaces/${workspaceId}/agent-budgets/${budgetId}`, { method: 'DELETE' });

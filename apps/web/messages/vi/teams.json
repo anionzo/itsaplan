@@ -1015,6 +1015,33 @@
       "verify": "Xác minh",
       "verifySuccess": "Đã xác minh {domain}",
       "verifyInstructions": "Để xác minh, thêm bản ghi DNS TXT tại {domain}: itsaplan-verify={token}"
+    },
+    "agentBudgets": {
+      "title": "ngân sách AI",
+      "description": "Giới hạn số tiền mà các đại lý nội bộ của không gian làm việc này có thể chi tiêu, bằng đô la mỗi ngày, tuần hoặc tháng. Các tác nhân bên ngoài không ghi dấu vết sử dụng nên ngân sách chỉ chi trả cho các tác nhân nội bộ.",
+      "create": "Ngân sách mới",
+      "createTitle": "Ngân sách mới",
+      "editTitle": "Chỉnh sửa ngân sách",
+      "created": "Đã tạo ngân sách",
+      "updated": "Đã cập nhật ngân sách",
+      "save": "Cứu",
+      "cap": "Giới hạn (USD)",
+      "period": "Giai đoạn",
+      "scope": "Phạm vi",
+      "pickTarget": "Chọn mục tiêu",
+      "empty": "Không đặt ngân sách — việc sử dụng đại lý là không giới hạn.",
+      "remove": "Di dời",
+      "scopes": {
+        "workspace": "Toàn bộ không gian làm việc",
+        "team": "Đội",
+        "project": "Dự án",
+        "person": "Người"
+      },
+      "periods": {
+        "day": "mỗi ngày",
+        "week": "mỗi tuần",
+        "month": "mỗi tháng"
+      }
     }
   }
 }

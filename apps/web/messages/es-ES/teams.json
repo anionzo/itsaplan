@@ -1015,6 +1015,33 @@
       "verify": "Verificar",
       "verifySuccess": "{domain} verificado",
       "verifyInstructions": "Para verificar, agregue un registro DNS TXT en {domain}: itsaplan-verify={token}"
+    },
+    "agentBudgets": {
+      "title": "Presupuestos de IA",
+      "description": "Limite lo que los agentes internos de este espacio de trabajo pueden gastar, en dólares por día, semana o mes. Los agentes externos no escriben rastros de uso, por lo que los presupuestos cubren únicamente a los agentes internos.",
+      "create": "Nuevo presupuesto",
+      "createTitle": "Nuevo presupuesto",
+      "editTitle": "Editar presupuesto",
+      "created": "Presupuesto creado",
+      "updated": "Presupuesto actualizado",
+      "save": "Ahorrar",
+      "cap": "Límite (USD)",
+      "period": "Período",
+      "scope": "Alcance",
+      "pickTarget": "Elige un objetivo",
+      "empty": "No se establecen presupuestos: el uso de agentes es ilimitado.",
+      "remove": "Eliminar",
+      "scopes": {
+        "workspace": "Todo el espacio de trabajo",
+        "team": "Equipo",
+        "project": "Proyecto",
+        "person": "Persona"
+      },
+      "periods": {
+        "day": "por dia",
+        "week": "por semana",
+        "month": "por mes"
+      }
     }
   }
 }

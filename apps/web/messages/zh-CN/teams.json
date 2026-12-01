@@ -1015,6 +1015,33 @@
       "verify": "核实",
       "verifySuccess": "{domain} 已验证",
       "verifyInstructions": "要进行验证，请在 {domain} 处添加 DNS TXT 记录：itsaplan-verify={token}"
+    },
+    "agentBudgets": {
+      "title": "人工智能预算",
+      "description": "限制此工作空间的内部代理可能花费的金额（以每天、每周或每月的美元为单位）。外部代理不写入使用痕迹，因此预算仅涵盖内部代理。",
+      "create": "新预算",
+      "createTitle": "新预算",
+      "editTitle": "编辑预算",
+      "created": "已创建预算",
+      "updated": "预算已更新",
+      "save": "节省",
+      "cap": "上限（美元）",
+      "period": "时期",
+      "scope": "范围",
+      "pickTarget": "选择目标",
+      "empty": "没有设定预算——代理使用不受限制。",
+      "remove": "消除",
+      "scopes": {
+        "workspace": "整个工作空间",
+        "team": "团队",
+        "project": "项目",
+        "person": "人"
+      },
+      "periods": {
+        "day": "每天",
+        "week": "每周",
+        "month": "每月"
+      }
     }
   }
 }

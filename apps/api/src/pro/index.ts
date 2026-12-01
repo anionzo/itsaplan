@@ -1,9 +1,8 @@
 import { setWorkspaceScim } from '@repo/auth';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
-import { planner } from '../planner';
-import { proWorkspaceRoutes } from './workspaces';
 import { installScheduleIssueEvents } from './schedule-issue-events';
-import { installEmailDomainPolicies, proEmailDomainRoutes } from './email-domains';
+import { installEmailDomainPolicies } from './email-domains';
+import { installAgentBudgets } from './agent-budgets';
 
 // The fork's extension root: every seam installer and route module of this build
 // installs from here. app.ts imports this module once, and module evaluation order
@@ -15,7 +14,5 @@ if (process.env.NODE_ENV !== 'test') {
   setWorkspaceScim(true);
   installScheduleIssueEvents();
   installEmailDomainPolicies();
+  installAgentBudgets();
 }
-
-planner.use(proWorkspaceRoutes);
-planner.use(proEmailDomainRoutes);

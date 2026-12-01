@@ -12,11 +12,11 @@ import {
 import { useTranslations } from 'next-intl';
 import type { WorkspaceSummary } from '@/lib/api/endpoints/workspaces';
 import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
-import WorkspaceAgentBudgetsPreview from '@/features/teams/components/workspace/preview/WorkspaceAgentBudgetsPreview';
 import WorkspaceAuditLogPreview from '@/features/teams/components/workspace/preview/WorkspaceAuditLogPreview';
 import WorkspaceDashboardPreview from '@/features/teams/components/workspace/preview/WorkspaceDashboardPreview';
 import WorkspacePortalPreview from '@/features/teams/components/workspace/preview/WorkspacePortalPreview';
 import WorkspaceSsoPreview from '@/features/teams/components/workspace/preview/WorkspaceSsoPreview';
+import WorkspaceAgentBudgetsSection from './WorkspaceAgentBudgetsSection';
 import WorkspaceEmailDomainsSection from './WorkspaceEmailDomainsSection';
 import WorkspaceScimSection from './WorkspaceScimSection';
 
@@ -44,7 +44,7 @@ export default function useWorkspaceSections(
       label: t('agentBudgets.title'),
       icon: WalletCards,
       group: 'overview',
-      Component: WorkspaceAgentBudgetsPreview,
+      Component: WorkspaceAgentBudgetsSection,
     },
     ...core.slice(afterQueue),
     {

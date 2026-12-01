@@ -24,6 +24,14 @@ export function setRunRefusal(next = refuseNothing): void {
   refusal = next;
 }
 
+// Adds a refusal alongside the one already installed rather than replacing it: the
+// earlier refusal is asked first and its reason wins, so an extension never lifts a
+// refusal another installed. `setRunRefusal` still resets the chain to one refusal.
+export function addRunRefusal(next: RunRefusal): void {
+  const previous = refusal;
+  refusal = async (work) => (await previous(work)) ?? next(work);
+}
+
 export function runRefusal(work: InternalWork): Promise<string | null> {
   return refusal(work);
 }
