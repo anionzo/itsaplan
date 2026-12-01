@@ -1001,6 +1001,20 @@
     },
     "queue": {
       "title": "Ajan çalıştırmaları"
+    },
+    "emailDomains": {
+      "title": "E-posta alanları",
+      "description": "Bu çalışma alanına hangi e-posta etki alanlarının katılabileceğini seçin.",
+      "add": "Alan ekle",
+      "addLabel": "Alan adı",
+      "added": "{domain} alanı eklendi",
+      "removed": "{domain} alanı kaldırıldı",
+      "remove": "Kaldırmak",
+      "empty": "Listelenen alan adı yok; örneğin alan adları kimlerin katılabileceğine karar verir.",
+      "verified": "Doğrulandı",
+      "verify": "Doğrulamak",
+      "verifySuccess": "{domain} doğrulandı",
+      "verifyInstructions": "Doğrulamak için {domain}'e bir DNS TXT kaydı ekleyin: itsaplan-verify={token}"
     }
   }
 }

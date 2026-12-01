@@ -1001,6 +1001,20 @@
     },
     "queue": {
       "title": "Eksekusi agen"
+    },
+    "emailDomains": {
+      "title": "Domain email",
+      "description": "Pilih domain email mana yang dapat bergabung dengan ruang kerja ini.",
+      "add": "Tambahkan domain",
+      "addLabel": "Nama domain",
+      "added": "Domain {domain} ditambahkan",
+      "removed": "Domain {domain} dihapus",
+      "remove": "Menghapus",
+      "empty": "Tidak ada domain yang terdaftar - domain instance menentukan siapa yang dapat bergabung.",
+      "verified": "Terverifikasi",
+      "verify": "Memeriksa",
+      "verifySuccess": "{domain} terverifikasi",
+      "verifyInstructions": "Untuk memverifikasi, tambahkan data TXT DNS di {domain}: itsaplan-verify={token}"
     }
   }
 }

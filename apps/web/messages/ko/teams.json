@@ -1001,6 +1001,20 @@
     },
     "queue": {
       "title": "에이전트 실행"
+    },
+    "emailDomains": {
+      "title": "이메일 도메인",
+      "description": "이 작업 공간에 참여할 수 있는 이메일 도메인을 선택하세요.",
+      "add": "도메인 추가",
+      "addLabel": "도메인 이름",
+      "added": "도메인 {domain}가 추가되었습니다.",
+      "removed": "도메인 {domain}가 삭제되었습니다.",
+      "remove": "제거하다",
+      "empty": "나열된 도메인이 없습니다. 인스턴스의 도메인에 따라 가입할 수 있는 사람이 결정됩니다.",
+      "verified": "확인됨",
+      "verify": "확인하다",
+      "verifySuccess": "{domain}가 확인되었습니다.",
+      "verifyInstructions": "확인하려면 {domain}: itaplan-verify={token}에 DNS TXT 레코드를 추가하세요."
     }
   }
 }

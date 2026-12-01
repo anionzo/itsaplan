@@ -23,6 +23,10 @@ import {
   getWorkspaceDiscordSettings,
   updateWorkspaceDiscordSettings,
   type WorkspaceDiscordSettingsPatch,
+  listWorkspaceEmailDomains,
+  addWorkspaceEmailDomain,
+  removeWorkspaceEmailDomain,
+  verifyWorkspaceEmailDomain,
 } from '@/lib/api/endpoints/workspaces';
 import { qk } from '@/services/queryKeys';
 
@@ -209,5 +213,37 @@ export function useUpdateWorkspaceDiscordSettings(workspaceId: number) {
       void qc.invalidateQueries({ queryKey: qk.discordAccount });
       void qc.invalidateQueries({ queryKey: qk.notificationPreferences });
     },
+  });
+}
+
+// The email domains a workspace restricts invites and SCIM provisioning to, owner-only.
+export function useWorkspaceEmailDomainsQuery(workspaceId: number) {
+  return useQuery({
+    queryKey: qk.workspaceEmailDomains(workspaceId),
+    queryFn: () => listWorkspaceEmailDomains(workspaceId),
+  });
+}
+
+export function useAddWorkspaceEmailDomain(workspaceId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (domain: string) => addWorkspaceEmailDomain(workspaceId, domain),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceEmailDomains(workspaceId) }),
+  });
+}
+
+export function useRemoveWorkspaceEmailDomain(workspaceId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (domainId: number) => removeWorkspaceEmailDomain(workspaceId, domainId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceEmailDomains(workspaceId) }),
+  });
+}
+
+export function useVerifyWorkspaceEmailDomain(workspaceId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (domainId: number) => verifyWorkspaceEmailDomain(workspaceId, domainId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceEmailDomains(workspaceId) }),
   });
 }

@@ -1001,6 +1001,20 @@
     },
     "queue": {
       "title": "Esecuzioni degli agenti"
+    },
+    "emailDomains": {
+      "title": "Domini di posta elettronica",
+      "description": "Scegli quali domini di posta elettronica possono unirsi a questo spazio di lavoro.",
+      "add": "Aggiungi dominio",
+      "addLabel": "Nome di dominio",
+      "added": "Dominio {domain} aggiunto",
+      "removed": "Dominio {domain} rimosso",
+      "remove": "Rimuovere",
+      "empty": "Nessun dominio elencato: i domini dell'istanza decidono chi può partecipare.",
+      "verified": "Verificato",
+      "verify": "Verificare",
+      "verifySuccess": "{domain} verificato",
+      "verifyInstructions": "Per verificare, aggiungi un record DNS TXT su {domain}: itsaplan-verify={token}"
     }
   }
 }

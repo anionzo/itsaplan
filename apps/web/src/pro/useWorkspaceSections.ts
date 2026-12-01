@@ -15,9 +15,9 @@ import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
 import WorkspaceAgentBudgetsPreview from '@/features/teams/components/workspace/preview/WorkspaceAgentBudgetsPreview';
 import WorkspaceAuditLogPreview from '@/features/teams/components/workspace/preview/WorkspaceAuditLogPreview';
 import WorkspaceDashboardPreview from '@/features/teams/components/workspace/preview/WorkspaceDashboardPreview';
-import WorkspaceEmailDomainsPreview from '@/features/teams/components/workspace/preview/WorkspaceEmailDomainsPreview';
 import WorkspacePortalPreview from '@/features/teams/components/workspace/preview/WorkspacePortalPreview';
 import WorkspaceSsoPreview from '@/features/teams/components/workspace/preview/WorkspaceSsoPreview';
+import WorkspaceEmailDomainsSection from './WorkspaceEmailDomainsSection';
 import WorkspaceScimSection from './WorkspaceScimSection';
 
 // This build's workspace sections: the CE list, with each section the fork implements
@@ -63,7 +63,7 @@ export default function useWorkspaceSections(
       label: t('emailDomains.title'),
       icon: AtSign,
       group: 'settings',
-      Component: WorkspaceEmailDomainsPreview,
+      Component: WorkspaceEmailDomainsSection,
     },
     {
       id: 'sso',

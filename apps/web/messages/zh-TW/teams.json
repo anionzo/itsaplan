@@ -1001,6 +1001,20 @@
     },
     "queue": {
       "title": "代理執行"
+    },
+    "emailDomains": {
+      "title": "電子郵件網域",
+      "description": "選擇哪些電子郵件網域可以加入此工作區。",
+      "add": "新增域名",
+      "addLabel": "網域",
+      "added": "新增了網域 {domain}",
+      "removed": "網域 {domain} 已刪除",
+      "remove": "消除",
+      "empty": "未列出域 - 實例的域決定誰可以加入。",
+      "verified": "已驗證",
+      "verify": "核實",
+      "verifySuccess": "{domain} 已驗證",
+      "verifyInstructions": "若要進行驗證，請在 {domain} 處新增 DNS TXT 記錄：itsaplan-verify={token}"
     }
   }
 }

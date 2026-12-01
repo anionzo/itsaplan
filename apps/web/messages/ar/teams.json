@@ -1001,6 +1001,20 @@
     },
     "queue": {
       "title": "تشغيلات الوكلاء"
+    },
+    "emailDomains": {
+      "title": "مجالات البريد الإلكتروني",
+      "description": "اختر مجالات البريد الإلكتروني التي يمكنها الانضمام إلى مساحة العمل هذه.",
+      "add": "أضف المجال",
+      "addLabel": "اسم المجال",
+      "added": "تمت إضافة المجال {domain}",
+      "removed": "تمت إزالة المجال {domain}",
+      "remove": "يزيل",
+      "empty": "لم يتم إدراج أي نطاقات - تحدد نطاقات المثيل من يمكنه الانضمام.",
+      "verified": "تم التحقق منه",
+      "verify": "يؤكد",
+      "verifySuccess": "تم التحقق من {domain}",
+      "verifyInstructions": "للتحقق، قم بإضافة سجل DNS TXT على {domain}: itsaplan-verify={token}"
     }
   }
 }

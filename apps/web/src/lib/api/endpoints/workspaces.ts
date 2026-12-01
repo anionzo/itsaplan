@@ -217,3 +217,31 @@ export const updateWorkspaceDiscordSettings = (
     method: 'PUT',
     body: JSON.stringify(patch),
   });
+
+// An email domain a workspace restricts its invites and SCIM provisioning to. The
+// verification token is shown to the owner for the DNS TXT record; `verified` means
+// control of the domain is proven, which workspace single sign-on requires.
+export interface WorkspaceEmailDomain {
+  id: number;
+  domain: string;
+  verified: boolean;
+  verificationToken: string;
+  createdAt: string;
+}
+
+export const listWorkspaceEmailDomains = (workspaceId: number) =>
+  request<WorkspaceEmailDomain[]>(`/workspaces/${workspaceId}/email-domains`);
+
+export const addWorkspaceEmailDomain = (workspaceId: number, domain: string) =>
+  request<WorkspaceEmailDomain>(`/workspaces/${workspaceId}/email-domains`, {
+    method: 'POST',
+    body: JSON.stringify({ domain }),
+  });
+
+export const removeWorkspaceEmailDomain = (workspaceId: number, domainId: number) =>
+  request<void>(`/workspaces/${workspaceId}/email-domains/${domainId}`, { method: 'DELETE' });
+
+export const verifyWorkspaceEmailDomain = (workspaceId: number, domainId: number) =>
+  request<WorkspaceEmailDomain>(`/workspaces/${workspaceId}/email-domains/${domainId}/verify`, {
+    method: 'POST',
+  });

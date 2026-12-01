@@ -3,6 +3,7 @@ import type { CustomField } from '@/lib/api/endpoints/customFields';
 import { isActiveFilterSet, type FilterSet } from '@/utils/filters';
 import FilterBar from '@/components/layout/FilterBar';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SettingsScheduleField } from '@/features/settings/components/schedules/SettingsScheduleField';
 import { useTranslations } from 'next-intl';
 
@@ -31,7 +32,8 @@ export default function ScheduleEventFields({
   const t = useTranslations('settings.schedules');
   return (
     <div className="space-y-4">
-      <SettingsScheduleField label={t('eventFilters')}>
+      <div className="space-y-1.5">
+        <Label>{t('eventFilters')}</Label>
         <FilterBar
           filters={filters}
           onChange={onFiltersChange}
@@ -41,7 +43,7 @@ export default function ScheduleEventFields({
         {!isActiveFilterSet(filters) && (
           <p className="text-sm text-muted-foreground">{t('eventFiltersEmpty')}</p>
         )}
-      </SettingsScheduleField>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <SettingsScheduleField htmlFor="schedule-delay" label={t('delay')}>
           <div className="flex items-center gap-2">

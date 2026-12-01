@@ -1001,6 +1001,20 @@
     },
     "queue": {
       "title": "Execuções de agentes"
+    },
+    "emailDomains": {
+      "title": "Domínios de e-mail",
+      "description": "Escolha quais domínios de e-mail podem ingressar neste espaço de trabalho.",
+      "add": "Adicionar domínio",
+      "addLabel": "Nome de domínio",
+      "added": "Domínio {domain} adicionado",
+      "removed": "Domínio {domain} removido",
+      "remove": "Remover",
+      "empty": "Nenhum domínio listado – os domínios da instância decidem quem pode ingressar.",
+      "verified": "Verificado",
+      "verify": "Verificar",
+      "verifySuccess": "{domain} verificado",
+      "verifyInstructions": "Para verificar, adicione um registro DNS TXT em {domain}: itsaplan-verify={token}"
     }
   }
 }

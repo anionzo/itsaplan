@@ -1001,6 +1001,20 @@
     },
     "queue": {
       "title": "Lượt chạy agent"
+    },
+    "emailDomains": {
+      "title": "Tên miền email",
+      "description": "Chọn những tên miền email được tham gia workspace này.",
+      "add": "Thêm tên miền",
+      "addLabel": "Tên miền",
+      "added": "Đã thêm tên miền {domain}",
+      "removed": "Đã xóa tên miền {domain}",
+      "remove": "Xóa",
+      "empty": "Chưa có tên miền nào — tên miền của instance sẽ quyết định ai được tham gia.",
+      "verified": "Đã xác minh",
+      "verify": "Xác minh",
+      "verifySuccess": "Đã xác minh {domain}",
+      "verifyInstructions": "Để xác minh, thêm bản ghi DNS TXT tại {domain}: itsaplan-verify={token}"
     }
   }
 }
