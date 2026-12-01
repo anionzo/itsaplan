@@ -81,4 +81,10 @@ Detailed per-feature pages:
 | Portal | [portal.md](portal.md) | large | help-desk use case |
 | sidebar | — | not a feature: CE upsell slot, nothing to build | — |
 
+Not a Pro feature, specced here anyway:
+
+| Addition | Page | Effort | Value |
+| --- | --- | --- | --- |
+| Vietnamese language | [vietnamese-language.md](vietnamese-language.md) | small wiring + bulk translation | high for vi users — upstreamable |
+
 Suggested order and reasoning in [roadmap.md](roadmap.md).
