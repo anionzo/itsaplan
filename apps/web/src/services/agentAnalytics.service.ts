@@ -18,10 +18,11 @@ export function useTeamAgentAnalyticsQuery(
   });
 }
 
-export function useWorkspaceAgentAnalyticsQuery(workspaceId: number, days: number) {
+export function useWorkspaceAgentAnalyticsQuery(workspaceId: number | null, days: number) {
   return useQuery({
-    queryKey: qk.workspaceAgentAnalytics(workspaceId, days),
-    queryFn: () => getWorkspaceAgentAnalytics(workspaceId, days),
+    queryKey: qk.workspaceAgentAnalytics(workspaceId ?? 0, days),
+    queryFn: () => getWorkspaceAgentAnalytics(workspaceId!, days),
+    enabled: workspaceId != null,
     placeholderData: keepPreviousData,
   });
 }

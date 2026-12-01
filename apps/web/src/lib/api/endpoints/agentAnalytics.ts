@@ -24,6 +24,11 @@ export interface AgentAnalytics {
   projects: (AgentAnalyticsTotals & { projectId: number; name: string })[];
   teams: (AgentAnalyticsTotals & { teamId: number; name: string })[];
   tokensPerDay: (AgentUsage & { day: string })[];
+  byTrigger: (AgentUsage & { trigger: string })[];
+  byPerson: (AgentUsage & { userId: string; name: string })[];
+  bySchedule: (AgentUsage & { scheduleId: number; name: string })[];
+  tools: { tool: string; calls: number; failures: number }[];
+  latency: { day: string; medianMs: number; p95Ms: number }[];
 }
 
 // What a dashboard reads: one team, all of it or some of its projects (none listed reads
