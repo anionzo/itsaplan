@@ -16,6 +16,7 @@ import { cors } from '@elysiajs/cors';
 import { swagger } from '@elysiajs/swagger';
 import { Elysia } from 'elysia';
 import { planner } from './planner';
+import { proFormPublicRoutes } from './pro/forms';
 import './pro';
 import { mountMcp } from './mcp/mount';
 import { setMcpApp } from './mcp/app-ref';
@@ -417,6 +418,9 @@ export const app = new Elysia()
   // before the bearer check runs, and its error handler emits a body SCIM does not
   // understand.
   .use(scimRoutes)
+  // Public forms: anonymous read and submit, rate-limited. Same reason as SCIM —
+  // the planner's session guard would answer 401 to someone with no account.
+  .use(proFormPublicRoutes)
   // Planner API: projects, issues, and their dependent entities.
   .use(planner);
 

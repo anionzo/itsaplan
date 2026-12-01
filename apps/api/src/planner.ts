@@ -44,6 +44,7 @@ import { proAgentBudgetRoutes } from './pro/agent-budgets';
 import { proHttpToolRoutes } from './pro/http-tools';
 import { proWorkspaceDashboardRoutes } from './pro/workspace-dashboard';
 import { proAuditLogRoutes } from './pro/audit-log';
+import { proFormRoutes } from './pro/forms';
 import { agentScheduleRoutes } from './modules/agents/schedules';
 import { modelPriceRoutes } from './modules/agents/prices';
 import { runnerQueueRoutes } from './modules/agents/queue';
@@ -144,4 +145,5 @@ export const planner = new Elysia({ name: 'planner' })
   .use(proAgentBudgetRoutes)
   .use(proHttpToolRoutes)
   .use(proWorkspaceDashboardRoutes)
-  .use(proAuditLogRoutes);
+  .use(proAuditLogRoutes)
+  .use(proFormRoutes);
