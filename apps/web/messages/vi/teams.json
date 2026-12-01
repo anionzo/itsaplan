@@ -481,7 +481,29 @@
     },
     "group": "Nhóm",
     "ownTools": "Công cụ tùy chỉnh",
-    "noGroupMatches": "Không có công cụ nào trong các nhóm đã chọn."
+    "noGroupMatches": "Không có công cụ nào trong các nhóm đã chọn.",
+    "ownToolEditor": {
+      "editTitle": "Chỉnh sửa công cụ HTTP",
+      "description": "Sự miêu tả",
+      "descriptionHint": "Công cụ làm gì, hiển thị cho đại lý",
+      "method": "Phương pháp",
+      "newConnection": "Kết nối mới…",
+      "connectionFallback": "Kết nối #{id}",
+      "saved": "Đã lưu công cụ HTTP",
+      "paramName": "Tên",
+      "paramLocation": "Vị trí",
+      "paramFill": "được lấp đầy bởi",
+      "fillAgent": "đại lý",
+      "fillFixed": "Giá trị cố định",
+      "paramValue": "Giá trị",
+      "addParam": "Thêm tham số",
+      "removeParam": "Xóa tham số",
+      "locations": {
+        "query": "Truy vấn",
+        "body": "Thân hình",
+        "path": "Con đường"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "Dự án mới",

@@ -481,7 +481,29 @@
     },
     "group": "Grupo",
     "ownTools": "Herramientas propias",
-    "noGroupMatches": "No hay herramientas en los grupos elegidos."
+    "noGroupMatches": "No hay herramientas en los grupos elegidos.",
+    "ownToolEditor": {
+      "editTitle": "Editar herramienta HTTP",
+      "description": "Descripción",
+      "descriptionHint": "Qué hace la herramienta, mostrada al agente",
+      "method": "Método",
+      "newConnection": "Nueva conexión…",
+      "connectionFallback": "Conexión #{id}",
+      "saved": "Herramienta HTTP guardada",
+      "paramName": "Nombre",
+      "paramLocation": "Ubicación",
+      "paramFill": "Lleno por",
+      "fillAgent": "el agente",
+      "fillFixed": "Valor fijo",
+      "paramValue": "Valor",
+      "addParam": "Agregar parámetro",
+      "removeParam": "Eliminar parámetro",
+      "locations": {
+        "query": "Consulta",
+        "body": "Cuerpo",
+        "path": "Camino"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "Proyectos nuevos",

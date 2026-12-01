@@ -481,7 +481,29 @@
     },
     "group": "المجموعة",
     "ownTools": "أدواتك الخاصة",
-    "noGroupMatches": "لا توجد أدوات في المجموعات المختارة."
+    "noGroupMatches": "لا توجد أدوات في المجموعات المختارة.",
+    "ownToolEditor": {
+      "editTitle": "تحرير أداة HTTP",
+      "description": "وصف",
+      "descriptionHint": "ما تفعله الأداة، يظهر للوكيل",
+      "method": "طريقة",
+      "newConnection": "اتصال جديد…",
+      "connectionFallback": "اتصال #{id}",
+      "saved": "تم حفظ أداة HTTP",
+      "paramName": "اسم",
+      "paramLocation": "موقع",
+      "paramFill": "تم ملؤها بواسطة",
+      "fillAgent": "الوكيل",
+      "fillFixed": "قيمة ثابتة",
+      "paramValue": "قيمة",
+      "addParam": "إضافة المعلمة",
+      "removeParam": "إزالة المعلمة",
+      "locations": {
+        "query": "استفسار",
+        "body": "جسم",
+        "path": "طريق"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "المشاريع الجديدة",

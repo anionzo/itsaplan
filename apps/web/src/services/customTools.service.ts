@@ -12,6 +12,10 @@ import {
   deleteConfiguredTool,
   listAgentToolLinks,
   setAgentTools,
+  listHttpTools,
+  createHttpTool,
+  updateHttpTool,
+  type HttpToolInput,
 } from '@/lib/api/endpoints/agentTools';
 import { qk } from '@/services/queryKeys';
 
@@ -79,5 +83,41 @@ export function useSetAgentTools(teamId: number | null) {
       if (teamId != null)
         void qc.invalidateQueries({ queryKey: qk.agentToolLinks(teamId, agentId) });
     },
+  });
+}
+
+// The team's own HTTP tool definitions. The configured rows they hang on are in the
+// lists above; these carry the path, method and parameters.
+export function useHttpToolsQuery(teamId: number | null) {
+  return useQuery({
+    queryKey: ['http-tools', teamId ?? 0] as const,
+    queryFn: () => listHttpTools(teamId!),
+    enabled: teamId != null,
+  });
+}
+
+function useHttpToolInvalidation(teamId: number) {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: ['http-tools', teamId] });
+    // The core list carries the configured row the definition hangs on.
+    void qc.invalidateQueries({ queryKey: qk.configuredToolOptions(teamId) });
+  };
+}
+
+export function useCreateHttpTool(teamId: number) {
+  const invalidate = useHttpToolInvalidation(teamId);
+  return useMutation({
+    mutationFn: (input: HttpToolInput) => createHttpTool(teamId, input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateHttpTool(teamId: number) {
+  const invalidate = useHttpToolInvalidation(teamId);
+  return useMutation({
+    mutationFn: ({ toolId, ...patch }: { toolId: number } & Partial<HttpToolInput>) =>
+      updateHttpTool(teamId, toolId, patch),
+    onSuccess: invalidate,
   });
 }

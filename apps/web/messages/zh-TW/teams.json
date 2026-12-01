@@ -481,7 +481,29 @@
     },
     "group": "群組",
     "ownTools": "自訂工具",
-    "noGroupMatches": "所選群組中沒有工具。"
+    "noGroupMatches": "所選群組中沒有工具。",
+    "ownToolEditor": {
+      "editTitle": "編輯HTTP工具",
+      "description": "描述",
+      "descriptionHint": "向客服人員展示工具的用途",
+      "method": "方法",
+      "newConnection": "新連接...",
+      "connectionFallback": "連接#{id}",
+      "saved": "HTTP 工具已儲存",
+      "paramName": "姓名",
+      "paramLocation": "地點",
+      "paramFill": "填充者",
+      "fillAgent": "代理商",
+      "fillFixed": "固定值",
+      "paramValue": "價值",
+      "addParam": "新增參數",
+      "removeParam": "刪除參數",
+      "locations": {
+        "query": "詢問",
+        "body": "身體",
+        "path": "小路"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "新專案",

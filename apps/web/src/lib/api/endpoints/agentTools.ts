@@ -62,3 +62,53 @@ export const setAgentTools = (teamId: number, agentId: number, agentToolIds: num
     method: 'PUT',
     body: JSON.stringify({ agentToolIds }),
   });
+
+// A team's own HTTP tool definition, beside the configured row the core lists. Fixed
+// parameter values reach the client only for the team's editors; agents never see them.
+export interface HttpToolParam {
+  name: string;
+  location: 'query' | 'body' | 'path';
+  fixed: boolean;
+  value?: string;
+}
+
+export interface HttpToolDefinition {
+  id: number;
+  toolKey: string;
+  credentialId: number | null;
+  label: string;
+  description: string;
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  path: string;
+  staticHeaders: Record<string, string>;
+  params: HttpToolParam[];
+  createdAt: string;
+}
+
+export interface HttpToolInput {
+  label: string;
+  description?: string;
+  method: HttpToolDefinition['method'];
+  path: string;
+  credentialId?: number | null;
+  staticHeaders?: Record<string, string>;
+  params: HttpToolParam[];
+}
+
+export const listHttpTools = (teamId: number) =>
+  request<HttpToolDefinition[]>(`/teams/${teamId}/http-tools`);
+
+export const createHttpTool = (teamId: number, input: HttpToolInput) =>
+  request<HttpToolDefinition>(`/teams/${teamId}/http-tools`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+
+export const updateHttpTool = (teamId: number, toolId: number, patch: Partial<HttpToolInput>) =>
+  request<HttpToolDefinition>(`/teams/${teamId}/http-tools/${toolId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+
+export const deleteHttpTool = (teamId: number, toolId: number) =>
+  request<void>(`/teams/${teamId}/http-tools/${toolId}`, { method: 'DELETE' });

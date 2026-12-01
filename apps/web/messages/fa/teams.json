@@ -481,7 +481,29 @@
     },
     "group": "گروه",
     "ownTools": "ابزارهای خودتان",
-    "noGroupMatches": "در گروه‌های انتخاب‌شده ابزاری نیست."
+    "noGroupMatches": "در گروه‌های انتخاب‌شده ابزاری نیست.",
+    "ownToolEditor": {
+      "editTitle": "ابزار HTTP را ویرایش کنید",
+      "description": "توضیحات",
+      "descriptionHint": "آنچه ابزار انجام می دهد، به عامل نشان داده شده است",
+      "method": "روش",
+      "newConnection": "اتصال جدید…",
+      "connectionFallback": "اتصال #{id}",
+      "saved": "ابزار HTTP ذخیره شد",
+      "paramName": "نام",
+      "paramLocation": "مکان",
+      "paramFill": "پر شده توسط",
+      "fillAgent": "عامل",
+      "fillFixed": "ارزش ثابت",
+      "paramValue": "ارزش",
+      "addParam": "اضافه کردن پارامتر",
+      "removeParam": "حذف پارامتر",
+      "locations": {
+        "query": "پرس و جو",
+        "body": "بدن",
+        "path": "مسیر"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "پروژه‌های جدید",

@@ -481,7 +481,29 @@
     },
     "group": "Група",
     "ownTools": "Власні інструменти",
-    "noGroupMatches": "У вибраних групах немає інструментів."
+    "noGroupMatches": "У вибраних групах немає інструментів.",
+    "ownToolEditor": {
+      "editTitle": "Інструмент редагування HTTP",
+      "description": "опис",
+      "descriptionHint": "Що робить інструмент, показано агенту",
+      "method": "метод",
+      "newConnection": "Нове підключення…",
+      "connectionFallback": "Підключення #{id}",
+      "saved": "Інструмент HTTP збережено",
+      "paramName": "Ім'я",
+      "paramLocation": "Розташування",
+      "paramFill": "Заповнено",
+      "fillAgent": "Агент",
+      "fillFixed": "Фіксоване значення",
+      "paramValue": "Значення",
+      "addParam": "Додайте параметр",
+      "removeParam": "Видалити параметр",
+      "locations": {
+        "query": "Запит",
+        "body": "Тіло",
+        "path": "шлях"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "Нові проєкти",

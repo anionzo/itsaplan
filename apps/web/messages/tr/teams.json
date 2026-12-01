@@ -481,7 +481,29 @@
     },
     "group": "Grup",
     "ownTools": "Kendi araçlarınız",
-    "noGroupMatches": "Seçilen gruplarda araç yok."
+    "noGroupMatches": "Seçilen gruplarda araç yok.",
+    "ownToolEditor": {
+      "editTitle": "HTTP aracını düzenle",
+      "description": "Tanım",
+      "descriptionHint": "Temsilciye gösterilen aracın ne yaptığı",
+      "method": "Yöntem",
+      "newConnection": "Yeni bağlantı…",
+      "connectionFallback": "Bağlantı #{id}",
+      "saved": "HTTP aracı kaydedildi",
+      "paramName": "İsim",
+      "paramLocation": "Konum",
+      "paramFill": "Tarafından dolduruldu",
+      "fillAgent": "Temsilci",
+      "fillFixed": "Sabit değer",
+      "paramValue": "Değer",
+      "addParam": "Parametre ekle",
+      "removeParam": "Parametreyi kaldır",
+      "locations": {
+        "query": "Sorgu",
+        "body": "Vücut",
+        "path": "Yol"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "Yeni projeler",

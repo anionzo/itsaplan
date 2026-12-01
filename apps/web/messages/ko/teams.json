@@ -481,7 +481,29 @@
     },
     "group": "그룹",
     "ownTools": "직접 만든 도구",
-    "noGroupMatches": "선택한 그룹에 도구가 없습니다."
+    "noGroupMatches": "선택한 그룹에 도구가 없습니다.",
+    "ownToolEditor": {
+      "editTitle": "HTTP 도구 편집",
+      "description": "설명",
+      "descriptionHint": "상담원에게 표시되는 도구의 기능",
+      "method": "방법",
+      "newConnection": "새로운 연결…",
+      "connectionFallback": "연결 #{id}",
+      "saved": "HTTP 도구가 저장되었습니다.",
+      "paramName": "이름",
+      "paramLocation": "위치",
+      "paramFill": "채워진 사람",
+      "fillAgent": "대리인",
+      "fillFixed": "고정값",
+      "paramValue": "값",
+      "addParam": "매개변수 추가",
+      "removeParam": "매개변수 제거",
+      "locations": {
+        "query": "질문",
+        "body": "몸",
+        "path": "길"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "새 프로젝트",

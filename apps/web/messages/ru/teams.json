@@ -481,7 +481,29 @@
     },
     "group": "Группа",
     "ownTools": "Свои инструменты",
-    "noGroupMatches": "В выбранных группах нет инструментов."
+    "noGroupMatches": "В выбранных группах нет инструментов.",
+    "ownToolEditor": {
+      "editTitle": "Инструмент редактирования HTTP",
+      "description": "Описание",
+      "descriptionHint": "Что делает инструмент, показано агенту",
+      "method": "Метод",
+      "newConnection": "Новое соединение…",
+      "connectionFallback": "Соединение #{id}",
+      "saved": "HTTP-инструмент сохранен.",
+      "paramName": "Имя",
+      "paramLocation": "Расположение",
+      "paramFill": "Заполнено",
+      "fillAgent": "Агент",
+      "fillFixed": "Фиксированное значение",
+      "paramValue": "Ценить",
+      "addParam": "Добавить параметр",
+      "removeParam": "Удалить параметр",
+      "locations": {
+        "query": "Запрос",
+        "body": "Тело",
+        "path": "Путь"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "Новые проекты",

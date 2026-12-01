@@ -481,7 +481,29 @@
     },
     "group": "分组",
     "ownTools": "自定义工具",
-    "noGroupMatches": "所选分组中没有工具。"
+    "noGroupMatches": "所选分组中没有工具。",
+    "ownToolEditor": {
+      "editTitle": "编辑HTTP工具",
+      "description": "描述",
+      "descriptionHint": "向客服人员展示该工具的用途",
+      "method": "方法",
+      "newConnection": "新连接...",
+      "connectionFallback": "连接#{id}",
+      "saved": "HTTP 工具已保存",
+      "paramName": "姓名",
+      "paramLocation": "地点",
+      "paramFill": "填充者",
+      "fillAgent": "代理",
+      "fillFixed": "固定值",
+      "paramValue": "价值",
+      "addParam": "添加参数",
+      "removeParam": "删除参数",
+      "locations": {
+        "query": "询问",
+        "body": "身体",
+        "path": "小路"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "新项目",

@@ -481,7 +481,29 @@
     },
     "group": "Group",
     "ownTools": "Custom tools",
-    "noGroupMatches": "No tools in the chosen groups."
+    "noGroupMatches": "No tools in the chosen groups.",
+    "ownToolEditor": {
+      "editTitle": "Edit HTTP tool",
+      "description": "Description",
+      "descriptionHint": "What the tool does, shown to the agent",
+      "method": "Method",
+      "newConnection": "New connection…",
+      "connectionFallback": "Connection #{id}",
+      "saved": "HTTP tool saved",
+      "paramName": "Name",
+      "paramLocation": "Location",
+      "paramFill": "Filled by",
+      "fillAgent": "The agent",
+      "fillFixed": "Fixed value",
+      "paramValue": "Value",
+      "addParam": "Add parameter",
+      "removeParam": "Remove parameter",
+      "locations": {
+        "query": "Query",
+        "body": "Body",
+        "path": "Path"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "New projects",

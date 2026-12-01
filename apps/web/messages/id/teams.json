@@ -481,7 +481,29 @@
     },
     "group": "Grup",
     "ownTools": "Alat sendiri",
-    "noGroupMatches": "Tidak ada alat di grup yang dipilih."
+    "noGroupMatches": "Tidak ada alat di grup yang dipilih.",
+    "ownToolEditor": {
+      "editTitle": "Edit alat HTTP",
+      "description": "Keterangan",
+      "descriptionHint": "Apa yang dilakukan alat tersebut, ditunjukkan kepada agen",
+      "method": "Metode",
+      "newConnection": "Koneksi baru…",
+      "connectionFallback": "Koneksi #{id}",
+      "saved": "Alat HTTP disimpan",
+      "paramName": "Nama",
+      "paramLocation": "Lokasi",
+      "paramFill": "Diisi oleh",
+      "fillAgent": "Agen",
+      "fillFixed": "Nilai tetap",
+      "paramValue": "Nilai",
+      "addParam": "Tambahkan parameter",
+      "removeParam": "Hapus parameter",
+      "locations": {
+        "query": "Pertanyaan",
+        "body": "Tubuh",
+        "path": "Jalur"
+      }
+    }
   },
   "agents": {
     "projectDefaultsColumn": "Proyek baru",
