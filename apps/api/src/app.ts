@@ -17,6 +17,7 @@ import { swagger } from '@elysiajs/swagger';
 import { Elysia } from 'elysia';
 import { planner } from './planner';
 import { proFormPublicRoutes } from './pro/forms';
+import { proPortalPublicRoutes } from './pro/portal';
 import './pro';
 import { mountMcp } from './mcp/mount';
 import { setMcpApp } from './mcp/app-ref';
@@ -421,6 +422,7 @@ export const app = new Elysia()
   // Public forms: anonymous read and submit, rate-limited. Same reason as SCIM —
   // the planner's session guard would answer 401 to someone with no account.
   .use(proFormPublicRoutes)
+  .use(proPortalPublicRoutes)
   // Planner API: projects, issues, and their dependent entities.
   .use(planner);
 

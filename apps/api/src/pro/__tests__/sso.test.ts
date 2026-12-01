@@ -5,6 +5,10 @@ import { resetDb } from '#tests/helpers/db';
 import { db, ssoProvider } from '@repo/db';
 import { eq } from 'drizzle-orm';
 
+// The api answers these routes outside the typed treaty surface.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type LooseData = any;
+
 // Workspace SSO over @better-auth/sso. The tests drive plain requests because the
 // routes sit outside the typed planner surface, as the email-domain tests do.
 
@@ -13,7 +17,7 @@ async function req(
   method: string,
   path: string,
   body?: unknown,
-): Promise<{ status: number; data: never }> {
+): Promise<{ status: number; data: LooseData }> {
   const response = await app.handle(
     new Request(`http://localhost${path}`, {
       method,
@@ -24,7 +28,7 @@ async function req(
   const text = await response.text();
   let data = null;
   try {
-    data = (text ? JSON.parse(text) : null) as never;
+    data = text ? JSON.parse(text) : null;
   } catch {
     data = { raw: text };
   }
@@ -119,9 +123,8 @@ describe('pro workspace SSO', () => {
   });
 
   it('refuses non-owners', async () => {
-    const { ownerApi, workspaceId } = await setup();
+    const { workspaceId } = await setup();
     const stranger = await signUpTestUser({ name: 'Stranger', email: 'stranger@test.dev' });
-    await ownerApi.teams.post({ name: 'x', slug: 'x2' }).catch(() => {});
     const denied = await register(stranger.cookie, workspaceId, {
       domain: 'sso.test',
       samlConfig: SAML,
