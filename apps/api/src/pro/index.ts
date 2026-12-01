@@ -2,6 +2,7 @@ import { setWorkspaceScim } from '@repo/auth';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
 import { planner } from '../planner';
 import { proWorkspaceRoutes } from './workspaces';
+import { installScheduleIssueEvents } from './schedule-issue-events';
 
 // The fork's extension root: every seam installer and route module of this build
 // installs from here. app.ts imports this module once, and module evaluation order
@@ -11,6 +12,7 @@ import { proWorkspaceRoutes } from './workspaces';
 if (process.env.NODE_ENV !== 'test') {
   setOwnedWorkspaceLimit(0);
   setWorkspaceScim(true);
+  installScheduleIssueEvents();
 }
 
 planner.use(proWorkspaceRoutes);

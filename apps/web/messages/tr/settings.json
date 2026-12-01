@@ -106,7 +106,12 @@
     "groups": {
       "issue": "İş",
       "request": "Talep"
-    }
+    },
+    "eventFilters": "Yalnızca eşleşen işler için",
+    "eventFiltersEmpty": "Filtre yok — eşleşen her olay bir çalıştırma başlatır.",
+    "maxRunsPerHour": "Saatte en fazla",
+    "maxRunsPerHourUnlimited": "Sınırsız",
+    "eventHint": "Aracı, işi ve ona ne olduğunu alır. Bir aracının yaptığı değişiklik çalıştırma başlatmaz."
   },
   "agents": {
     "empty": "Henüz ajan yok",

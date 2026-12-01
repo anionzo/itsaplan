@@ -106,7 +106,12 @@
     "groups": {
       "issue": "工作项",
       "request": "请求"
-    }
+    },
+    "eventFilters": "仅适用于问题匹配",
+    "eventFiltersEmpty": "无过滤器 - 每个匹配事件都会开始运行。",
+    "maxRunsPerHour": "最多每小时",
+    "maxRunsPerHourUnlimited": "无限制",
+    "eventHint": "代理了解问题以及发生的情况。代理所做的更改不会启动运行。"
   },
   "agents": {
     "empty": "还没有代理",

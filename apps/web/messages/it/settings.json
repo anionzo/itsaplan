@@ -106,7 +106,12 @@
     "groups": {
       "issue": "Issue",
       "request": "Richiesta"
-    }
+    },
+    "eventFilters": "Solo per i ticket corrispondenti",
+    "eventFiltersEmpty": "Nessun filtro — ogni evento corrispondente avvia un'esecuzione.",
+    "maxRunsPerHour": "Al massimo all'ora",
+    "maxRunsPerHourUnlimited": "Nessun limite",
+    "eventHint": "L'agente riceve il ticket e cosa gli è successo. Una modifica fatta da un agente non avvia alcuna esecuzione."
   },
   "agents": {
     "empty": "Nessun agente",

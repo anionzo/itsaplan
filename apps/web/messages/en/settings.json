@@ -106,7 +106,12 @@
     "groups": {
       "issue": "Issue",
       "request": "Request"
-    }
+    },
+    "eventFilters": "Only for issues matching",
+    "eventFiltersEmpty": "No filters — every matching event starts a run.",
+    "maxRunsPerHour": "At most per hour",
+    "maxRunsPerHourUnlimited": "No limit",
+    "eventHint": "The agent gets the issue and what happened to it. A change made by an agent starts no run."
   },
   "agents": {
     "empty": "No agents yet",

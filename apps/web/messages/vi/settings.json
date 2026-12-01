@@ -106,7 +106,12 @@
     "groups": {
       "issue": "Issue",
       "request": "Yêu cầu"
-    }
+    },
+    "eventFilters": "Chỉ với issue khớp",
+    "eventFiltersEmpty": "Không có bộ lọc — mọi sự kiện đều bắt đầu một lượt chạy.",
+    "maxRunsPerHour": "Tối đa mỗi giờ",
+    "maxRunsPerHourUnlimited": "Không giới hạn",
+    "eventHint": "Agent nhận được issue và những gì đã xảy ra. Thay đổi do agent thực hiện không bắt đầu lượt chạy nào."
   },
   "agents": {
     "empty": "Chưa có agent nào",

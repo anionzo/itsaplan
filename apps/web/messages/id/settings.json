@@ -106,7 +106,12 @@
     "groups": {
       "issue": "Issue",
       "request": "Permintaan"
-    }
+    },
+    "eventFilters": "Hanya untuk isu yang cocok",
+    "eventFiltersEmpty": "Tanpa filter — setiap peristiwa yang cocok memulai proses.",
+    "maxRunsPerHour": "Maksimal per jam",
+    "maxRunsPerHourUnlimited": "Tanpa batas",
+    "eventHint": "Agen menerima isu dan apa yang terjadi padanya. Perubahan yang dilakukan agen tidak memulai proses apa pun."
   },
   "agents": {
     "empty": "Belum ada agen",

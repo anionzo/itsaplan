@@ -106,7 +106,12 @@
     "groups": {
       "issue": "Issue",
       "request": "Solicitação"
-    }
+    },
+    "eventFilters": "Somente para tíquetes correspondentes",
+    "eventFiltersEmpty": "Sem filtros — todo evento correspondente inicia uma execução.",
+    "maxRunsPerHour": "No máximo por hora",
+    "maxRunsPerHourUnlimited": "Sem limite",
+    "eventHint": "O agente recebe o tíquete e o que aconteceu com ele. Uma alteração feita por um agente não inicia nenhuma execução."
   },
   "agents": {
     "empty": "Nenhum agente ainda",

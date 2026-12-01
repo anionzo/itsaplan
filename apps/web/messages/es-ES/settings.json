@@ -106,7 +106,12 @@
     "groups": {
       "issue": "Ticket",
       "request": "Solicitud"
-    }
+    },
+    "eventFilters": "Solo para incidencias coincidentes",
+    "eventFiltersEmpty": "Sin filtros: cada evento inicia una ejecución.",
+    "maxRunsPerHour": "Como máximo por hora",
+    "maxRunsPerHourUnlimited": "Sin límite",
+    "eventHint": "El agente recibe la incidencia y lo que le ocurrió. Un cambio hecho por un agente no inicia ninguna ejecución."
   },
   "agents": {
     "empty": "Todavía no hay agentes",
