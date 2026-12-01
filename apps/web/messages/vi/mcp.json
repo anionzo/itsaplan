@@ -1,0 +1,59 @@
+{
+  "title": "MCP Server",
+  "description": "Kết nối AI agent với dự án này qua Model Context Protocol. Một agent thấy những gì API key của nó cho phép.",
+  "disabled": "Đã tắt",
+  "offForTeam": "MCP đang tắt cho nhóm {team}.",
+  "offForProject": "Nhóm {team} đã bật MCP, nhưng dự án này đang tắt.",
+  "openTeamSettings": "Mở cài đặt MCP của nhóm",
+  "askManager": "Yêu cầu chủ sở hữu hoặc quản lý nhóm bật nó:",
+  "keyHint": "Tạo khóa trên trang <link>API key</link>, rồi thay <code>{apiKey}</code> trong đoạn mã.",
+  "endpoint": "MCP endpoint",
+  "clientTabsAria": "Client",
+  "addToFile": "Thêm vào <code>{file}</code>",
+  "notes": {
+    "claudeCode": "Chạy lệnh này trong terminal.",
+    "vscode": "Cần GitHub Copilot.",
+    "claudeDesktop": "Claude Desktop kết nối với server từ xa qua cầu nối mcp-remote. Cần Node.js.",
+    "other": "Mọi client hỗ trợ MCP qua Streamable HTTP đều hoạt động. Trỏ nó vào endpoint. Gửi header Authorization: Bearer {apiKey}."
+  },
+  "clients": {
+    "other": "Khác"
+  },
+  "oauth": {
+    "configuration": "Cách kết nối",
+    "methodTabsAria": "Phương thức kết nối",
+    "method": "OAuth",
+    "personalKey": "API key",
+    "description": "Dùng cho mọi MCP client hỗ trợ OAuth, như ChatGPT hoặc Claude. Bạn đăng nhập bằng tài khoản {app}. Client không bao giờ nhận API key.",
+    "discovery": "OAuth discovery",
+    "steps": {
+      "add": "Thêm một MCP app trong client của bạn.",
+      "paste": "Dán MCP endpoint.",
+      "choose": "Chọn OAuth khi client hỏi cách đăng nhập.",
+      "signIn": "Đăng nhập vào {app} và chấp thuận truy cập."
+    },
+    "security": "OAuth dùng PKCE (S256), đăng ký client động và access token giới hạn theo tài khoản {app} của bạn.",
+    "consent": {
+      "title": "Cho phép {client} truy cập tài khoản của bạn?",
+      "titleUnnamed": "Cho phép một ứng dụng không tên truy cập tài khoản của bạn?",
+      "actsAs": "Sau khi được cho phép, ứng dụng thay mặt bạn:",
+      "canSee": "Thấy mọi thứ bạn thấy, trong tất cả nhóm của bạn",
+      "canChange": "Tạo, thay đổi và xóa mọi thứ bạn có thể",
+      "keepsAccess": "Giữ quyền truy cập đến khi bạn ngắt kết nối trong Tài khoản › Bảo mật",
+      "account": "Tài khoản",
+      "app": "Ứng dụng",
+      "thisComputer": "Trên máy tính này",
+      "named": "Ứng dụng tự đặt tên là “{client}”. Chỉ cho phép nếu bạn là người bắt đầu kết nối này.",
+      "unnamed": "Ứng dụng không gửi tên. Chỉ cho phép nếu bạn là người bắt đầu kết nối này.",
+      "deny": "Không cho phép",
+      "allow": "Cho phép",
+      "allowing": "Đang cho phép…",
+      "denying": "Đang gửi…",
+      "expired": "Yêu cầu này hết hạn sau 10 phút. Bắt đầu lại kết nối trong ứng dụng.",
+      "failed": "Câu trả lời của bạn không được gửi. Thử lại.",
+      "incompleteTitle": "Liên kết này không đầy đủ",
+      "incompleteBody": "Bắt đầu lại kết nối trong ứng dụng.",
+      "brandSubtitle": "Kết nối các ứng dụng AI như Claude và ChatGPT với tài khoản của bạn."
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "title": "Hiển thị",
+  "layouts": {
+    "kanban": "Kanban",
+    "table": "Bảng",
+    "timeline": "Dòng thời gian",
+    "calendar": "Lịch"
+  },
+  "sortFields": {
+    "manual": "Thủ công",
+    "title": "Tiêu đề",
+    "identifier": "Số issue",
+    "status": "Trạng thái",
+    "priority": "Độ ưu tiên",
+    "assignee": "Người được giao",
+    "type": "Loại",
+    "startDate": "Ngày bắt đầu",
+    "dueDate": "Ngày đến hạn",
+    "created": "Ngày tạo",
+    "updated": "Ngày cập nhật"
+  },
+  "groupFields": {
+    "none": "Không nhóm",
+    "status": "Trạng thái",
+    "assignee": "Người được giao",
+    "delegate": "Người được ủy quyền",
+    "priority": "Độ ưu tiên",
+    "type": "Loại",
+    "initiative": "Initiative",
+    "cycle": "Cycle"
+  },
+  "properties": {
+    "source": "Nguồn",
+    "id": "ID",
+    "status": "Trạng thái",
+    "priority": "Độ ưu tiên",
+    "type": "Loại",
+    "assignee": "Người được giao",
+    "delegate": "Người được ủy quyền",
+    "initiative": "Initiative",
+    "cycle": "Cycle",
+    "labels": "Nhãn",
+    "estimatePoints": "Story point",
+    "estimateTime": "Ước lượng thời gian",
+    "startDate": "Ngày bắt đầu",
+    "dueDate": "Ngày đến hạn",
+    "created": "Ngày tạo",
+    "updated": "Ngày cập nhật",
+    "statusAge": "Thời gian ở trạng thái"
+  },
+  "stateTypes": {
+    "backlog": "Backlog",
+    "unstarted": "Chưa bắt đầu",
+    "started": "Đã bắt đầu",
+    "completed": "Đã hoàn thành",
+    "canceled": "Đã hủy"
+  },
+  "timelineScales": {
+    "week": "Tuần",
+    "month": "Tháng",
+    "quarter": "Quý"
+  },
+  "calendarModes": {
+    "month": "Tháng",
+    "byDay": "Theo ngày",
+    "byWeek": "Theo tuần"
+  },
+  "weekStart": {
+    "6": "Thứ bảy",
+    "0": "Chủ nhật",
+    "1": "Thứ hai"
+  },
+  "dateFields": {
+    "dueDate": "Ngày đến hạn",
+    "startDate": "Ngày bắt đầu"
+  },
+  "rows": {
+    "columns": "Cột",
+    "grouping": "Nhóm theo",
+    "swimlanes": "Swimlane",
+    "subGrouping": "Nhóm phụ",
+    "ordering": "Sắp xếp",
+    "ascending": "Tăng dần",
+    "descending": "Giảm dần",
+    "emptyColumns": "Cột trống",
+    "emptyGroups": "Nhóm trống",
+    "links": "Liên kết",
+    "separateCards": "Thành thẻ riêng",
+    "separateRows": "Thành hàng riêng",
+    "nestedInCard": "Trong thẻ cha",
+    "nestedInRow": "Trong hàng cha",
+    "subtasksCollapsed": "Thu gọn sẵn",
+    "groupsCollapsed": "Nhóm thu gọn sẵn",
+    "placeBy": "Đặt theo",
+    "mode": "Chế độ",
+    "daysShown": "Số ngày hiển thị",
+    "weeksShown": "Số tuần hiển thị",
+    "splitByDay": "Chia theo ngày",
+    "weekStartsOn": "Tuần bắt đầu vào",
+    "scale": "Thang",
+    "dragToReorder": "Kéo để sắp xếp lại",
+    "customField": "Trường tùy chỉnh",
+    "viewIcon": "Biểu tượng chế độ xem"
+  },
+  "sections": {
+    "board": "Bảng",
+    "rows": "Hàng",
+    "show": "Hiển thị",
+    "subtasks": "Issue con",
+    "cardProperties": "Thuộc tính thẻ",
+    "columns": "Cột",
+    "dates": "Ngày"
+  },
+  "layoutCommand": "Bố cục {layout}"
+}

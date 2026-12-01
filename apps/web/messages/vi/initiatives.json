@@ -1,0 +1,170 @@
+{
+  "title": "Sáng kiến",
+  "newInitiative": "Sáng kiến mới",
+  "notFound": "Không tìm thấy sáng kiến.",
+  "options": "Tùy chọn sáng kiến",
+  "addFavorite": "Thêm vào yêu thích",
+  "removeFavorite": "Xóa khỏi yêu thích",
+  "showDescription": "Hiện mô tả",
+  "noDescription": "Không có mô tả.",
+  "noOwner": "Chưa có chủ sở hữu",
+  "startDate": "Ngày bắt đầu",
+  "targetDate": "Ngày mục tiêu",
+  "progress": "Tiến độ",
+  "activity": "Hoạt động",
+  "noActivity": "Chưa có hoạt động.",
+  "noIssuesLinked": "Chưa liên kết issue nào.",
+  "inProgress": "Đang làm",
+  "emptyTitle": "Chưa có sáng kiến nào",
+  "emptyDescription": "Một sáng kiến nhóm các issue liên quan dưới một mục tiêu.",
+  "emptyTabDescription": "Sáng kiến chuyển giữa các tab khi trạng thái thay đổi.",
+  "emptyTab": {
+    "active": "Không có sáng kiến đang hoạt động",
+    "planned": "Không có sáng kiến đã lên kế hoạch",
+    "proposed": "Không có sáng kiến được đề xuất",
+    "completed": "Không có sáng kiến đã hoàn thành"
+  },
+  "tabs": {
+    "active": "Đang hoạt động",
+    "planned": "Đã lên kế hoạch",
+    "proposed": "Được đề xuất",
+    "completed": "Đã hoàn thành",
+    "all": "Tất cả sáng kiến"
+  },
+  "detailTabs": {
+    "overview": "Tổng quan",
+    "progress": "Tiến độ",
+    "issues": "Issue"
+  },
+  "columns": {
+    "name": "Tên",
+    "priority": "Độ ưu tiên",
+    "owner": "Chủ sở hữu",
+    "target": "Mục tiêu",
+    "progress": "Tiến độ",
+    "health": "Sức khỏe"
+  },
+  "status": {
+    "proposed": "Được đề xuất",
+    "planned": "Đã lên kế hoạch",
+    "active": "Đang hoạt động",
+    "completed": "Đã hoàn thành",
+    "canceled": "Đã hủy"
+  },
+  "stateGroups": {
+    "backlog": "Backlog",
+    "unstarted": "Cần làm",
+    "started": "Đang làm",
+    "completed": "Xong",
+    "canceled": "Đã hủy"
+  },
+  "health": {
+    "on_track": "Đúng tiến độ",
+    "at_risk": "Có rủi ro",
+    "off_track": "Chậm tiến độ",
+    "unknown": "Chưa cập nhật"
+  },
+  "healthInfo": {
+    "trigger": "Sức khỏe được tính thế nào?",
+    "title": "Sức khỏe",
+    "description": "So sánh công việc đã làm với thời gian đã trôi qua. Tự động cập nhật.",
+    "legend": {
+      "on_track": "Công việc theo kịp lịch trình.",
+      "at_risk": "Công việc chậm so với lịch trình.",
+      "off_track": "Công việc chậm xa, hoặc ngày mục tiêu đã qua.",
+      "unknown": "Chưa đủ dữ liệu: chưa có issue hoặc chưa có ngày mục tiêu."
+    },
+    "howCalculated": "Cách tính",
+    "workDone": "Công việc đã làm",
+    "timeElapsed": "Thời gian đã trôi",
+    "trail": "Mức chậm của công việc so với thời gian",
+    "trailOnTrack": "chậm tới 10%",
+    "trailAtRisk": "chậm 10-25%",
+    "trailOffTrack": "chậm hơn 25%"
+  },
+  "timeline": {
+    "title": "Timeline",
+    "started": "Đã bắt đầu",
+    "target": "Mục tiêu",
+    "remaining": "Còn lại",
+    "overdue": "quá hạn {days} ngày",
+    "dueToday": "Đến hạn hôm nay",
+    "left": "còn {days} ngày",
+    "timeElapsed": "Thời gian đã trôi",
+    "workDone": "Công việc đã làm",
+    "noTargetDate": "Đặt ngày mục tiêu để theo dõi tiến độ."
+  },
+  "form": {
+    "titlePlaceholder": "Phát hành Q3",
+    "descriptionPlaceholder": "Sáng kiến này về gì?",
+    "create": "Tạo sáng kiến",
+    "creating": "Đang tạo…",
+    "editTitle": "Sửa sáng kiến",
+    "save": "Lưu thay đổi"
+  },
+  "pagination": {
+    "range": "{from}–{to} trên {total}",
+    "previous": "Trang trước",
+    "next": "Trang sau"
+  },
+  "select": {
+    "label": "Sáng kiến",
+    "search": "Liên kết với sáng kiến…",
+    "empty": "Không có sáng kiến.",
+    "none": "Không có sáng kiến",
+    "create": "Tạo sáng kiến"
+  },
+  "feed": {
+    "system": "Hệ thống",
+    "createdInitiative": "đã tạo sáng kiến",
+    "createdIssue": "đã tạo issue",
+    "renamed": "đổi tên thành “{title}”",
+    "descriptionUpdated": "đã cập nhật mô tả",
+    "descriptionCleared": "đã xóa mô tả",
+    "statusSet": "đặt trạng thái thành {status}",
+    "statusMoved": "chuyển từ {from} sang {to}",
+    "prioritySet": "đặt độ ưu tiên thành {priority}",
+    "priorityRemoved": "đã xóa độ ưu tiên",
+    "ownerSet": "đặt chủ sở hữu thành {name}",
+    "ownerRemoved": "đã xóa chủ sở hữu {name}",
+    "assigneeSet": "giao cho {name}",
+    "assigneeRemoved": "đã xóa người được giao {name}",
+    "delegateSet": "ủy quyền cho {name}",
+    "delegateRemoved": "đã xóa người được ủy quyền {name}",
+    "targetDateSet": "đặt ngày mục tiêu thành {date}",
+    "targetDateRemoved": "đã xóa ngày mục tiêu",
+    "startDateSet": "đặt ngày bắt đầu thành {date}",
+    "startDateRemoved": "đã xóa ngày bắt đầu",
+    "dueDateSet": "đặt ngày đến hạn thành {date}",
+    "dueDateRemoved": "đã xóa ngày đến hạn",
+    "labelAdded": "đã thêm nhãn {label}",
+    "labelRemoved": "đã xóa nhãn {label}",
+    "typeSet": "đặt loại thành {type}",
+    "typeRemoved": "đã xóa loại",
+    "linked": "đã liên kết với {name}",
+    "unlinked": "đã hủy liên kết khỏi sáng kiến"
+  },
+  "attachments": {
+    "title": "Tệp đính kèm",
+    "add": "Thêm",
+    "uploading": "Đang tải lên…",
+    "empty": "Chưa có tệp đính kèm.",
+    "emptyHint": "Thả tệp vào đây, hoặc dùng Thêm để tải lên.",
+    "dropToUpload": "Thả tệp để tải lên",
+    "uploadFailed": "Tải lên thất bại",
+    "open": "Mở {name}",
+    "download": "Tải xuống",
+    "downloadFile": "Tải xuống {name}",
+    "deleteFile": "Xóa {name}",
+    "deleteTitle": "Xóa tệp đính kèm",
+    "deleteConfirmation": "Xóa {name}? Tệp cũng bị xóa khỏi mô tả ở mọi nơi nó được nhúng. Không thể hoàn tác."
+  },
+  "documents": {
+    "title": "Tài liệu",
+    "add": "Liên kết tài liệu",
+    "empty": "Chưa có tài liệu liên kết.",
+    "loadFailed": "Không thể tải tài liệu liên kết. Thử lại.",
+    "untitled": "Chưa đặt tên",
+    "remove": "Hủy liên kết {title}"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "noAccess": "Bạn không có quyền truy cập dashboard.",
+  "defaultName": "Tổng quan",
+  "newDashboard": "Dashboard mới",
+  "renameDashboard": "Đổi tên dashboard",
+  "namePlaceholder": "Tên dashboard",
+  "options": "Tùy chọn dashboard",
+  "rename": "Đổi tên",
+  "editLayout": "Sửa bố cục",
+  "discard": "Hủy thay đổi",
+  "saveDashboard": "Lưu dashboard",
+  "saveChanges": "Lưu thay đổi",
+  "noWidgets": "Chưa có widget nào. Thêm một widget để xây dựng dashboard này.",
+  "addWidget": "Thêm widget",
+  "searchWidgets": "Tìm kiếm widget",
+  "clearSearch": "Xóa tìm kiếm",
+  "noWidgetMatches": "Không có widget nào khớp “{query}”. Thử từ khác hoặc xóa tìm kiếm.",
+  "noWidgetMatchesInGroup": "Không có widget nào trong nhóm này khớp “{query}”. Chọn Tất cả để tìm mọi nhóm.",
+  "addPanel": {
+    "title": "Thêm widget",
+    "description": "Kéo widget vào dashboard.",
+    "all": "Tất cả",
+    "groupFilter": "Nhóm widget",
+    "added": "{count, plural, one {Đã thêm} other {Đã thêm #}}",
+    "status": "{count, plural, =0 {Chưa thêm gì} one {đã thêm # widget} other {đã thêm # widget}}",
+    "undo": "Xóa widget vừa thêm",
+    "new": "Mới"
+  },
+  "dragToMove": "Kéo để di chuyển",
+  "widgetName": "Tên widget",
+  "widgetSettings": "Cài đặt widget",
+  "widgetOptions": "Tùy chọn widget",
+  "removeWidget": "Xóa widget",
+  "lastDays": "{days} ngày qua",
+  "showRows": "Hiển thị {count}",
+  "widgetGroups": {
+    "issues": "Issue",
+    "agents": "AI agent & webhook"
+  },
+  "widgets": {
+    "stat": {
+      "label": "Số issue",
+      "description": "Số issue khớp một bộ lọc, ví dụ bug đang mở"
+    },
+    "recent_issues": {
+      "label": "Issue gần đây",
+      "description": "Issue mới nhất hoặc mới cập nhật khớp một bộ lọc"
+    },
+    "activity_feed": {
+      "label": "Dòng hoạt động",
+      "description": "Thay đổi mới nhất trên issue và người thực hiện"
+    },
+    "pulse": {
+      "label": "Nhịp hoạt động",
+      "description": "Bản đồ nhiệt hoạt động dự án theo giờ, ngày hoặc tuần"
+    },
+    "throughput": {
+      "label": "Thông lượng",
+      "description": "Issue tạo và đóng mỗi tuần"
+    },
+    "burnup": {
+      "label": "Burnup",
+      "description": "Tổng và issue hoàn thành theo ngày, kèm ngày kết thúc dự kiến"
+    },
+    "breakdown": {
+      "label": "Phân tích",
+      "description": "Issue chia theo trạng thái, độ ưu tiên, loại, người được giao hoặc người được ủy quyền"
+    },
+    "agent_runs": {
+      "label": "Lần chạy agent",
+      "description": "Các lần chạy mới nhất và trạng thái, ví dụ thất bại hoặc đang chờ"
+    },
+    "agent_health": {
+      "label": "Sức khỏe agent",
+      "description": "Tỷ lệ thành công và số lần chạy thất bại của tất cả agent trong một khoảng thời gian"
+    },
+    "webhook_health": {
+      "label": "Sức khỏe webhook",
+      "description": "Kết quả gửi và các endpoint bị tắt sau nhiều lần thất bại liên tiếp"
+    },
+    "agent_workload": {
+      "label": "Khối lượng agent",
+      "description": "Với mỗi agent: issue được ủy quyền đang mở và các lần chạy thành công"
+    }
+  },
+  "breakdown": {
+    "empty": "Chưa có issue nào.",
+    "by": {
+      "status": "Trạng thái",
+      "priority": "Độ ưu tiên",
+      "type": "Loại",
+      "assignee": "Người được giao",
+      "delegate": "Người được ủy quyền"
+    },
+    "caption": {
+      "status": "Theo trạng thái",
+      "priority": "Theo độ ưu tiên",
+      "type": "Theo loại",
+      "assignee": "Theo người được giao",
+      "delegate": "Theo người được ủy quyền"
+    }
+  },
+  "recentIssues": {
+    "empty": "Không có issue nào khớp bộ lọc này.",
+    "captionCreated": "Mới nhất trước",
+    "captionUpdated": "Mới cập nhật",
+    "filterCount": "{count, plural, one {# bộ lọc} other {# bộ lọc}}",
+    "sort": {
+      "created": "Mới nhất",
+      "updated": "Đã cập nhật"
+    }
+  },
+  "activityFeed": {
+    "empty": "Không có hoạt động nào khớp bộ lọc này.",
+    "someone": "Ai đó",
+    "filterCount": "{count, plural, one {# bộ lọc} other {# bộ lọc}}",
+    "actions": {
+      "all": "Mọi hoạt động",
+      "status": "Thay đổi trạng thái",
+      "assignee": "Phân công",
+      "priority": "Độ ưu tiên",
+      "created": "Đã tạo"
+    },
+    "verbs": {
+      "comment": "đã bình luận về",
+      "created": "đã tạo",
+      "title": "đã đổi tên",
+      "description": "đã cập nhật mô tả của",
+      "status": "đã đổi trạng thái của",
+      "assignee": "đã đổi người được giao của",
+      "priority": "đã đổi độ ưu tiên của",
+      "type": "đã đổi loại của",
+      "start_date": "đã đổi ngày bắt đầu của",
+      "due_date": "đã đổi ngày đến hạn của",
+      "label_add": "đã thêm nhãn vào",
+      "label_remove": "đã xóa nhãn khỏi",
+      "field": "đã cập nhật một trường của",
+      "other": "đã cập nhật"
+    }
+  },
+  "pulse": {
+    "caption": {
+      "hour": "Theo giờ",
+      "day": "Theo ngày",
+      "week": "Theo tuần"
+    },
+    "unit": {
+      "hour": "Giờ",
+      "day": "Ngày",
+      "week": "Tuần"
+    },
+    "events": "{count, plural, one {# sự kiện} other {# sự kiện}}",
+    "eventNoun": "{count, plural, one {sự kiện} other {sự kiện}}",
+    "active": "{count} hoạt động",
+    "less": "Ít",
+    "more": "Nhiều",
+    "scope": {
+      "project": "Toàn dự án",
+      "me": "Hoạt động của tôi"
+    }
+  },
+  "throughput": {
+    "empty": "Không có hoạt động trong khoảng thời gian này.",
+    "lastWeeks": "{weeks} tuần qua",
+    "created": "Đã tạo",
+    "closed": "Đã đóng"
+  },
+  "burnup": {
+    "empty": "Không có issue trong khoảng thời gian này.",
+    "scope": "Phạm vi",
+    "started": "Đã bắt đầu",
+    "completed": "Đã hoàn thành",
+    "projection": "Dự kiến",
+    "band": "Khoảng dự báo",
+    "projected": "Dự kiến {date}",
+    "range": "{from} – {to}",
+    "forecastShape": {
+      "line": "Đường dự báo",
+      "range": "Khoảng dự báo"
+    },
+    "noForecast": "Không có tiến độ trong {weeks, plural, one {# tuần} other {# tuần}} qua",
+    "allDone": "Hoàn thành tất cả",
+    "velocity": "{rate}/ngày",
+    "growth": "+{rate}/ngày mới",
+    "target": "Mục tiêu {date}",
+    "targetLabel": "Mục tiêu",
+    "today": "Hôm nay",
+    "wholeProject": "Toàn dự án",
+    "forecastWeeks": "Tốc độ trong {weeks, plural, one {# tuần} other {# tuần}}"
+  },
+  "agentRuns": {
+    "empty": "Chưa có lần chạy agent nào.",
+    "filters": {
+      "all": "Tất cả lần chạy",
+      "failed": "Thất bại",
+      "pending": "Đang chờ",
+      "success": "Thành công"
+    },
+    "status": {
+      "pending": "đang chờ",
+      "success": "thành công",
+      "failed": "thất bại",
+      "canceled": "đã hủy"
+    },
+    "trigger": {
+      "mention": "chạy khi được nhắc trong",
+      "delegation": "chạy khi được ủy quyền",
+      "field": "chạy theo một trường của",
+      "manual": "chạy thủ công",
+      "api": "chạy qua API",
+      "schedule": "chạy theo lịch",
+      "status": "chạy khi đổi trạng thái của",
+      "event": "chạy theo một sự kiện của"
+    }
+  },
+  "agentHealth": {
+    "empty": "Không có lần chạy agent nào.",
+    "successRate": "tỷ lệ thành công",
+    "runs": "{count, plural, one {# lần chạy} other {# lần chạy}}",
+    "failed": "{count} thất bại",
+    "queued": "{count} đang chờ"
+  },
+  "webhookHealth": {
+    "deliveries": "lượt gửi",
+    "failed": "{count} thất bại",
+    "pending": "{count} đang chờ",
+    "allDelivered": "đã gửi tất cả",
+    "disabled": "{count, plural, one {# endpoint đã tắt} other {# endpoint đã tắt}}"
+  },
+  "agentWorkload": {
+    "empty": "Không có agent nào trong dự án này.",
+    "agent": "Agent",
+    "delegated": "Được ủy quyền",
+    "runs": "Lần chạy",
+    "failed": "{count} thất bại",
+    "kind": {
+      "external": "Bên ngoài",
+      "internal": "Nội bộ"
+    }
+  },
+  "defaultWidgets": {
+    "open": "Đang mở",
+    "inProgress": "Đang làm",
+    "backlog": "Backlog",
+    "unassigned": "Chưa giao"
+  }
+}

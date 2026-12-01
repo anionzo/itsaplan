@@ -1,0 +1,25 @@
+{
+  "eyebrow": "Đã cập nhật",
+  "title": "Có gì mới trong {version}",
+  "done": "Đã hiểu",
+  "backup": {
+    "title": "Bản sao lưu đã được tạo trước khi cập nhật",
+    "body": "Cơ sở dữ liệu đã được dump trước khi migration của bản phát hành này chạy: {size}, giữ đến {expires}, rồi tự động xóa. Khôi phục nó nếu bạn quay lại bản phát hành trước.",
+    "credentialsHint": "Tên người dùng và cơ sở dữ liệu là POSTGRES_USER và POSTGRES_DB trong .env của bạn."
+  },
+  "report": {
+    "title": "Thay đổi trong dữ liệu của bạn",
+    "subtitle": "Dự án giờ thuộc về một nhóm, và một nhóm chia sẻ một danh sách vai trò, kỹ năng, agent và thông tin xác thực tích hợp.",
+    "teamsHeading": "Nhóm và dự án của họ",
+    "renamedRoles": "Vai trò đã đổi tên",
+    "renamedSkills": "Kỹ năng đã đổi tên",
+    "renamedAgents": "Handle agent đã đổi tên",
+    "renamedCredentials": "Thông tin xác thực tích hợp đã đổi nhãn",
+    "mergedHeading": "Đã gộp và di chuyển",
+    "mergedRoles": "{count, plural, one {# vai trò mặc định trùng lặp đã gộp thành một} other {# vai trò mặc định trùng lặp đã gộp thành một}}",
+    "mergedTools": "{count, plural, one {# công cụ đã cấu hình trùng lặp đã gộp thành một} other {# công cụ đã cấu hình trùng lặp đã gộp thành một}}",
+    "movedInvites": "{count, plural, one {# lời mời đang chờ đã chuyển sang nhóm} other {# lời mời đang chờ đã chuyển sang nhóm}}",
+    "notificationsHeading": "Nhà cung cấp thông báo",
+    "notificationsBody": "Một nhóm giữ một cấu hình nhà cung cấp thông báo, nên cấu hình được lưu cuối cùng được giữ lại. Nhập lại cài đặt cho: {projects}."
+  }
+}

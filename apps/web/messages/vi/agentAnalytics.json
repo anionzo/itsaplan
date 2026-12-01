@@ -1,0 +1,87 @@
+{
+  "window": "{days, plural, =1 {24 giờ qua} other {# ngày qua}}",
+  "period": "Khoảng thời gian",
+  "retentionNote": "Chỉ agent nội bộ. Các lần chạy cũ hơn thời hạn lưu trace của instance không được tính.",
+  "noComparison": "Không có gì để so sánh",
+  "vsPrevious": "so với {value} trước đó",
+  "deletedAgent": "Agent đã xóa",
+  "deletedProject": "Dự án đã xóa",
+  "projects": "Dự án",
+  "totalTokens": "Tổng token",
+  "totalCost": "Tổng chi phí",
+  "stats": {
+    "cost": "Chi phí model",
+    "tokens": "Token",
+    "runs": "Lần chạy",
+    "errors": "Lần chạy thất bại"
+  },
+  "unpriced": "{count, plural, one {# model chưa có giá} other {# model chưa có giá}}",
+  "setPrices": "Đặt giá",
+  "measure": {
+    "tokens": "Token",
+    "cost": "Chi phí"
+  },
+  "series": {
+    "input": "Đầu vào",
+    "output": "Đầu ra"
+  },
+  "models": {
+    "title": "Theo model",
+    "description": "Token và chi phí của từng model.",
+    "model": "Model",
+    "input": "Đầu vào",
+    "output": "Đầu ra",
+    "cost": "Chi phí",
+    "empty": "Không có lượt gọi model nào trong khoảng thời gian này"
+  },
+  "byAgent": {
+    "title": "Theo agent",
+    "description": "Mức dùng của từng agent.",
+    "empty": "Không có lần chạy agent nào trong khoảng thời gian này"
+  },
+  "byProject": {
+    "title": "Theo dự án",
+    "description": "Mức dùng của các agent trong từng dự án.",
+    "empty": "Không có lần chạy agent nào trong khoảng thời gian này"
+  },
+  "byTeam": {
+    "title": "Theo nhóm",
+    "description": "Mức dùng của agent từng nhóm.",
+    "empty": "Không có lần chạy agent nào trong khoảng thời gian này"
+  },
+  "overTime": {
+    "title": "Theo thời gian",
+    "description": "Token và chi phí trong khoảng thời gian này.",
+    "empty": "Không có mức dùng nào trong khoảng thời gian này"
+  },
+  "preview": {
+    "title": "Thêm trong Cloud và Pro",
+    "description": "Chi tiêu theo người, trigger, lịch và workflow, thời gian chạy và lượt gọi công cụ. Có trong Cloud và self-hosted Pro.",
+    "hide": "Ẩn",
+    "show": "Hiện",
+    "byPerson": {
+      "title": "Theo người",
+      "description": "Ai khởi chạy trong chat hoặc bằng lượt nhắc."
+    },
+    "byTrigger": {
+      "title": "Theo trigger",
+      "description": "Điều gì khởi chạy các lần chạy."
+    },
+    "bySchedule": {
+      "title": "Theo lịch",
+      "description": "Từng lịch đã chi bao nhiêu."
+    },
+    "byWorkflow": {
+      "title": "Theo workflow",
+      "description": "Từng workflow đã dùng bao nhiêu."
+    },
+    "tools": {
+      "title": "Công cụ",
+      "description": "Lượt gọi công cụ và số lượt thất bại."
+    },
+    "latency": {
+      "title": "Thời gian chạy",
+      "description": "Trung vị và phân vị 95 mỗi ngày."
+    }
+  }
+}

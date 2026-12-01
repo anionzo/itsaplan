@@ -1,0 +1,76 @@
+{
+  "title": "Cycle",
+  "newCycle": "Cycle mới",
+  "status": {
+    "upcoming": "Sắp tới",
+    "active": "Đang hoạt động",
+    "completed": "Đã hoàn thành"
+  },
+  "views": {
+    "table": "Bảng",
+    "timeline": "Dòng thời gian"
+  },
+  "columns": {
+    "name": "Tên",
+    "dates": "Ngày",
+    "length": "Độ dài",
+    "issues": "Issue",
+    "progress": "Tiến độ"
+  },
+  "emptyTitle": "Chưa có cycle",
+  "emptyDescription": "Cycle là khoảng thời gian giới hạn mà nhóm lên kế hoạch cho các issue.",
+  "nothingPlannedTitle": "Chưa có gì được lên kế hoạch",
+  "nothingPlannedDescription": "Dòng thời gian hiển thị các cycle đang hoạt động và sắp tới. Cycle đã kết thúc nằm trong bảng.",
+  "options": "Tùy chọn cycle",
+  "transferIssues": "{count, plural, one {Chuyển # issue chưa xong} other {Chuyển # issue chưa xong}}",
+  "finishedEarly": "Kết thúc sớm, dự kiến kết thúc {date}",
+  "form": {
+    "editTitle": "Sửa cycle",
+    "newTitle": "Cycle mới",
+    "name": "Tên",
+    "goal": "Mục tiêu",
+    "goalPlaceholder": "Cycle này cần đạt được gì?",
+    "length": "Độ dài",
+    "starts": "Bắt đầu",
+    "ends": "Kết thúc",
+    "create": "Tạo cycle",
+    "saveFailed": "Không lưu được cycle"
+  },
+  "weeks": "{count, plural, one {# tuần} other {# tuần}}",
+  "transfer": {
+    "title": "Chuyển issue chưa xong",
+    "description": "Các issue chưa xong chuyển sang cycle bạn chọn. Issue đã xong và đã hủy giữ nguyên ở đây.",
+    "moveTo": "Chuyển sang",
+    "noCycle": "Không có cycle",
+    "submit": "Chuyển issue",
+    "moving": "Đang chuyển…",
+    "moved": "{count, plural, one {Đã chuyển # issue} other {Đã chuyển # issue}}",
+    "failed": "Không chuyển được các issue"
+  },
+  "finish": {
+    "action": "Kết thúc cycle",
+    "title": "Kết thúc cycle sớm",
+    "description": "{cycle} đóng hôm nay thay vì {date}. Không thể mở lại. {count, plural, =0 {Không còn gì chưa xong.} one {Còn # issue chưa xong ở lại trong cycle.} other {Còn # issue chưa xong ở lại trong cycle.}}",
+    "submit": "Kết thúc cycle"
+  },
+  "startNext": {
+    "action": "Bắt đầu cycle tiếp theo hôm nay",
+    "title": "Bắt đầu cycle tiếp theo hôm nay",
+    "description": "{cycle} đóng hôm nay và không thể mở lại. {next} bắt đầu hôm nay và vẫn kết thúc vào {date}. {count, plural, =0 {Không có gì chuyển sang.} one {# issue chưa xong chuyển sang.} other {# issue chưa xong chuyển sang.}} Issue đã xong và đã hủy giữ nguyên ở {cycle}.",
+    "submit": "Bắt đầu cycle tiếp theo",
+    "started": "{cycle} đã bắt đầu. {count, plural, =0 {Không có issue nào chuyển sang.} one {# issue đã chuyển sang.} other {# issue đã chuyển sang.}}"
+  },
+  "delete": {
+    "title": "Xóa cycle",
+    "description": "{cycle} bị xóa vĩnh viễn. {count, plural, =0 {Cycle không chứa issue nào.} one {# issue giữ lại trong dự án, không thuộc cycle.} other {# issue giữ lại trong dự án, không thuộc cycle.}}"
+  },
+  "details": "Chi tiết cycle",
+  "goal": "Mục tiêu",
+  "noGoal": "Chưa đặt mục tiêu.",
+  "progress": "Tiến độ",
+  "openCycle": "Mở cycle",
+  "dragFailed": "Không chuyển được cycle",
+  "notFound": "Không tìm thấy cycle.",
+  "defaultName": "Sprint {n}",
+  "issuesDone": "Issue đã xong"
+}

@@ -1,0 +1,273 @@
+{
+  "account": {
+    "profile": "Hồ sơ",
+    "preferences": "Tùy chọn",
+    "notifications": "Thông báo",
+    "accounts": "Tài khoản",
+    "security": "Bảo mật",
+    "api-keys": "Khóa API",
+    "invitations": "Lời mời"
+  },
+  "godGroups": {
+    "management": "Quản lý",
+    "instance": "Instance",
+    "security": "Bảo mật"
+  },
+  "god": {
+    "users": {
+      "label": "Người dùng",
+      "description": "Mọi tài khoản trên instance này: vai trò toàn cục, địa chỉ đã xác minh hay chưa, và các dự án mỗi người dùng có thể truy cập."
+    },
+    "teams": {
+      "label": "Nhóm",
+      "description": "Mọi nhóm trên instance này: các dự án nhóm sở hữu và ai thuộc nhóm."
+    },
+    "projects": {
+      "label": "Dự án",
+      "description": "Mọi dự án trên instance này: mỗi dự án chứa gì, hoạt động gần nhất khi nào, và ai có thể truy cập."
+    },
+    "roles": {
+      "label": "Vai trò hệ thống",
+      "description": "Vai trò mặc định dành cho mọi nhóm trên instance này."
+    },
+    "general": {
+      "label": "Chung",
+      "description": "Cài đặt áp dụng cho mọi workspace trên instance này."
+    },
+    "authentication": {
+      "label": "Xác thực",
+      "description": "Ai được đăng ký, cách đăng nhập, và giới hạn yêu cầu."
+    },
+    "hotkeys": {
+      "label": "Phím tắt",
+      "description": "Mặc định cho mọi người. Mỗi người có thể đổi của riêng mình trong Tùy chọn."
+    },
+    "storage": {
+      "label": "Lưu trữ",
+      "description": "Dung lượng người dùng được tải lên: kích thước một tệp, các loại tệp đính kèm được chấp nhận, và dung lượng lưu trữ của mỗi dự án."
+    },
+    "jobs": {
+      "label": "Tác vụ nền",
+      "description": "Tần suất chạy và thử lại của các tác vụ nền. Thay đổi có hiệu lực không cần khởi động lại."
+    },
+    "email-templates": {
+      "label": "Mẫu email",
+      "description": "Quản lý mẫu email hệ thống."
+    },
+    "telegram": {
+      "label": "Telegram",
+      "description": "Bot mà người dùng kết nối tài khoản Telegram của mình, và bot gửi thông báo Telegram cho các dự án không tự cấu hình bot."
+    },
+    "slack": {
+      "label": "Slack",
+      "description": "Gửi thông báo dưới dạng tin nhắn trực tiếp Slack."
+    },
+    "discord": {
+      "label": "Discord",
+      "description": "Gửi thông báo dưới dạng tin nhắn trực tiếp Discord."
+    },
+    "email": {
+      "label": "Nhà cung cấp email",
+      "description": "Nhà cung cấp thư mà instance gửi qua: đặt lại mật khẩu, xác nhận địa chỉ, và liên kết đăng nhập."
+    },
+    "auth-provider": {
+      "label": "Nhà cung cấp xác thực",
+      "description": "Các tài khoản bên ngoài mà người dùng có thể đăng nhập."
+    },
+    "scim": {
+      "label": "SCIM",
+      "description": "Cho phép nhà cung cấp danh tính tạo, cập nhật và vô hiệu hóa tài khoản trên instance này, và cấp quyền truy cập dự án qua các nhóm của nó."
+    },
+    "audit-log": {
+      "label": "Nhật ký kiểm toán",
+      "description": "Ai đã làm gì trên instance này, khi nào, và từ đâu."
+    }
+  },
+  "settings": {
+    "general": {
+      "label": "Chung",
+      "description": "Tên, mô tả của dự án, và các phần nó hiển thị."
+    },
+    "states": {
+      "label": "Trạng thái",
+      "description": "Các trạng thái workflow mà issue đi qua, mỗi trạng thái hiển thị thành một cột."
+    },
+    "issue-types": {
+      "label": "Loại issue",
+      "description": "Các loại issue mà dự án này chứa, mỗi loại có trường riêng."
+    },
+    "labels": {
+      "label": "Nhãn",
+      "description": "Nhãn để sắp xếp và lọc issue trong toàn dự án."
+    },
+    "custom-fields": {
+      "label": "Trường tùy chỉnh",
+      "description": "Trường bổ sung hiển thị trên issue, toàn cục hoặc giới hạn theo loại issue."
+    },
+    "issue-templates": {
+      "label": "Mẫu issue",
+      "description": "Mẫu có sẵn để tạo issue mới: tiêu đề, mô tả, và thuộc tính."
+    },
+    "configuration": {
+      "label": "Cấu hình",
+      "description": "Cách subtask đóng theo issue cha, và khi nào issue cũ được lưu trữ."
+    },
+    "actions": {
+      "label": "Hành động",
+      "description": "Các nút trên issue đặt trường trong một cú nhấp."
+    },
+    "schedules": {
+      "label": "Lịch chạy",
+      "description": "Chạy tác vụ của agent theo lịch lặp lại."
+    },
+    "workflows": {
+      "label": "Workflow",
+      "description": "Các agent chuyển tiếp công việc cho nhau."
+    },
+    "webhooks": {
+      "label": "Webhooks",
+      "description": "Gửi sự kiện của dự án tới URL bên ngoài, ký bằng secret riêng của từng webhook."
+    },
+    "forms": {
+      "label": "Yêu cầu",
+      "description": "Cách người ngoài nhóm gửi yêu cầu tới dự án."
+    },
+    "git": {
+      "label": "Kho mã nguồn",
+      "description": "Đóng issue khi pull request tương ứng được merge, và đồng bộ issue của kho mã nguồn lên bảng."
+    },
+    "import-export": {
+      "label": "Nhập/Xuất",
+      "description": "Nhập issue từ trình theo dõi khác, hoặc xuất dữ liệu của dự án này dạng JSON."
+    },
+    "ai-agents": {
+      "label": "AI agent",
+      "description": "Các AI agent làm việc trong dự án này."
+    }
+  },
+  "previews": {
+    "available": "Có trên Cloud và bản Pro tự triển khai.",
+    "dashboard": {
+      "title": "Bảng điều khiển",
+      "description": "Hoạt động trên các nhóm và dự án của workspace này.",
+      "summary": {
+        "teams": "Nhóm",
+        "projects": "Dự án",
+        "people": "Người",
+        "agents": "AI agent",
+        "openIssues": "Issue đang mở",
+        "storage": "Lưu trữ"
+      },
+      "blocks": {
+        "agents": "AI agent",
+        "schedules": "Lần chạy theo lịch",
+        "time": "Thời gian đã ghi",
+        "flow": "Luồng issue",
+        "projects": "Dự án đang hoạt động",
+        "teams": "Nhóm đang hoạt động"
+      }
+    },
+    "agentBudgets": {
+      "title": "Ngân sách AI",
+      "description": "Giới hạn chi tiêu của agent cho các model.",
+      "workspace": "Toàn bộ workspace",
+      "figures": {
+        "spent": "Đã chi",
+        "limit": "Giới hạn",
+        "left": "Còn lại",
+        "forecast": "Dự báo cho kỳ"
+      },
+      "list": "Ngân sách",
+      "columns": {
+        "budget": "Ngân sách",
+        "spent": "Đã chi"
+      }
+    },
+    "auditLog": {
+      "title": "Nhật ký kiểm toán",
+      "description": "Ai đã làm gì trong workspace này, các nhóm và dự án của nó, và khi nào người trong workspace đăng nhập.",
+      "columns": {
+        "time": "Thời gian",
+        "actor": "Người thực hiện",
+        "action": "Hành động",
+        "where": "Ở đâu",
+        "from": "Từ đâu"
+      }
+    },
+    "emailDomains": {
+      "title": "Tên miền email",
+      "description": "Chọn tên miền email nào được tham gia workspace này.",
+      "label": "Tên miền email được phép",
+      "hint": "Chỉ địa chỉ thuộc các tên miền này mới được mời hoặc thêm qua SCIM, và người được mời có thể đăng ký bằng địa chỉ đó. Để trống để dùng tên miền của instance. Thành viên hiện tại giữ nguyên quyền truy cập."
+    },
+    "sso": {
+      "title": "Đăng nhập một lần",
+      "description": "Cho phép người trong workspace này đăng nhập bằng nhà cung cấp danh tính của công ty.",
+      "provider": "Nhà cung cấp danh tính",
+      "providerHint": "Nhập thông tin nhà cung cấp danh tính cấp cho bạn, rồi thêm các địa chỉ bên dưới vào đó.",
+      "fields": {
+        "domains": "Tên miền email",
+        "entryPoint": "URL đăng nhập",
+        "entityId": "Entity ID của nhà cung cấp",
+        "certificate": "Chứng chỉ ký",
+        "acsUrl": "ACS URL",
+        "spEntityId": "Entity ID và metadata"
+      }
+    },
+    "forms": {
+      "channels": "Kênh",
+      "channelsHint": "Biểu mẫu trên liên kết hoặc trang web của bạn, hoặc API.",
+      "queueHint": "Trang dự án để trả lời yêu cầu và chuyển chúng thành issue.",
+      "queueTabs": {
+        "queued": "Đang chờ",
+        "snoozed": "Tạm hoãn",
+        "decided": "Đã quyết định"
+      },
+      "dock": {
+        "reply": "Trả lời",
+        "accept": "Chấp nhận",
+        "merge": "Gộp",
+        "decline": "Từ chối",
+        "snooze": "Tạm hoãn"
+      },
+      "name": "Tên của bạn",
+      "email": "Email"
+    },
+    "workflows": {
+      "steps": "Các bước",
+      "sendBack": "Gửi lại",
+      "runs": "Lịch sử chạy",
+      "runningNow": "Đang chạy",
+      "history": "Lịch sử",
+      "costSoFar": "Chi phí đến nay",
+      "tokensSoFar": "Token đến nay",
+      "agentRuns": "Lần chạy agent",
+      "tokens": "Token",
+      "cost": "Chi phí",
+      "took": "Mất",
+      "got": "Đầu vào",
+      "returned": "Kết quả trả về",
+      "task": "Tác vụ",
+      "notes": "Ghi chú gửi lại",
+      "done": "Xong",
+      "round": "Vòng",
+      "fullLog": "Nhật ký đầy đủ"
+    },
+    "portal": {
+      "title": "Cổng thông tin",
+      "description": "Trang nơi mọi người gửi yêu cầu tới các dự án của workspace và theo dõi chúng.",
+      "general": "Chung",
+      "forms": "Biểu mẫu công khai",
+      "formsHint": "Các dự án của workspace có thể công khai biểu mẫu mà bất kỳ ai có liên kết đều điền được. Khi tắt, biểu mẫu và cổng thông tin ngừng mở và các dự án mất cài đặt Yêu cầu; không có gì bị xóa.",
+      "name": "Tên",
+      "nameHint": "Nội dung hiển thị trên cổng thông tin và trong email của nó thay cho tên workspace. Để trống sẽ hiển thị tên workspace.",
+      "address": "Địa chỉ",
+      "addressHint": "Cổng thông tin mở ở địa chỉ này. Cho tới khi bạn đặt, nó mở ở số hiệu của workspace.",
+      "link": "Liên kết cổng thông tin",
+      "logo": "Logo",
+      "logoHint": "Hiển thị trên cổng thông tin và trên biểu mẫu thay cho tên cổng. Một logo dùng cho cả hai giao diện.",
+      "light": "Giao diện sáng",
+      "dark": "Giao diện tối"
+    }
+  }
+}

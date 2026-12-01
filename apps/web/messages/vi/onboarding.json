@@ -1,0 +1,207 @@
+{
+  "label": "Chào mừng đến với It's a Plan",
+  "goTo": "Đến trang {number}",
+  "next": "Tiếp",
+  "start": "Bắt đầu",
+  "getInPro": "Dùng trong Pro",
+  "proNote": "Có trong Cloud và Self-hosted Pro.",
+  "replay": "Mở lại giới thiệu sản phẩm",
+  "slides": {
+    "dashboards": {
+      "title": "Xây dựng dashboard của riêng bạn",
+      "body": "Tạo một dashboard cho mỗi việc bạn theo dõi và chọn widget cho nó: số issue, phân tích, burn-up, thông lượng, hoạt động và lần chạy agent."
+    },
+    "workItems": {
+      "title": "Mọi tác vụ là một issue",
+      "body": "Xem cùng các issue dưới dạng bảng kanban, bảng, timeline hoặc lịch theo tháng, tuần, ngày. Lưu bộ lọc bạn dùng thành một view."
+    },
+    "initiatives": {
+      "title": "Nhóm issue theo một mục tiêu",
+      "body": "Một sáng kiến tập hợp các issue thúc đẩy một mục tiêu lớn hơn. Tiến độ và sức khỏe của nó cập nhật khi các issue đó tiến triển."
+    },
+    "cycles": {
+      "title": "Lên kế hoạch theo khoảng thời gian cố định",
+      "body": "Một cycle là khoảng thời gian cố định mà nhóm lên kế hoạch issue vào. Khi kết thúc, chuyển các issue chưa xong sang cycle tiếp theo."
+    },
+    "documents": {
+      "title": "Viết cạnh công việc",
+      "body": "Giữ đặc tả và quyết định trong tài liệu. Liên kết chúng với issue và sáng kiến, thảo luận trong bình luận và khôi phục bất kỳ bản sửa trước nào."
+    },
+    "notes": {
+      "title": "Phác thảo ý tưởng trên bảng",
+      "body": "Bảng ghi chú là một canvas tự do cho sticky note. Giữ bảng cho riêng bạn hoặc chia sẻ với dự án."
+    },
+    "agents": {
+      "title": "Giao việc cho AI agent",
+      "body": "Giao một issue cho agent hoặc yêu cầu trong chat. Nó làm việc với công cụ và kỹ năng bạn cung cấp và báo cáo những gì đã làm."
+    },
+    "schedules": {
+      "title": "Chạy agent theo lịch",
+      "body": "Khởi chạy agent vào giờ định sẵn hoặc khi một issue vào một trạng thái. Pro còn khởi chạy khi issue được tạo hoặc được giao, nhãn được thêm hoặc bình luận được đăng, chỉ với các issue khớp bộ lọc."
+    },
+    "workflows": {
+      "name": "Workflow",
+      "title": "Chuỗi agent thành một workflow",
+      "body": "Một workflow chuyển công việc từ agent này sang agent tiếp theo. Nó khởi chạy thủ công, theo lịch, theo sự kiện issue hoặc từ một webhook, và một bước có thể trả công việc lại để sửa."
+    },
+    "portal": {
+      "name": "Cổng hỗ trợ",
+      "title": "Nhận yêu cầu từ ngoài nhóm",
+      "body": "Đặt một biểu mẫu trên trang web của bạn hoặc cung cấp cổng cho khách hàng. Mỗi yêu cầu trở thành một issue, và người gửi nhận email khi có người trả lời."
+    },
+    "budgets": {
+      "name": "Ngân sách AI",
+      "title": "Giới hạn chi tiêu của agent",
+      "body": "Đặt giới hạn chi tiêu model cho toàn workspace, một nhóm, một dự án hoặc mỗi người, theo ngày, tuần hoặc tháng. Khi ngân sách hết, agent không khởi chạy lần chạy mới."
+    },
+    "analytics": {
+      "name": "Phân tích AI",
+      "title": "Xem thời gian và tiền của agent đi đâu",
+      "body": "Phân tích các lần chạy agent theo người, trigger, lịch và workflow, kèm thời gian chạy và các lượt gọi công cụ thất bại."
+    },
+    "audit": {
+      "name": "Nhật ký kiểm toán",
+      "title": "Biết ai đã làm gì",
+      "body": "Nhật ký kiểm toán ghi lại thay đổi về người dùng, cài đặt và dữ liệu, cùng mọi lần đăng nhập. Xuất khi bạn cần."
+    }
+  },
+  "art": {
+    "issues": {
+      "checkout": "Thiết kế lại trang thanh toán",
+      "webhooks": "Tích hợp webhook Stripe",
+      "refunds": "Quy trình hoàn tiền cho hỗ trợ",
+      "invoices": "Xuất hóa đơn PDF",
+      "twoFactor": "Xác thực hai yếu tố",
+      "testKeys": "Thiết lập khóa test Stripe",
+      "releaseNotes": "Viết ghi chú phát hành",
+      "flakyTest": "Sửa test xuất file không ổn định",
+      "staleIssues": "Gắn nhãn issue quá hạn",
+      "roadmap": "Phác thảo lộ trình Q3",
+      "feedback": "Tóm tắt phản hồi khách hàng"
+    },
+    "states": {
+      "todo": "Cần làm",
+      "inProgress": "Đang làm",
+      "review": "Đang review",
+      "done": "Xong"
+    },
+    "sprintHealth": "Sức khỏe sprint",
+    "initiative": "Phát hành Q3",
+    "cycle": "Cycle {number}",
+    "activeCycle": "Cycle {number} · đang chạy",
+    "week": "Tuần {number}",
+    "working": "Đang làm việc",
+    "steps": {
+      "read": "Đọc issue",
+      "search": "Tìm trong mã nguồn",
+      "pullRequest": "Mở pull request",
+      "report": "Báo cáo lại"
+    },
+    "schedules": {
+      "community": "Cộng đồng",
+      "weeklyReport": "Báo cáo tuần",
+      "everyMonday": "Mỗi thứ Hai lúc {time}",
+      "reviewFix": "Review bản sửa",
+      "entersState": "Một issue vào {state}",
+      "runHistory": "Lịch sử chạy",
+      "running": "đang chạy",
+      "triageBugs": "Phân loại báo cáo bug",
+      "when": "Khi",
+      "events": {
+        "created": "Một issue được tạo",
+        "assigned": "Một issue được giao",
+        "labelAdded": "Một nhãn được thêm",
+        "commentAdded": "Một bình luận được thêm"
+      },
+      "bugLabel": "bug",
+      "onlyFor": "Chỉ với issue",
+      "typeBug": "Loại: Bug",
+      "priorityHigh": "Độ ưu tiên: Cao",
+      "createdByAnyone": "Người tạo: bất kỳ ai",
+      "howOften": "Tần suất",
+      "perDay": "{count} mỗi 24 giờ",
+      "atOnce": "{count} cùng lúc"
+    },
+    "workflows": {
+      "name": "Ghi chú phát hành",
+      "on": "Khi",
+      "trigger": "Trigger",
+      "issueEvent": "Sự kiện issue",
+      "writer": "Người viết",
+      "draftNotes": "Soạn ghi chú",
+      "reviewer": "Người review",
+      "checkDraft": "Kiểm tra bản nháp",
+      "request": "Yêu cầu",
+      "sendBack": "Trả lại",
+      "run": "Lần chạy #{number}",
+      "running": "Đang chạy · {step}, vòng {round}"
+    },
+    "portal": {
+      "contactSupport": "Liên hệ hỗ trợ",
+      "name": "Tên",
+      "email": "Email",
+      "message": "Tin nhắn",
+      "send": "Gửi",
+      "request": "Yêu cầu",
+      "issue": "Không xuất được hóa đơn",
+      "replySent": "Đã gửi trả lời qua email",
+      "followed": "Đã theo dõi trên cổng"
+    },
+    "budgets": {
+      "newBudget": "Ngân sách mới",
+      "workspace": "Toàn workspace",
+      "team": "Nhóm · {name}",
+      "person": "Mỗi người",
+      "perMonth": "mỗi tháng",
+      "perWeek": "mỗi tuần",
+      "perDay": "mỗi ngày",
+      "spentOf": "{spent} trên {limit}",
+      "thisMonth": "Tháng này",
+      "ofLimit": "trên {limit} đã dùng",
+      "refused": "Lần chạy bị từ chối",
+      "spent": "Đã hết ngân sách"
+    },
+    "analytics": {
+      "usage": "Mức dùng agent",
+      "range": "30 ngày qua",
+      "byTrigger": "Theo trigger",
+      "triggers": {
+        "chat": "Chat",
+        "mention": "Nhắc đến",
+        "schedule": "Lịch",
+        "issueEvent": "Sự kiện issue",
+        "workflow": "Workflow"
+      },
+      "total": "{cost} · {count, plural, one {# lần chạy} other {# lần chạy}}",
+      "runTime": "Thời gian chạy",
+      "byPerson": "Theo người"
+    },
+    "audit": {
+      "export": "Xuất",
+      "time": "Thời gian",
+      "who": "Ai",
+      "action": "Hành động",
+      "where": "Ở đâu",
+      "workspace": "Workspace",
+      "actions": {
+        "role": "Đổi vai trò của Bob thành Admin",
+        "sso": "Đăng nhập bằng SSO",
+        "created": "Tạo ITS-241",
+        "label": "Xóa nhãn \"legacy\"",
+        "tried": "Thử xóa một dự án",
+        "requireSso": "Bật Bắt buộc SSO"
+      },
+      "denied": "Bị từ chối"
+    }
+  },
+  "showcase": {
+    "title": "Thêm công ty của bạn vào danh sách",
+    "body": "Gửi logo, trang web và vài dòng về cách nhóm của bạn làm việc trong It's a Plan. Chúng tôi xem xét từng yêu cầu, và bạn có thể gỡ logo bất cứ lúc nào.",
+    "open": "Thêm công ty của tôi",
+    "dismiss": "Không, cảm ơn",
+    "art": {
+      "heading": "Ai đang dùng It's a Plan",
+      "yourLogo": "Logo của bạn"
+    }
+  }
+}
