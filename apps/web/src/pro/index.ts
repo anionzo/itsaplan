@@ -3,7 +3,10 @@
 // alias surface lands here untouched; an explicit export shadows the star re-export.
 export * from '../ce/index';
 export { default as AgentAnalyticsExtras } from './AgentAnalyticsExtras';
+export { cloudMessages, loadCloudMessages } from './messages';
+export { default as PublicPage } from './PublicPage';
 export { default as ScheduleDialog } from './ScheduleDialog';
+export { default as useProjectSettingsSections } from './useProjectSettingsSections';
 export { default as WorkspaceRailActions } from './WorkspaceRailActions';
 export { default as WorkspaceSectionExtras } from './WorkspaceSectionExtras';
 export { default as useToolSources } from './useToolSources';
