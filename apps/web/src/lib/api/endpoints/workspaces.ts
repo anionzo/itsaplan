@@ -361,3 +361,34 @@ export const getWorkspaceAuditLog = (
   params.set('limit', String(query.limit ?? 50));
   return request<WorkspaceAuditPage>(`/workspaces/${workspaceId}/audit-log?${params}`);
 };
+
+// A SAML or OIDC connection of the workspace, registered by its owner for a verified
+// email domain. `type` is derived server-side from the stored configuration.
+export interface WorkspaceSsoProvider {
+  providerId: string;
+  domain: string;
+  type: 'saml' | 'oidc';
+  issuer: string;
+  domainVerified: boolean;
+  createdAt: string;
+}
+
+export interface WorkspaceSsoProviderInput {
+  domain: string;
+  oidcConfig?: Record<string, unknown>;
+  samlConfig?: Record<string, unknown>;
+}
+
+export const listWorkspaceSsoProviders = (workspaceId: number) =>
+  request<WorkspaceSsoProvider[]>(`/workspaces/${workspaceId}/sso/providers`);
+
+export const addWorkspaceSsoProvider = (workspaceId: number, input: WorkspaceSsoProviderInput) =>
+  request<WorkspaceSsoProvider>(`/workspaces/${workspaceId}/sso/providers`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+
+export const removeWorkspaceSsoProvider = (workspaceId: number, providerId: string) =>
+  request<void>(`/workspaces/${workspaceId}/sso/providers/${encodeURIComponent(providerId)}`, {
+    method: 'DELETE',
+  });

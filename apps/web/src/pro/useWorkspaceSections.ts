@@ -13,7 +13,7 @@ import { useTranslations } from 'next-intl';
 import type { WorkspaceSummary } from '@/lib/api/endpoints/workspaces';
 import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
 import WorkspacePortalPreview from '@/features/teams/components/workspace/preview/WorkspacePortalPreview';
-import WorkspaceSsoPreview from '@/features/teams/components/workspace/preview/WorkspaceSsoPreview';
+import WorkspaceSsoSection from './WorkspaceSsoSection';
 import WorkspaceAgentBudgetsSection from './WorkspaceAgentBudgetsSection';
 import WorkspaceEmailDomainsSection from './WorkspaceEmailDomainsSection';
 import WorkspaceAuditLogSection from './WorkspaceAuditLogSection';
@@ -74,7 +74,7 @@ export default function useWorkspaceSections(
       label: t('sso.title'),
       icon: KeyRound,
       group: 'settings',
-      Component: WorkspaceSsoPreview,
+      Component: WorkspaceSsoSection,
     },
     {
       id: 'portal',

@@ -6,6 +6,7 @@ export { default as AgentAnalyticsExtras } from './AgentAnalyticsExtras';
 export { cloudMessages, loadCloudMessages } from './messages';
 export { default as PublicPage } from './PublicPage';
 export { default as ScheduleDialog } from './ScheduleDialog';
+export { default as SignInExtras } from './SignInExtras';
 export { default as useProjectSettingsSections } from './useProjectSettingsSections';
 export { default as WorkspaceRailActions } from './WorkspaceRailActions';
 export { default as WorkspaceSectionExtras } from './WorkspaceSectionExtras';
