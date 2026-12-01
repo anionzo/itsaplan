@@ -3,6 +3,7 @@ import { setOwnedWorkspaceLimit } from '#shared/limits';
 import { installScheduleIssueEvents } from './schedule-issue-events';
 import { installEmailDomainPolicies } from './email-domains';
 import { installAgentBudgets } from './agent-budgets';
+import { installHttpTools } from './http-tools';
 
 // The fork's extension root: every seam installer and route module of this build
 // installs from here. app.ts imports this module once, and module evaluation order
@@ -15,4 +16,5 @@ if (process.env.NODE_ENV !== 'test') {
   installScheduleIssueEvents();
   installEmailDomainPolicies();
   installAgentBudgets();
+  installHttpTools();
 }
