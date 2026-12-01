@@ -33,6 +33,7 @@ import {
   addWorkspaceEmailDomain,
   removeWorkspaceEmailDomain,
   verifyWorkspaceEmailDomain,
+  getWorkspaceDashboard,
 } from '@/lib/api/endpoints/workspaces';
 import { qk } from '@/services/queryKeys';
 
@@ -299,5 +300,12 @@ export function useDeleteWorkspaceAgentBudget(workspaceId: number) {
   return useMutation({
     mutationFn: (budgetId: number) => deleteWorkspaceAgentBudget(workspaceId, budgetId),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceAgentBudgets(workspaceId) }),
+  });
+}
+
+export function useWorkspaceDashboardQuery(workspaceId: number) {
+  return useQuery({
+    queryKey: ['workspace-dashboard', workspaceId],
+    queryFn: () => getWorkspaceDashboard(workspaceId),
   });
 }

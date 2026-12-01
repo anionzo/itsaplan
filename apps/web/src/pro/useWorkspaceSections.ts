@@ -13,11 +13,11 @@ import { useTranslations } from 'next-intl';
 import type { WorkspaceSummary } from '@/lib/api/endpoints/workspaces';
 import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
 import WorkspaceAuditLogPreview from '@/features/teams/components/workspace/preview/WorkspaceAuditLogPreview';
-import WorkspaceDashboardPreview from '@/features/teams/components/workspace/preview/WorkspaceDashboardPreview';
 import WorkspacePortalPreview from '@/features/teams/components/workspace/preview/WorkspacePortalPreview';
 import WorkspaceSsoPreview from '@/features/teams/components/workspace/preview/WorkspaceSsoPreview';
 import WorkspaceAgentBudgetsSection from './WorkspaceAgentBudgetsSection';
 import WorkspaceEmailDomainsSection from './WorkspaceEmailDomainsSection';
+import WorkspaceDashboardSection from './WorkspaceDashboardSection';
 import WorkspaceScimSection from './WorkspaceScimSection';
 
 // This build's workspace sections: the CE list, with each section the fork implements
@@ -36,7 +36,7 @@ export default function useWorkspaceSections(
       label: t('dashboard.title'),
       icon: LayoutDashboard,
       group: 'overview',
-      Component: WorkspaceDashboardPreview,
+      Component: WorkspaceDashboardSection,
     },
     ...core.slice(0, afterQueue),
     {

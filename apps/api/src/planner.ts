@@ -42,6 +42,7 @@ import { proWorkspaceRoutes } from './pro/workspaces';
 import { proEmailDomainRoutes } from './pro/email-domains';
 import { proAgentBudgetRoutes } from './pro/agent-budgets';
 import { proHttpToolRoutes } from './pro/http-tools';
+import { proWorkspaceDashboardRoutes } from './pro/workspace-dashboard';
 import { agentScheduleRoutes } from './modules/agents/schedules';
 import { modelPriceRoutes } from './modules/agents/prices';
 import { runnerQueueRoutes } from './modules/agents/queue';
@@ -140,4 +141,5 @@ export const planner = new Elysia({ name: 'planner' })
   .use(proWorkspaceRoutes)
   .use(proEmailDomainRoutes)
   .use(proAgentBudgetRoutes)
-  .use(proHttpToolRoutes);
+  .use(proHttpToolRoutes)
+  .use(proWorkspaceDashboardRoutes);

@@ -130,7 +130,7 @@ describe('http tool source', () => {
     expect(tool.name).toBe('publish_a_post');
     // No credential bound yet: listed but not given to any agent.
     expect(tool.supported).toBe(false);
-    const shape = (tool.inputSchema as { shape: Record<string, unknown> }).shape;
+    const shape = (tool.inputSchema as unknown as { shape: Record<string, unknown> }).shape;
     expect(Object.keys(shape).sort()).toEqual(['draft', 'postId']);
     expect(JSON.stringify(tool.inputSchema)).not.toContain('hidden-tenant');
 

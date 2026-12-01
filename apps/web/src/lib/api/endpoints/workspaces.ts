@@ -291,3 +291,40 @@ export const updateWorkspaceAgentBudget = (
 
 export const deleteWorkspaceAgentBudget = (workspaceId: number, budgetId: number) =>
   request<void>(`/workspaces/${workspaceId}/agent-budgets/${budgetId}`, { method: 'DELETE' });
+
+// The workspace dashboard aggregate. `agents.tokensPerDay` covers internal agents
+// only: an external agent writes no traces.
+export interface WorkspaceDashboard {
+  summary: {
+    teams: number;
+    projects: number;
+    people: number;
+    agents: number;
+    openIssues: number;
+    storageBytes: number;
+  };
+  agents: {
+    totals: { inputTokens: number; outputTokens: number; cost: number | null };
+    tokensPerDay: { day: string; inputTokens: number; outputTokens: number; cost: number | null }[];
+  };
+  schedules: {
+    id: number;
+    name: string;
+    agentName: string;
+    projectId: number;
+    nextRunAt: string | null;
+  }[];
+  timeLogged: { day: string; minutes: number }[];
+  issueFlow: { week: string; created: number; closed: number }[];
+  activeProjects: {
+    id: number;
+    key: string;
+    name: string;
+    teamId: number;
+    lastActivityAt: string | null;
+  }[];
+  activeTeams: { id: number; name: string; lastActivityAt: string | null }[];
+}
+
+export const getWorkspaceDashboard = (workspaceId: number) =>
+  request<WorkspaceDashboard>(`/workspaces/${workspaceId}/dashboard`);
