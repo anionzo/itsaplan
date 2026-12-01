@@ -192,7 +192,14 @@
         "action": "Action",
         "where": "Where",
         "from": "From"
-      }
+      },
+      "search": "Search actions",
+      "period": "Last {days} days",
+      "export": "Export CSV",
+      "exported": "Audit log exported",
+      "empty": "Nothing was logged in this period",
+      "loadMore": "Load more",
+      "formerUser": "Former user"
     },
     "emailDomains": {
       "title": "Email domains",

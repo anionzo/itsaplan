@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   addWorkspaceAdmin,
   createWorkspace,
@@ -34,6 +40,7 @@ import {
   removeWorkspaceEmailDomain,
   verifyWorkspaceEmailDomain,
   getWorkspaceDashboard,
+  getWorkspaceAuditLog,
 } from '@/lib/api/endpoints/workspaces';
 import { qk } from '@/services/queryKeys';
 
@@ -307,5 +314,17 @@ export function useWorkspaceDashboardQuery(workspaceId: number) {
   return useQuery({
     queryKey: ['workspace-dashboard', workspaceId],
     queryFn: () => getWorkspaceDashboard(workspaceId),
+  });
+}
+
+export function useWorkspaceAuditLogQuery(
+  workspaceId: number,
+  filter: { action?: string; from?: string; to?: string },
+) {
+  return useInfiniteQuery({
+    queryKey: ['workspace-audit-log', workspaceId, filter],
+    queryFn: ({ pageParam }) => getWorkspaceAuditLog(workspaceId, { ...filter, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }

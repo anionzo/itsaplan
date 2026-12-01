@@ -328,3 +328,36 @@ export interface WorkspaceDashboard {
 
 export const getWorkspaceDashboard = (workspaceId: number) =>
   request<WorkspaceDashboard>(`/workspaces/${workspaceId}/dashboard`);
+
+// One audit row: who did what, on what, when, from which client. `actorName` is null
+// for a user since deleted — the log outlives them.
+export interface WorkspaceAuditEvent {
+  id: number;
+  actorUserId: string | null;
+  actorName: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  metadata: Record<string, unknown> | null;
+  client: string | null;
+  ip: string | null;
+  createdAt: string;
+}
+
+export interface WorkspaceAuditPage {
+  items: WorkspaceAuditEvent[];
+  nextCursor: string | null;
+}
+
+export const getWorkspaceAuditLog = (
+  workspaceId: number,
+  query: { cursor?: string; action?: string; from?: string; to?: string; limit?: number },
+) => {
+  const params = new URLSearchParams();
+  if (query.cursor) params.set('cursor', query.cursor);
+  if (query.action) params.set('action', query.action);
+  if (query.from) params.set('from', query.from);
+  if (query.to) params.set('to', query.to);
+  params.set('limit', String(query.limit ?? 50));
+  return request<WorkspaceAuditPage>(`/workspaces/${workspaceId}/audit-log?${params}`);
+};

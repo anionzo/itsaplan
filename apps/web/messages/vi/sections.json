@@ -192,7 +192,14 @@
         "action": "Hành động",
         "where": "Ở đâu",
         "from": "Từ đâu"
-      }
+      },
+      "search": "Hành động tìm kiếm",
+      "period": "{days} ngày qua",
+      "export": "Xuất CSV",
+      "exported": "Đã xuất nhật ký kiểm tra",
+      "empty": "Không có gì được ghi lại trong khoảng thời gian này",
+      "loadMore": "Tải thêm",
+      "formerUser": "Người dùng cũ"
     },
     "emailDomains": {
       "title": "Tên miền email",

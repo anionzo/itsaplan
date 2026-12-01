@@ -192,7 +192,14 @@
         "action": "Azione",
         "where": "Dove",
         "from": "Da"
-      }
+      },
+      "search": "Azioni di ricerca",
+      "period": "Ultimi giorni {days}",
+      "export": "Esporta CSV",
+      "exported": "Registro di controllo esportato",
+      "empty": "Non è stato registrato nulla in questo periodo",
+      "loadMore": "Carica di più",
+      "formerUser": "Ex utente"
     },
     "emailDomains": {
       "title": "Domini email",

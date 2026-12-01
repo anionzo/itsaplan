@@ -192,7 +192,14 @@
         "action": "Ação",
         "where": "Onde",
         "from": "Origem"
-      }
+      },
+      "search": "Ações de pesquisa",
+      "period": "Últimos dias {days}",
+      "export": "Exportar CSV",
+      "exported": "Registro de auditoria exportado",
+      "empty": "Nada foi registrado neste período",
+      "loadMore": "Carregar mais",
+      "formerUser": "Ex-usuário"
     },
     "emailDomains": {
       "title": "Domínios de e-mail",

@@ -192,7 +192,14 @@
         "action": "操作",
         "where": "位置",
         "from": "来源"
-      }
+      },
+      "search": "搜索操作",
+      "period": "最后 {days} 天",
+      "export": "导出 CSV",
+      "exported": "审计日志导出",
+      "empty": "在此期间没有记录任何内容",
+      "loadMore": "加载更多",
+      "formerUser": "前用户"
     },
     "emailDomains": {
       "title": "邮箱域名",

@@ -192,7 +192,14 @@
         "action": "Tindakan",
         "where": "Di mana",
         "from": "Asal"
-      }
+      },
+      "search": "Tindakan pencarian",
+      "period": "{days} hari terakhir",
+      "export": "Ekspor CSV",
+      "exported": "Log audit diekspor",
+      "empty": "Tidak ada yang dicatat pada periode ini",
+      "loadMore": "Muat lebih banyak",
+      "formerUser": "Mantan pengguna"
     },
     "emailDomains": {
       "title": "Domain email",

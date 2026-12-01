@@ -192,7 +192,14 @@
         "action": "操作",
         "where": "位置",
         "from": "來源"
-      }
+      },
+      "search": "搜尋操作",
+      "period": "最後 {days} 天",
+      "export": "匯出 CSV",
+      "exported": "審計日誌匯出",
+      "empty": "在此期間沒有記錄任何內容",
+      "loadMore": "加載更多",
+      "formerUser": "前用戶"
     },
     "emailDomains": {
       "title": "電子郵件網域",

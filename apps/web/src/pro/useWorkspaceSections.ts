@@ -12,11 +12,11 @@ import {
 import { useTranslations } from 'next-intl';
 import type { WorkspaceSummary } from '@/lib/api/endpoints/workspaces';
 import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
-import WorkspaceAuditLogPreview from '@/features/teams/components/workspace/preview/WorkspaceAuditLogPreview';
 import WorkspacePortalPreview from '@/features/teams/components/workspace/preview/WorkspacePortalPreview';
 import WorkspaceSsoPreview from '@/features/teams/components/workspace/preview/WorkspaceSsoPreview';
 import WorkspaceAgentBudgetsSection from './WorkspaceAgentBudgetsSection';
 import WorkspaceEmailDomainsSection from './WorkspaceEmailDomainsSection';
+import WorkspaceAuditLogSection from './WorkspaceAuditLogSection';
 import WorkspaceDashboardSection from './WorkspaceDashboardSection';
 import WorkspaceScimSection from './WorkspaceScimSection';
 
@@ -47,14 +47,18 @@ export default function useWorkspaceSections(
       Component: WorkspaceAgentBudgetsSection,
     },
     ...core.slice(afterQueue),
-    {
+  ];
+  // The audit log is owner-sensitive, so unlike the preview it is not listed for
+  // members; owner and admins read it, matching the route's workspaceManager guard.
+  if (workspace.role === 'owner' || workspace.role === 'admin') {
+    sections.push({
       id: 'audit-log',
       label: t('auditLog.title'),
       icon: ScrollText,
       group: 'history',
-      Component: WorkspaceAuditLogPreview,
-    },
-  ];
+      Component: WorkspaceAuditLogSection,
+    });
+  }
   if (workspace.role !== 'owner') return sections;
   return [
     ...sections,

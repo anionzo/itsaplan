@@ -192,7 +192,14 @@
         "action": "작업",
         "where": "위치",
         "from": "출처"
-      }
+      },
+      "search": "검색 작업",
+      "period": "지난 {days}일",
+      "export": "CSV 내보내기",
+      "exported": "감사 로그를 내보냈습니다.",
+      "empty": "이 기간에는 아무것도 기록되지 않았습니다.",
+      "loadMore": "더 로드하기",
+      "formerUser": "이전 사용자"
     },
     "emailDomains": {
       "title": "이메일 도메인",

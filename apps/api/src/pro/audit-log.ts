@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { db, aiAgent, project, team } from '@repo/db';
+import { db, aiAgent, project, team, user } from '@repo/db';
 import { pgTable, bigserial, integer, text, jsonb, timestamp } from 'drizzle-orm/pg-core';
 import { and, eq, lt, desc, gte, lte, sql, type SQL } from 'drizzle-orm';
 import { authContext } from '#shared/auth-context';
@@ -248,17 +248,19 @@ export const proAuditLogRoutes = new Elysia({
         );
       }
       const rows = await db
-        .select()
+        .select({ event: auditEvent, actorName: user.name })
         .from(auditEvent)
+        .leftJoin(user, eq(user.id, auditEvent.actorUserId))
         .where(and(...conditions))
         .orderBy(desc(auditEvent.createdAt), desc(auditEvent.id))
         .limit(limit + 1);
       const page = rows.slice(0, limit);
-      const last = page[page.length - 1];
+      const last = page[page.length - 1]?.event;
       return {
-        items: page.map((row) => ({
+        items: page.map(({ event: row, actorName }) => ({
           id: row.id,
           actorUserId: row.actorUserId,
+          actorName: actorName ?? null,
           action: row.action,
           targetType: row.targetType,
           targetId: row.targetId,

@@ -192,7 +192,14 @@
         "action": "Eylem",
         "where": "Konum",
         "from": "Kaynak"
-      }
+      },
+      "search": "Arama işlemleri",
+      "period": "Son {days} günler",
+      "export": "CSV'yi dışa aktar",
+      "exported": "Denetim günlüğü dışa aktarıldı",
+      "empty": "Bu dönemde hiçbir şey kaydedilmedi",
+      "loadMore": "Daha fazlasını yükle",
+      "formerUser": "Eski kullanıcı"
     },
     "emailDomains": {
       "title": "E-posta alan adları",

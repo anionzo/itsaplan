@@ -87,7 +87,7 @@ describe('audit log', () => {
     expect(all.status).toBe(200);
     expect(all.data!.items.length).toBeGreaterThan(0);
     // Newest first.
-    const times = all.data!.items.map((row) => row.createdAt);
+    const times = (all.data!.items as { createdAt: string }[]).map((row) => row.createdAt);
     expect([...times].sort().reverse()).toEqual(times);
 
     const filtered = await auditLog(asOwner, workspaceId, { targetType: 'project' });
