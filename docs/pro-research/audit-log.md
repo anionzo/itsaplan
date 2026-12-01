@@ -1,55 +1,77 @@
-# Audit log
+# Audit log per workspace
 
-Pro spec: one log per workspace (plus god-mode instance view) — "what people, AI agents
-and SCIM do, with the value before and after each change", **including refusals**. Each
-row: time, actor (person/bot/SCIM), action, object, client origin ("Chrome 141 · macOS ·
-Web", "MCP", "Okta · SCIM"). Search, period picker, export. Covers sign-ins of every
-method with reasons for refusals.
+## Goal
 
-UI spec source: `apps/web/src/components/common/page/AuditLogPreview.tsx` — columns
-Time/Who/Action/Where/From.
+Owners browse every significant action in their workspace: who did what, on which item,
+when, from which client. Filters by person, action type, area, date. Retention per plan.
 
-## What CE has
+## Constraints and non-goals
 
-- **Nothing** — no audit table, no emission. But two seams:
-  - `setRequestTracker` — `apps/api/src/shared/request-tracker.ts:37`. Every validated
-    request is handed to the tracker before the handler with `{request, route, params,
-    body}`; the tracker returns a `finish` callback receiving `{status, user, value}`
-    before the response is sent. Registered globally in `app.ts` via
-    `.use(requestTracking)`. This is the main emission seam.
-  - `onProjectEvent(listener)` — `apps/api/src/modules/webhooks/emit.ts:69` — fan-out for
-    every project domain event, inside the request/run that caused it.
-- Retention-sweep pattern to copy: `runtime/trace-retention.ts`.
-- Web slots: workspace section `{ id: 'audit-log', group: 'history' }` for all roles in
-  `useWorkspaceSections`; god section `{ slug: 'audit-log', group: 'security' }` in
-  `ce/godSections.ts`. Both currently render previews.
+- Capture passively through `setRequestTracker` + `onProjectEvent` — never instrument
+  individual routes one by one; uninstrumented new routes then get captured for free.
+- Audit writes must never block or fail the request being tracked — async insert, swallow
+  errors (log to console). An audit outage must never take down the app.
+- Never record secrets: redact passwords/tokens in request bodies before storing.
+- Non-goal v1: export/CSV, alerting, tamper-proofing (hash chaining).
 
-## Implementation plan
+## What CE already has (verified)
 
-1. Schema (our migrations dir): `audit_event` — id, workspace_id (null = instance
-   scope), actor_user_id / actor kind (user, agent, scim, system), action text key,
-   object type + id, before jsonb, after jsonb, origin metadata (client, ip, user-agent
-   parsed), created_at. Index on (workspace_id, created_at) cursor paging.
-2. Emission: install a request tracker via `setRequestTracker`. Decide action taxonomy —
-   derive from route template + method (e.g. `project.delete`, `settings.update`).
-   Before-values: the tracker sees only request+response; for before/after diffs the
-   service layer must snapshot — pragmatic start: record request body (after) + response,
-   add before-values for high-value entities in a second iteration. Refusals come free:
-   `finish` receives the error status — log 403s as denied actions.
-3. Sign-ins: hook better-auth session creation events (check `docs/dev/auth.md` for
-   hooks) — instance scope.
-4. SCIM actions: the SCIM module writes are requests too, but actor must be tagged from
-   the scim token context.
-5. Retention sweep + god-mode setting for retention days.
-6. Read routes: `GET /workspaces/:id/audit-log` (cursor paged, filter by period/search)
-   + `GET /god/audit-log`. Export = CSV stream endpoint.
-7. UI: replace both previews with the real table (copy preview layout exactly — it is
-   the spec), period picker, search, export button.
-8. Origin parsing: user-agent parsing small util; MCP detection from request path/key
-   type (API key sessions vs cookie vs SCIM token).
+- `setRequestTracker` — `apps/api/src/shared/request-tracker.ts:13` — fires after each
+  non-webhook API request with route, params, body, status, authenticated user. Exact
+  contract to be re-quoted at build.
+- `onProjectEvent` — the same listener mechanism the webhook dispatcher uses
+  (`apps/api/src/modules/webhooks/emit.ts:47`) — every domain event with actor, type, refs.
+- UI spec: `AuditLogPreview.tsx` — a table with filter bar; i18n `sections.previews.auditLog`
+  + god audit keys. Slot: owner-only workspace section + god section cross-link.
+- Pagination pattern: cursor pagination helpers in `apps/api/src/shared/pagination.ts`.
+- Retention pattern: `runtime/trace-retention.ts` — periodic sweep.
 
-## Effort estimate
+## What to build — tasks
 
-Large — the emission taxonomy and before/after capture are the real work. But the
-plumbing seam is excellent, and a v1 covering writes + refusals + sign-ins is achievable
-without before-values.
+### T1 — schema + capture
+
+- Table `audit_event`: id, workspace_id null, actor_user_id null, action, target_type,
+  target_id, metadata jsonb (redacted), client (web|mcp|scim|api|unknown), ip, created_at.
+  Index (workspace_id, created_at desc), (actor_user_id, created_at).
+- In pro/index.ts: install request tracker → map route+method to action names where
+  possible, store interesting mutations only (POST/PATCH/DELETE — skip GETs except
+  sign-in events); install project-event listener → store domain events.
+- Sign-in capture: verify what better-auth exposes (open question 1).
+- Done when: seed events appear in table during manual api exercise.
+
+### T2 — api + retention
+
+- `GET /workspaces/:id/audit-log` cursor-paged, filters: actor, action, area, from/to.
+- Retention sweep: daily job deleting rows older than N days (config per instance env,
+  default 90).
+- Done when: api tests pass.
+
+### T3 — UI
+
+- Replace preview: filter bar + table per preview figures, cursor infinite scroll.
+- Done when: browser walkthrough.
+
+## Behavior rules
+
+- R1: GET requests are not logged except authentication events.
+- R2: events carry the workspace context of the target, not the actor — cross-workspace
+  actions appear in the target's workspace log.
+- R3: deletion of a user does not delete their audit rows (actor becomes a dangling id —
+  render as "former user").
+- R4: redaction list: password, token, secret, key fields at any depth of the body.
+
+## Open questions
+
+1. Sign-in capture → inspect better-auth hooks at T1; if none, log the POST to the
+   sign-in routes via the request tracker (status 200 = success).
+2. Client detection → check user-agent conventions in existing code; if nothing exists,
+   use a simple heuristic (MCP/SCIM paths are distinguishable by route alone).
+
+## Verification
+
+Tests: mutation produces row, GET does not, redaction applied, filters correct, retention
+sweep deletes only expired rows, listener errors don't affect requests.
+
+## Effort and notes
+
+Small-medium — under a week. Phase 3 with the other owner-audit features.

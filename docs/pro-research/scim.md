@@ -1,49 +1,129 @@
 # SCIM per workspace
 
-Pro spec: workspace owners connect their own IdP (Okta/Entra/Authentik) to provision
-people into the workspace. CE ships a complete **instance-level** SCIM 2.0 server;
-per-workspace providers are the Pro addition — and the server side is already built.
+## Goal
 
-## What CE already has
+A workspace owner connects their identity provider (Okta/Entra/Authentik) to provision
+people into their workspace: the IdP adds/removes members and grants project access
+through its groups. Verified against code 2026-12-01 — **this is the cheapest Pro
+feature: server done, UI components done, one flag + one wrapper component missing.**
 
-- Full SCIM 2.0 server at `/scim/v2` (`apps/api/src/modules/scim/`, ~475 lines):
-  Users + Groups CRUD, PATCH incl. Okta path-filter form, `eq` filtering, discovery
-  endpoints. Tables `scim_user`/`scim_group`/`scim_group_member`/`scim_group_mapping`
-  exist in `packages/db/src/schema/scim.ts`.
-- Token verification already distinguishes instance vs workspace providers:
-  `verifyScimToken` resolves a provider with `workspaceId` null (instance) or a
-  workspace id; workspace tokens are `scim_<workspaceId>_<secret>` stored under
-  `app_secret` key `workspace.<id>.scim`.
-- **All workspace routes exist**: `/workspaces/:id/scim*` (settings, token rotation,
-  groups, group mappings, mappable projects) — `apps/api/src/modules/workspaces/index.ts:175-283`.
-  They answer 403 only because of the `workspaceScim` macro (`shared/guards.ts:383-399`)
-  which checks the `workspaceScim()` flag.
-- Workspace-provider semantics implemented server-side: deactivation drops the person's
-  team/project rows in that workspace (`dropWorkspaceMemberships`), sole-owned
-  teams/projects pass to the workspace owner, instance group mappings grant nothing in a
-  workspace with its own SCIM.
-- The flip switch: `setWorkspaceScim(on = true)` — `packages/auth/src/instance.ts:543`.
+## Constraints and non-goals
 
-## What is missing (= the work)
+- Never touch `modules/scim/` server logic — it is complete and correct for both scopes.
+- Do not copy the god-mode SCIM page — it renders the *same* workspace-parametric
+  components the workspace panel must reuse (`GodScimPage.tsx` is a 23-line wrapper).
+- Do not build the email-domain policy (`setScimEmailPolicy`) in this feature — that is
+  the email-domains spec; scope it out here.
+- Do not modify the `ce/` stub files in place — the override goes in `apps/web/src/pro/`
+  per [architecture.md](architecture.md).
+- Non-goal: SCIM user→group embedded-attribute edge cases beyond what CE already handles.
 
-1. **Turn it on**: one line in our extension install — `setWorkspaceScim()`.
-2. **Workspace settings UI**: replace `WorkspaceScimPreview` (slot in
-   `ce/useWorkspaceSections.ts` — owner-only, group 'settings') with the real panel:
-   enable/disable, token display + rotation, group→project mappings editor.
-   The god-mode SCIM pages are the design/reference to copy — same concepts, instance-wide.
-3. **Email policy** (optional, depends on email-domains feature): `setScimEmailPolicy`
-   restricting provisioned addresses to the workspace's verified domains.
-4. Tests: provision/deactivate user via workspace token, group mapping sync,
-   deprovisioning refusal for the workspace owner (409), instance-vs-workspace isolation.
+## What CE already has (verified)
 
-## Semantics to mirror exactly (docs/dev/scim.md)
+**Server — everything:**
+- `setWorkspaceScim(on = true)` — `packages/auth/src/instance.ts:541-549`. Until flipped,
+  `verifyScimToken` returns null for workspace tokens (`instance.ts:648-656`) — tokens
+  are dead, so order matters not.
+- All six routes exist, guarded by the `workspaceScim` macro (`shared/guards.ts:383-399`:
+  non-manager 404, flag off 403, non-owner 403):
+  - GET `/workspaces/:id/scim` → `{enabled, hasToken, tokenPrefix, baseUrl}`
+  - PATCH `/workspaces/:id/scim` `{enabled}` — 400 'Generate a SCIM token first' when
+    enabling without token; flips trigger `reconcileWorkspaceGrants`
+  - POST `/workspaces/:id/scim/token` → `{token}` once in clear; rotation invalidates old
+  - GET `/workspaces/:id/scim/groups` → groups + memberCount + mappings
+  - PUT `/workspaces/:id/scim/groups/:groupId/mappings` `{mappings: [{projectId, role, roleId}]}`
+  - GET `/workspaces/:id/scim/projects` → mappable projects + roles
+- Semantics implemented: deactivation drops the person's rows in that workspace only
+  (`dropWorkspaceMemberships`, `teams/service.ts:1146+`); sole-owned teams/projects pass
+  to the workspace owner; deprovisioning the workspace owner or god → 409
+  (`scim/service.ts:213-228`); workspace provider never writes `user.active`
+  (`service.ts:284,323`); instance group mappings grant nothing in a workspace with its
+  own SCIM once enabled+token'd (`mappings.ts:186-202`); workspace SCIM creates accounts
+  even with `registration: 'closed'` (`service.ts:49-52`).
 
-- A workspace provider decides **who is in the workspace, not who has an account** — it
-  must not write `user.active`; nothing refuses sessions.
-- The workspace owner is refused deprovisioning (409) — they receive handed-down ownership.
-- Once a workspace has its own SCIM, the instance's group mappings grant nothing there.
+**Web — everything except the section wrapper:**
+- `apps/web/src/features/teams/components/workspace/scim/` — complete parametric
+  components: `WorkspaceScimSettings` (`{workspaceId: number | null; settings}`),
+  `WorkspaceScimGroupList`, `GroupItem`, `GroupMappingDialog`, `MappingRow`,
+  `TokenDialog`. God mode uses them with `workspaceId={null}`.
+- Client functions exist (`lib/api/endpoints/workspaces.ts:127-157` via
+  `scimPath(workspaceId)`); react-query hooks exist
+  (`services/workspaces.service.ts:90-138`).
+- All i18n keys exist in en (`teams.workspace.scim*`, `teams.json:838-884`).
 
-## Effort estimate
+## What to build — tasks
 
-Small-medium — the server is done; mostly a settings UI + wiring + tests. Cheapest
-"enterprise" feature we can ship.
+### T1 — flip the flag
+
+- Files: modify `apps/api/src/pro/index.ts` (created in the multi-workspace feature —
+  if not present, create per architecture.md).
+- One line: `setWorkspaceScim(true)` inside the `NODE_ENV !== 'test'` gate.
+- Done when: `GET /workspaces/:id/scim` answers 200 for an owner, 403 for an admin,
+  404 for a non-manager (test).
+
+### T2 — the section wrapper component
+
+- Files: create `apps/web/src/pro/WorkspaceScimSection.tsx`; modify
+  `apps/web/src/pro/index.ts` — override `useWorkspaceSections` so the owner-only
+  `scim` entry uses the new component instead of `WorkspaceScimPreview` (copy the CE
+  stub's section list verbatim and swap one Component field — the stub is
+  `ce/useWorkspaceSections.ts`, read it first).
+- The component (routing already passes `workspaceId` via
+  `WorkspaceExtraSectionPage.tsx:26`):
+  ```tsx
+  export default function WorkspaceScimSection({ workspaceId }: { workspaceId: number }) {
+    const t = useTranslations('teams.workspace.scim');
+    const settings = useWorkspaceScimQuery(workspaceId).data;
+    if (!settings) return <ListSkeleton rows={5} rowClassName="h-12" />;
+    return (
+      <SectionPageView title={t('title')} description={t('description')}>
+        <WorkspaceScimSettings workspaceId={workspaceId} settings={settings} />
+      </SectionPageView>
+    );
+  }
+  ```
+  (verify the exact skeleton/section components against the god page before writing).
+- Done when: a workspace owner opens workspace settings → SCIM, generates a token,
+  copies the base URL, enables provisioning — all in the browser.
+
+## Behavior rules (mirror exactly — they are load-bearing semantics)
+
+- R1: a workspace provider decides who is in the workspace, not who has an account —
+  it never writes `user.active`; deactivated users keep signing in, they just lose
+  workspace membership.
+- R2: the workspace owner is refused deprovisioning (409) — they receive hand-me-downs.
+- R3: once a workspace has its own SCIM (enabled AND token generated), the instance's
+  group mappings grant nothing there.
+- R4: token format `scim_<workspaceId>_<secret>` — the id is read off the token, so a
+  token never opens another workspace.
+
+## Open questions
+
+1. Do non-en locales carry the `teams.workspace.scim` keys? → Check each
+   `messages/<locale>/teams.json` before T2; if missing, the keys fall back to en —
+   acceptable for v1, file a follow-up; do not block shipping.
+2. Group-mapping `roleId` semantics for project default roles → the API is typed and
+   the UI already drives it correctly; no action, just don't hand-roll the dialog.
+
+## Verification
+
+```bash
+cd apps/api && bun test --env-file=../../.env.test src/pro/__tests__/workspace-scim.test.ts
+bun run typecheck && bun run lint
+```
+
+Tests (behavior-named):
+- flag on: owner 200 / admin 403 / non-manager 404 on all six routes
+- provisioning a user with a workspace token lands them in the workspace's teams; the
+  account exists even with `registration: 'closed'`
+- deactivating removes only that workspace's rows; other workspaces untouched
+- sole-owned project passes to the workspace owner on deprovisioning
+- deprovisioning the workspace owner → 409
+- instance group mappings stop granting once workspace SCIM is enabled+token'd
+- enable without token → 400
+- a workspace token never operates on another workspace
+
+## Effort and notes
+
+**Smallest feature on the board** — half a day of wiring plus tests. Ship it first or
+second (with multi-workspace). The only real cost is the integration-test coverage.

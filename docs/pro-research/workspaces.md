@@ -1,59 +1,125 @@
 # Multi-workspace
 
-Pro spec: unlimited workspaces on one license — "Each has its own admins, and people see
-only the workspaces they're in." CE allows exactly one per person.
+## Goal
 
-## What CE already has (most of the work)
+Any person can create additional workspaces (not just the one personal workspace from
+sign-up), transfer ownership of a workspace to another admin, and see exactly the
+workspaces they manage or hold a team in. Verified against code 2026-12-01.
 
-- Full multi-workspace data model: `workspace` + `workspace_manager` tables
-  (`packages/db/src/schema/app.ts`), roles owner/admin, workspace roles reaching every
-  team/project (`via: 'workspace'`).
-- `createOwnWorkspace` — `apps/api/src/modules/workspaces/service.ts:311` — fully
-  implemented, **mounted on no route**. Takes a user row lock, checks
-  `workspaceCreation()`, calls `createWorkspace`.
-- `transferWorkspace` — `service.ts:393` — same, complete but unrouted.
-- `deleteWorkspace` handles the edge "owner left with no workspace gets a fresh personal one".
-- `listWorkspaces` returns all workspaces the user manages or holds a team in — the web
-  rail already renders several.
-- The limit is one variable: `let ownedWorkspaceLimit = 1` in
-  `apps/api/src/shared/limits.ts:74-82`, liftable with `setOwnedWorkspaceLimit(0)`.
-- Personal workspace auto-creation: `ensurePersonalWorkspace` in `packages/auth` runs on
-  sign-up and per request, gated by the `personalWorkspaces` auth setting.
+## Constraints and non-goals
 
-## What Pro does (evidence)
+- Never patch `packages/db` schema files — the schema already supports everything.
+- Do not modify `createOwnWorkspace`/`transferWorkspace` — they are complete; mount
+  routes on them.
+- Do not build workspace invites, cross-workspace search, or per-workspace billing.
+- Do not change `ensurePersonalWorkspace` — it already only fires when the user owns
+  zero workspaces and never conflicts.
+- Do not rename Pro upsell i18n keys; add new keys alongside (`createDialog*`).
+- AGPL constraint: this feature is trivially reimplementable; never copy Pro code.
 
-`setOwnedWorkspaceLimit` is the seam; `ce/WorkspaceRailActions.tsx` is the upsell slot —
-on CE the "+" button opens a popover linking to the Pro page; in Pro it creates a
-workspace.
+## What CE already has (verified)
 
-## Implementation plan
+- `createOwnWorkspace(current: AuthUser, name: string): Promise<number>` —
+  `apps/api/src/modules/workspaces/service.ts:311-322`. Complete, **mounted on no
+  route**. Tx: row-locks user, re-checks `workspaceCreation`, throws 403 on
+  `'restricted'`, 409 'You already own a workspace' on `'limit'`. Returns workspace id.
+  Delegates to `createWorkspace` (`packages/db/src/workspace.ts:16-26`) which inserts
+  workspace + `workspace_manager` row with role `'owner'`.
+- `transferWorkspace(workspaceId, ownerId, toUserId): Promise<void>` —
+  `service.ts:393-428`. Complete, unrouted. Target must already be an **admin** of the
+  workspace (404 otherwise); enforces owned limit on target unless god; owner→admin,
+  target→owner in one tx.
+- `workspaceCreation` (`service.ts:292-309`) refuses: agent bots, non-god when
+  `personalWorkspaces` off (`'restricted'`), `limit > 0 && owned >= limit` (`'limit'`).
+- `setOwnedWorkspaceLimit` — `apps/api/src/shared/limits.ts:72-82`; `0` = unlimited.
+- Existing routes in `modules/workspaces/index.ts` — table in the verification notes
+  below; no create route (comment at L47-52 names this design).
+- Schema complete: `workspace` + `workspace_manager` (`schema/app.ts:54-94`). Name
+  validation to mirror: `t.String({minLength: 1, maxLength: 60})`.
+- Web: `WorkspaceRailActions` consumed in exactly 2 places (`WorkspacesRail.tsx:57`
+  tile, `ProjectSwitcherNav.tsx:58` row), both via `@/cloud`. No `createWorkspace`
+  client function exists in `lib/api/endpoints/workspaces.ts` — write it.
+- Dialog pattern to copy: `features/teams/components/NewTeamModal.tsx` (Modal, Input
+  aria-invalid, Enter-to-submit with isComposing guard, `ms-auto` footer).
+- i18n keys present: `teams.workspace.create` = "New workspace".
 
-1. Backend:
-   - Call `setOwnedWorkspaceLimit(0)` (or a configurable N) in our extension install.
-   - Mount `POST /workspaces` on `createOwnWorkspace` in a new module `.use()`d in our
-     composition layer (do not patch `modules/workspaces/index.ts` — keep upstream diff
-     minimal; but pragmatically a small patch there is also fine, decision at build time).
-   - Mount `POST /workspaces/:id/transfer` (or similar) on `transferWorkspace`.
-   - Validate: workspace name required; creator becomes owner.
-2. Frontend:
-   - Replace `ce/WorkspaceRailActions.tsx` behavior: the "+" opens a create dialog
-     (name input) instead of the upsell popover.
-   - Workspace settings already exist per workspace — nothing new needed there.
-3. Edge cases to test (see `docs/dev/access-model.md`):
-   - A person in several workspaces sees only theirs in the rail.
-   - `personalWorkspaces` off + multi-workspace: sign-up makes none, user creates one.
-   - Leaving/deleting: sole owner deletion path, fresh personal workspace creation.
-   - God mode users list already handles several workspaces per user? verify.
+## What to build — tasks
 
-## Files
+### T1 — extension install + routes
 
-- `apps/api/src/modules/workspaces/service.ts` (createOwnWorkspace L311, transferWorkspace L393, workspaceCreation L292)
-- `apps/api/src/modules/workspaces/index.ts` (comment at L48-50: "No route creates one…")
-- `apps/api/src/shared/limits.ts` (ownedWorkspaceLimit L74-82)
-- `apps/web/src/ce/WorkspaceRailActions.tsx` (upsell slot)
-- `packages/auth/src/index.ts` (ensurePersonalWorkspace L478-525)
-- `docs/dev/access-model.md` (workspace semantics)
+- Files: create `apps/api/src/pro/index.ts` (the fork extension root — see
+  [architecture.md](architecture.md)); create `apps/api/src/pro/workspaces.ts`;
+  modify `apps/api/src/app.ts` (+1 line `import './pro';` in the import block);
+  test `apps/api/src/pro/__tests__/workspace-create.test.ts`.
+- In `pro/index.ts`: `setOwnedWorkspaceLimit(0)`, gated on `NODE_ENV !== 'test'`
+  (architecture.md explains why — CE tests assert the CE default).
+- Routes in `pro/workspaces.ts` (mounted via `planner.use(...)` in pro/index.ts):
+  ```
+  POST /workspaces               body { name: string(1..60) } → 201 WorkspaceDTO
+  POST /workspaces/:workspaceId/transfer  body { userId: string } → 204
+  ```
+  Follow `modules/workspaces/index.ts` conventions: `workspaceOwner` guard on transfer,
+  `set.status = 201` on create, `noContent()` on transfer, error map from
+  `shared/responses.ts`. POST /workspaces needs no guard beyond session — any user may
+  create (workspaceCreation decides).
+- Done when: tests in Verification pass.
 
-## Effort estimate
+### T2 — web client + create dialog
 
-Small — the backend logic exists; mostly routing + one dialog + tests. Good first feature.
+- Files: modify `apps/web/src/lib/api/endpoints/workspaces.ts` (+`createWorkspace`,
+  +`transferWorkspace`); modify `apps/web/src/services/workspaces.service.ts`
+  (+mutation hooks); create `apps/web/src/pro/index.ts` overriding
+  `WorkspaceRailActions` (see architecture.md for the CLOUD_UI_ENTRY setup — dev shell
+  needs the env var).
+- `createWorkspace` client: `POST /workspaces` → returns the created workspace;
+  invalidate `qk.workspaces` on success, navigate into the new workspace.
+- `WorkspaceRailActions` replacement: same `{ variant?: 'tile' | 'row' }` props, same
+  tile/row buttons, but the click opens a create dialog (copy NewTeamModal) instead of
+  the upsell popover. Toast on success per web AGENTS.md rules.
+- i18n: add `teams.workspace.createDialog*` keys in every locale file (en first;
+  check which locales exist — keys must be added to all, per web AGENTS.md).
+- Done when: create a workspace from the rail in the browser; it appears and is
+  navigable; typecheck+lint pass.
+
+## Behavior rules and edge cases
+
+- R1: creator becomes `owner` of the new workspace; it appears in their rail
+  immediately.
+- R2: transfer target must already be an admin — never auto-promote (404 semantics).
+- R3: after delete/transfer leaving a user with zero workspaces, the next request
+  recreates a personal one when `personalWorkspaces` is on — this is correct, keep it.
+- R4: `personalWorkspaces` off + non-god: `workspaceCreation` answers `'restricted'`.
+  Decision: our fork keeps this semantics — an instance that disabled personal
+  workspaces does not want self-service creation; god can still create. Document in
+  the feature notes, do not bypass the check.
+
+## Open questions
+
+1. Does the god-mode users list render several workspaces per user correctly?
+   → Check `apps/api/src/modules/god` users listing before shipping T1; if it renders
+   only one, that's cosmetic — ship anyway, file a follow-up.
+2. 409 message 'You already own a workspace' is singular. If limit is later set to
+   N>1 the message is wrong but harmless — accept as-is; do not patch upstream text
+   for this.
+
+## Verification
+
+```bash
+cd apps/api && bun test --env-file=../../.env.test src/pro/__tests__/workspace-create.test.ts
+bun run typecheck && bun run lint
+```
+
+Tests (behavior-named):
+- creating a workspace makes the creator its owner and lists it in GET /workspaces
+- empty name → 400; over-60 chars → 400
+- agent bot creation → 403
+- two concurrent creates both succeed (limit is 0) — regression: row lock doesn't serialize wrongly
+- transfer to admin succeeds and swaps roles; transfer to non-admin → 404; transfer by non-owner → 403
+- transfer to a god user exempt from limit
+- list isolation: member of teams in workspace A + owner of B sees both, `role: null` on A
+
+## Effort and notes
+
+Small — 1–2 days including tests. Backend logic complete upstream; work is routing +
+one dialog. Do this feature first: it exercises the whole fork machinery (pro/index.ts,
+CLOUD_UI_ENTRY dev flow) on the smallest possible surface.

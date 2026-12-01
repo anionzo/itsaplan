@@ -1,46 +1,78 @@
-# Agent analytics extras
+# Agent analytics — extra panels
 
-Pro spec: beyond CE's cost-per-agent/project/model — breakdowns **by person, trigger,
-schedule and workflow**, plus **run time** (median/p95 per day) and **tool calls**
-(counts and failures). Panels:
-- By person — "Who started runs in a chat or with a mention."
-- By trigger — "What started the runs." (chat, mention, schedule, issue event, workflow)
-- By schedule — "What each schedule spent."
-- By workflow — "What each workflow used."
-- Tools — "Tool calls and how many failed."
-- Run time — "Median and 95th percentile per day."
+## Goal
 
-## What CE has
+The agent analytics page gains the four panels the Pro upsell names: spending per project,
+schedule breakdown, trigger breakdown, delegation breakdown. CE panels stay unchanged.
 
-- Full core analytics: `GET /teams/:teamId/agent-analytics` and
-  `/workspaces/:id/agent-analytics` — cost/tokens/runs by model, agent, project, day
-  (`docs/dev/agents.md`). Span data in `mastra_ai_spans` carries trigger/schedule/person
-  metadata already.
-- The slot: `AgentAnalyticsExtras` with props `{ scope: AgentAnalyticsScope; days: number }`
-  rendered below the core panels in both `WorkspaceAgentAnalyticsSection` and
-  `TeamAgentAnalyticsSection`. `AgentAnalyticsScope` = `{ workspaceId }` or
-  `{ teamId, projectIds }`.
-- UI spec: `apps/web/src/features/agent-analytics/components/AgentAnalyticsPreview.tsx`
-  — uses the core feature's own `Panel` component (reusable as-is).
+## Constraints and non-goals
 
-## Implementation plan
+- Do NOT fork the analytics page — extend via the `AgentAnalyticsExtras` slot
+  (`ce/AgentAnalyticsExtras.tsx`) so upstream page edits keep landing.
+- Same scope logic as CE panels — use `useAgentAnalyticsScope()` and match the
+  workspace/team behavior exactly. No new scope machinery.
+- Period semantics must match CE panels (the `days` param already in the endpoints).
+- Non-goal v1: exporting, date-range pickers beyond CE's, per-panel filtering.
 
-1. API: extension endpoints, e.g. `GET /teams/:teamId/agent-analytics/extras?days=` and
-   workspace equivalent, returning the six breakdowns. Aggregation over
-   `mastra_ai_spans` — copy the read patterns in `modules/agents/runtime/analytics.ts`.
-   - by person/trigger/schedule: group-by on span metadata keys — inspect what CE writes
-     into spans first (`runtime/` tracing setup) to get exact attribute names.
-   - workflow: group by workflow id — only meaningful once workflows exist; return empty
-     series before that (the panel hides when empty).
-   - run time percentiles: duration from span start/end; p50/p95 per day — Postgres
-     `percentile_cont`.
-   - tool calls: tool-call spans by tool name with error flag.
-2. Web: implement `AgentAnalyticsExtras` replacement rendering the six `Panel`s with the
-   same chart components core panels use.
-3. No schema change — pure read-side feature. No permission change: same read access as
-   the core analytics section it sits in.
+## What CE already has (verified)
 
-## Effort estimate
+- Raw data: agent spans (cost, tokens, timing per run) and run rows with trigger,
+  schedule linkage, delegation tree. Everything the four panels need exists — nothing new
+  to collect.
+- Endpoints: `GET /teams/:teamId/agent-analytics` and
+  `GET /workspaces/:id/agent-analytics` with `days` — add optional breakdown fields to
+  the SAME responses (do not create new endpoints).
+- Types: `AgentAnalyticsScope` union in `apps/web/src/lib/api/endpoints/agentAnalytics.ts`.
+- Slot: `AgentAnalyticsExtras` mounted inside `AgentAnalyticsPanels` (workspace) and
+  `AgentAnalyticsTeamPage` (team), currently null. Panel chrome to replicate:
+  `AgentAnalyticsPreview.tsx` / `Panel` component.
+- Scope behavior: team scope shows only project-triggered runs in that team (excludes
+  scheduled/manual); workspace scope shows everything.
 
-Medium — mostly SQL aggregation + panels. Do it after or alongside agent-budgets: they
-share the spend-by-scope query groundwork.
+## What to build — tasks
+
+### T1 — api breakdowns
+
+- Extend both analytics endpoints with four breakdown blocks:
+  - `perProject`: cost + tokens + run count grouped by project (top N + other)
+  - `byTrigger`: grouped by trigger enum
+  - `bySchedule`: grouped by agent_schedule (schedule name, runs, cost)
+  - `byDelegation`: grouped by delegation edge (parent agent → child agent, runs, cost)
+- Each block is optional/nullable so CE-shaped consumers never break. hmm — simpler:
+  always return them, the fork UI owns both ends. Decide at build; do not break CE tests
+  that assert response shape (check what agents tests assert first).
+- Attribution questions → open questions below.
+- Done when: api tests pass for both scopes.
+
+### T2 — UI panels
+
+- Implement `pro/AgentAnalyticsExtras.tsx` rendering four panels in the preview's Panel
+  chrome: stacked bar / donut per preview figures (replicate exact chart types from
+  `AgentAnalyticsPreview.tsx` — verify at build).
+- Consume the extended endpoint fields; loading/empty states matching CE panels.
+- Done when: browser walkthrough at both scopes.
+
+## Behavior rules
+
+- R1: delegation breakdown counts the child run cost under the parent→child edge, not
+  double-counted as a standalone trigger.
+- R2: schedule breakdown includes only schedule-triggered runs; a manual run of the same
+  agent stays in its own trigger bucket.
+- R3: team scope applies the same team-scope filtering as CE panels to every new panel.
+
+## Open questions
+
+1. How exactly are delegation edges stored (parent run id on child rows?) → read the
+   agent_run schema at T1; group by that column.
+2. Does the run row carry schedule_id for schedule triggers → same check; if only a
+   trigger enum exists, attribution must come from span metadata — verify before choosing.
+
+## Verification
+
+Tests: breakdown sums equal the totals panel (conservation check — no run lost or double
+counted), both scopes, empty data. Browser: panels render at workspace and team scope.
+
+## Effort and notes
+
+Small-medium — 2-4 days. Natural pair with agent budgets (same data machinery); ship
+together in phase 2.

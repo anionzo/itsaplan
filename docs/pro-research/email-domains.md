@@ -1,42 +1,86 @@
 # Email domains per workspace
 
-Pro spec: "Choose which email domains can join this workspace. Only addresses at these
-domains can be invited or added through SCIM, and invited people can sign up with them.
-Leave empty to use the instance's domains. Current members keep their access."
-Additionally (from SSO spec): domains can be **verified** — verification proves the
-workspace owns the domain, the prerequisite for workspace SSO claiming addresses.
+## Goal
 
-UI spec: `apps/web/src/features/teams/components/workspace/preview/WorkspaceEmailDomainsPreview.tsx`
-— a single settings row with a domain input.
+A workspace owner lists the email domains that may join their workspace: invites, SCIM
+provisioning and sign-up-through-invite are restricted to those domains; domains can be
+verified, which is the hard prerequisite for workspace SSO. Verified 2026-12-01.
 
-## What CE has
+## Constraints and non-goals
 
-- Instance-level `allowedEmailDomains` in god mode — limits new accounts across email
-  form, magic links, Google, OIDC; invites to outsiders refused
-  (`EMAIL_DOMAIN_NOT_ALLOWED`); existing accounts unaffected.
-- Enforcement seams already in place:
-  - `setScimEmailPolicy` — `apps/api/src/modules/scim/email-policy.ts:10` — may a SCIM
-    provider provision this address.
-  - `setInviteEmailPolicy` — `apps/api/src/modules/invites/email-policy.ts:17`.
-  - `setRegistrationEmailPolicy` — `packages/auth/src/instance.ts:129`.
-- Web slot: owner-only workspace section `{ id: 'email-domains', icon: AtSign,
-  group: 'settings' }`.
+- Mirror the spec text verbatim: "Leave empty to use the instance's domains. Current
+  members keep their access." — never retroactively kick anyone.
+- Do not build SSO here — verification infrastructure is built to be consumed by the
+  SSO spec later, but no SSO logic in this feature.
+- Enforcement goes through the three existing seam installers only — never patch the
+  invite/scim/registration services.
+- Non-goals v1: DNS-verification auto-checker cron (manual verify action is enough),
+  subdomain wildcard semantics (exact match after `@`, same as the instance list).
 
-## Implementation plan
+## What CE already has (verified)
 
-1. Schema: `workspace_email_domain` — id, workspace_id, domain (unique per workspace),
-   verified_at null, verification token/method, created_at. For verification v1 can be
-   manual/god-approved or DNS TXT check — decide scope; unverified domains still work
-   for invite/SCIM restriction, verification only gates SSO.
-2. Policies: install all three seam installers reading the workspace's domain list,
-   falling back to the instance list when empty — exactly per the spec text.
-   Workspace resolution: which workspace's list applies to an invite is the invite's
-   workspace context; for SCIM the provider's workspace.
-3. API routes: CRUD `/workspaces/:id/email-domains` + verify endpoint (owner only).
-4. UI: replace preview — domain list with add/remove, verified badge, verify action.
-5. Tests: invite allowed/refused per domain, SCIM provisioning refusal (400
-   invalidValue), fallback to instance list, existing members unaffected.
+- Instance-level `allowedEmailDomains` in god mode — exact-match after `@`; invites to
+  outsiders refused `EMAIL_DOMAIN_NOT_ALLOWED`; existing accounts unaffected.
+- The three seams:
+  - `setScimEmailPolicy` — `apps/api/src/modules/scim/email-policy.ts:10`
+  - `setInviteEmailPolicy` — `apps/api/src/modules/invites/email-policy.ts:17`
+  - `setRegistrationEmailPolicy` — `packages/auth/src/instance.ts:129`
+- UI spec: `WorkspaceEmailDomainsPreview.tsx` — single settings row with a domain input;
+  i18n `sections.previews.emailDomains` spells out the semantics.
+- Slot: owner-only workspace section `{ id: 'email-domains', icon: AtSign, group: 'settings' }`.
 
-## Effort estimate
+## What to build — tasks
 
-Small — a CRUD + three one-line policy installs. Do it before SSO; pairs with SCIM.
+### T1 — schema + api
+
+- Table `workspace_email_domain`: id, workspace_id, domain, verified_at null,
+  verification_token, created_at — unique (workspace_id, domain), lowercase normalized.
+- Routes (owner only):
+  ```
+  GET/POST/DELETE /workspaces/:id/email-domains
+  POST /workspaces/:id/email-domains/:domainId/verify
+  ```
+- Verification v1: DNS TXT `itsaplan-verify=<token>` lookup at verify time — one-shot
+  check, no cron. If DNS lookup in the api is awkward, a manual god-approve flow is the
+  fallback — decide at build; do not ship unverified "verified" badges.
+- Done when: api tests pass.
+
+### T2 — policy installs
+
+- In `pro/index.ts`: install all three policies. Resolution logic: for an invite/SCIM
+  provisioning with workspace context — if the workspace's list is non-empty, the
+  address must match it; empty → defer to the instance list (existing behavior).
+  Registration: only restricted when signing up through a workspace invite (the policy
+  input must carry the invite context — verify what arguments the seams receive before
+  writing; open question 1).
+- Done when: tests below pass.
+
+### T3 — UI
+
+- Replace preview: domain list, add/remove, verified badge, verify action with
+  instructions modal (the TXT record to set).
+- Done when: browser walkthrough.
+
+## Behavior rules
+
+- R1: empty workspace list = instance list governs — no behavioral change for anyone.
+- R2: existing members never lose access over a domain change.
+- R3: exact match after `@`, case-insensitive, no wildcards.
+- R4: a domain row is removable even when verified — removal just stops future grants.
+
+## Open questions
+
+1. Exact seam signatures (what context the invite/registration policies receive) →
+   read the two files at T2 start; if the registration policy lacks workspace context,
+   restrict only invite+SCIM paths in v1 and note the gap — do not patch auth internals.
+2. DNS resolution inside Elysia api: node `dns/promises` is fine in Bun — verify at
+   build; fallback is the manual flow above.
+
+## Verification
+
+Tests: invite allowed/refused per domain, SCIM provisioning refusal (400 invalidValue),
+fallback to instance list, existing members unaffected, verify flow state transitions.
+
+## Effort and notes
+
+Small — 2-3 days. Ship before SSO; pairs naturally with SCIM (same release ideal).
