@@ -134,6 +134,18 @@ validation; submission creates issue in configured column with labels+field valu
 rate limiting; copy with forms selected remaps ids (mirror copy-extension.test.ts);
 frame-ancestors CSP present on `/p/*` per god embed-sites setting.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Create/edit/delete forms of a project | NEW permission resource via `setPermissionExtensions` — decide name `forms`, default role gets read+create hmm — verify what CE permission extensions allow at build | the seam, not a patched matrix |
+| View/submit a public form | Anyone with the link, no session | public route outside the planner session guard — CSRF/trusted-origin review needed (architecture.md open question) |
+| Read submissions | project members with the forms permission `read` | same permission resource |
+
+- Embedding is public-by-design: the embed script carries no auth, like `/share` links.
+- Submissions create issues as the form's project — the actor reads as system/portal,
+  never as the submitter (they have no account).
+
 ## Effort and notes
 
 Medium-large — the editor UI is the bulk. Everything routes through existing seams;

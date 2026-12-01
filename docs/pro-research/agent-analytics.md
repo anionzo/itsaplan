@@ -87,6 +87,17 @@ bySchedule, byWorkflow, tools, latency. CE panels stay unchanged.
 Tests: breakdown sums equal the totals panel (conservation check — no run lost or double
 counted), both scopes, empty data. Browser: panels render at workspace and team scope.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Team-scope analytics (incl. new panels) | `agent_usage` `read` in the team, narrowed per-project for members | existing CE guard `teamPermission: ['agent_usage', 'read']` + `projectsWithPermission` — unchanged |
+| Workspace-scope analytics | owner + admins | `workspaceManager` macro — unchanged |
+
+- Trace privacy rule stands: only the person who chatted reads a chat trace — the
+  breakdowns aggregate cost/tokens WITHOUT exposing trace content. byPerson must show
+  spend per person, not prompt content — no new privacy surface.
+
 ## Effort and notes
 
 Small-medium — 2-4 days. Natural pair with agent budgets (same data machinery); ship

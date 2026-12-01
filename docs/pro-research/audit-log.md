@@ -91,6 +91,19 @@ when, from which client. Filters by person, action type, area, date. Retention p
 Tests: mutation produces row, GET does not, redaction applied, filters correct, retention
 sweep deletes only expired rows, listener errors don't affect requests.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Read the workspace audit log | owner + admins — correcting the CE preview, which lists it for all roles; audit data is owner-sensitive | `workspaceManager` macro |
+| Read the instance audit log | god only | god guard |
+| Export | same as read | same route |
+
+- The actor of an event is whoever acted — including agents (resolved via the ai_agent
+  row, same as `resolveActor` does for project events).
+- Audit rows are never editable or deletable through any API — append-only by design;
+  only the retention sweep deletes.
+
 ## Effort and notes
 
 Small-medium — under a week. Phase 3 with the other owner-audit features.

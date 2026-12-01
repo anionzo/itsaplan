@@ -96,6 +96,21 @@ Tests: domain-verification enforcement, sign-in redirect, account linking, requi
 exemptions, provider disable behavior. Browser: full round-trip with a test IdP
 (e.g. a keycloak docker container).
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Configure SSO providers | Workspace owner only — mirrors SCIM, the IdP decides access | `workspaceOwner` guard, copy the `workspaceScim` macro shape |
+| Require-SSO toggle | owner only; owners themselves EXEMPT (lockout protection) | enforcement hook checks role |
+| Sign in via the provider | Anyone whose verified-domain email matches | better-auth flow, no workspace membership required at sign-in |
+
+- The security invariant outranks every convenience: a provider may only claim
+  addresses of a DNS-verified domain. Instance-level OIDC is safe because the instance
+  owner owns it; per-workspace providers are not, absent verification (docs/dev/auth.md
+  warning verbatim).
+- SCIM-provisioned users sign in through SSO when both exist — the two features share
+  the verified-domain foundation but enforce independently.
+
 ## Effort and notes
 
 Medium-large — much cheaper than first estimated because @better-auth/sso covers SAML+

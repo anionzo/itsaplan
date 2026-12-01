@@ -132,6 +132,19 @@ Tests (behavior-named):
   (mirror `schedule-extension.test.ts:203-232`)
 - delaySec honored; core cron/status writes unaffected by the options check
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Read/create/edit/delete schedules of a project | `agent_schedules` permission in that project (default role has `read`) | CE `permission: ['agent_schedules', ...]` guard on `:projectKey` routes |
+| Trigger a schedule manually | same permission, `create` action | existing CE manual-run route |
+| Extension types (issue-event types) | same as the schedule itself — no new permission | decision: no new permission resource, the feature extends an existing one |
+
+- The agent a schedule runs acts with **its own** project role, not the schedule
+  creator's — unchanged from CE cron schedules.
+- Loop protection is a safety invariant, not a permission: a change made BY an agent
+  starts no run (mirrors the mention rule: an agent's comment never starts an agent).
+
 ## Effort and notes
 
 Medium — backend wiring ~1-2 days with tests; the filter editor UI is the other half.

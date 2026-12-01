@@ -127,6 +127,18 @@ rate limits, master switch behavior, email outbox rows created, external-only co
 visibility. Security review pass mandatory before shipping (public attack surface) —
 run the repo's security-audit skill on the diff.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Configure the portal (workspace-level) | Workspace owner + admins | `workspaceManager` macro |
+| Browse/submit on the portal | Anyone with the address, no session | public routes — same CSRF review as forms |
+| Track own requests | Email-verified guest identity, no account | magic-link style token — verify what the spec preview implies at build |
+
+- Portal users are NOT workspace members and never appear in member lists.
+- Portal-originated issues carry a source marker so agents/automation can treat them
+  distinctly (decide at build, do not invent a parallel user type).
+
 ## Effort and notes
 
 Large — two weeks-ish with the security hardening. Depends on forms. The email

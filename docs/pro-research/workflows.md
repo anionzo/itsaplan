@@ -151,6 +151,17 @@ agents against test models — follow `docs/dev/agents.md` test guidance and flu
 per AGENTS.md). Key behaviors: linear completion, send-back rounds, verdict parse
 failure → failed run, cancel/resume semantics, budget interaction, cap enforcement.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Create/edit/delete workflows of a team | `ai_agents` `edit` — workflows are agent machinery | decision: reuse agent permissions, do not invent a parallel resource — confirm against the spec figures at build |
+| Run/monitor a workflow in a project | `ai_agents` `read` in that project | same |
+| The agents a workflow runs | Their own project roles — unchanged | CE agent access model |
+
+- A workflow step's agent acts with its own role; the workflow itself confers no powers.
+- Workflow definitions are team-scoped like agents/skills; runs are project-scoped.
+
 ## Effort and notes
 
 Very large — M1 alone is a week+ of careful state-machine work; M3 is the second big

@@ -78,6 +78,18 @@ Verified 2026-12-01.
 Tests: fixture with 2 teams/3 projects — counts, storage sum, worklog aggregation, flow
 bars. Browser: full page render.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Read the dashboard | owner + admins | `workspaceManager` macro — matches the settings context it lives in |
+
+- Members without manager standing never see it: the section only exists in the
+  workspace settings nav, which already renders for managers only.
+- Data the dashboard aggregates crosses project boundaries of the whole workspace —
+  acceptable because owner+admins already reach every project via `via: 'workspace'`.
+  No new data exposure beyond that standing.
+
 ## Effort and notes
 
 Small-medium — under a week. Phase 2/3 border; independent of everything else.

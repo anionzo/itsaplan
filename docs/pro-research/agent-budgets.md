@@ -118,6 +118,17 @@ Tests: counter accuracy across mixed triggers, refusal precedence (person cap hi
 workspace cap — report the most specific scope), period rollover, UTC edge, CE stock
 refusals still work after replacement install. Browser: cap reached mid-testing session.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Create/edit/delete budgets | Workspace **owner** only (budgets decide money) | `workspaceOwner` guard — hmm, verify: preview sits in workspace settings which owner+admins see; money decisions mirror teamCreation/maxConcurrentRuns owner-only semantics — DECISION: owner only |
+| Read budgets + spend | owner + admins | `workspaceManager` macro |
+| Being limited | Everyone including the owner — no bypass | refusal hook sees only scope ids |
+
+- Agents have no budget powers; a bot user never manages budgets.
+- The god role does not bypass a budget refusal for work in the workspace.
+
 ## Effort and notes
 
 Medium — 1-2 weeks; depends on agents.md doc mastery. Ship in phase 2 — pairs with

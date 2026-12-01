@@ -118,6 +118,22 @@ Tests (behavior-named):
 - transfer to a god user exempt from limit
 - list isolation: member of teams in workspace A + owner of B sees both, `role: null` on A
 
+## Permissions (verified while implementing)
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Create workspace | Any person; never an agent bot; god-only while `personalWorkspaces` off | `workspaceCreation` in the service — no route guard |
+| Transfer workspace | Workspace owner only; target must already be an **admin** of it | `workspaceOwner` guard macro + service 404 |
+| Add/remove admins | Owner only | `workspaceOwner` guard (CE routes) |
+| Create teams in it | Per workspace `teamCreation` setting (owner / managers / members) | CE `createTeam` — `canCreateTeam` in the list DTO |
+| Reach its projects/teams without membership | Owner + admins, rows carry `via: 'workspace'` | CE access model, unchanged |
+
+- Agent bots: refused at `workspaceCreation` — the `ai_agent` row check, not a flag on user.
+- The god role does NOT bypass workspace ownership checks — owners bypass the permission
+  matrix, god does not (api AGENTS.md rule).
+- UI gap closed in the fork: transfer action lives in the managers section, owner-only,
+  target picker limited to current admins (the service 404s anyone else).
+
 ## Effort and notes
 
 Small — 1–2 days including tests. Backend logic complete upstream; work is routing +

@@ -81,6 +81,18 @@ verified, which is the hard prerequisite for workspace SSO. Verified 2026-12-01.
 Tests: invite allowed/refused per domain, SCIM provisioning refusal (400 invalidValue),
 fallback to instance list, existing members unaffected, verify flow state transitions.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Add/remove/verify domains | Workspace owner only — domain control decides who may join | `workspaceOwner` guard |
+| Be affected | Future invitees/SCIM provisioning only; existing members never | policy hooks, not membership rows |
+
+- Verification is proof of control, not a permission: anyone can add a domain row, but
+  it gates nothing until verified — hmm, correct that: UNVERIFIED domains still
+  restrict invites (the list semantics), verification only unlocks SSO linking.
+  State this precisely at build.
+
 ## Effort and notes
 
 Small — 2-3 days. Ship before SSO; pairs naturally with SCIM (same release ideal).

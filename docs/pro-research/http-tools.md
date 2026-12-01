@@ -109,6 +109,18 @@ Tests: CRUD, schema hiding, execution correctness (method/headers/body), SSRF re
 private IP when publicOnly, timeout/maxBytes behavior, credential rotation, deletion
 cleanup. Browser: full create→enable→chat-call flow.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Create/edit/delete HTTP tools of a team | `agent_tools` permission — same as catalog tools | team guard `teamPermission` on the new CRUD routes |
+| Manage connection credentials | `integrations` permission | existing credential routes, unchanged |
+| Enable a tool on an agent | `agent_tools` on the agent's team | existing agentToolLink machinery |
+| Execute | the agent, with its own role; secrets never enter inputSchema | runtime — fixed params invisible to the model |
+
+- The url-re-entry invariant: changing a connection's base URL requires re-entering
+  secrets (`assertSecretsResent`) — an editor without the secret cannot redirect it.
+
 ## Effort and notes
 
 Medium — about a week. Phase 2. The machinery (credentials, registry, SSRF guard) is all

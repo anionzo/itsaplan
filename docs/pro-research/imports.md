@@ -107,6 +107,18 @@ Worker unit tests (pure, no DB) per adapter+mapping with recorded fixtures; inte
 through the existing pipeline tests; api unit tests. End-to-end: import a fixture
 project into the dev instance and eyeball hierarchy, comments, attachments, worklogs.
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Start an import into a project | `create` on the project — same as CE Trello/Linear imports | reuse the existing import route guards verbatim |
+| Register the source (worker side) | instance-level, no user surface | `registerImportSource` in worker pro/index.ts |
+
+- Imports run as the importing user — issues/comments carry their authorship where the
+  source has no mapped user, matching existing import behavior.
+- API keys/tokens for Jira/Asana are entry-time secrets: never stored beyond the import
+  job lifetime (check how CE handles the Trello token — copy that).
+
 ## Effort and notes
 
 Large each but low risk — pure mapping volume. Jira first (bigger lever). The pair are

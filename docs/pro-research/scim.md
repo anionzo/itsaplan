@@ -123,6 +123,20 @@ Tests (behavior-named):
 - enable without token → 400
 - a workspace token never operates on another workspace
 
+## Permissions
+
+| Action | Who | Enforcement |
+| --- | --- | --- |
+| Set up workspace SCIM (enable, rotate token, group mappings) | Workspace **owner** only — not admins | `workspaceScim` macro: `requireWorkspaceManager` + role must be owner + `isScimPerWorkspace()` (guards.ts:383) |
+| Call the SCIM API (provision users/groups) | The identity provider, bearer token | Token per workspace in `app_secret` — no session |
+| Instance SCIM | god mode only | existing CE god routes, unchanged |
+
+- A `project_member`/`team_member` row with `source: 'scim'` is **refused for edit or
+  removal** (409) — the next sync would undo it. Team member rank CAN be changed; the
+  sync then leaves the row alone.
+- The IdP decides who joins the workspace — provisioning bypasses invites entirely.
+- Agents never get SCIM-provisioned (bot users are not people).
+
 ## Effort and notes
 
 **Smallest feature on the board** — half a day of wiring plus tests. Ship it first or
