@@ -84,5 +84,36 @@
     "signInHint": "Masukkan email kantor Anda. Anda akan diarahkan ke halaman masuk organisasi Anda.",
     "signInGo": "Melanjutkan",
     "signInFailed": "Tidak ditemukan penyedia masuk untuk domain email ini"
+  },
+  "portal": {
+    "title": "Requests portal",
+    "description": "Open a public portal where outsiders file requests and follow the answers.",
+    "settings": "Portal",
+    "settingsHint": "Requests become issues in the configured project.",
+    "enabled": "Portal open",
+    "name": "Display name",
+    "namePlaceholder": "Help desk",
+    "slug": "Address",
+    "projectKey": "Requests project key",
+    "save": "Save",
+    "saved": "Portal saved",
+    "copy": "Copy",
+    "copied": "Link copied"
+  },
+  "portalPublic": {
+    "closed": "This portal is not available.",
+    "signInHint": "Enter your email address. We will send you a sign-in code.",
+    "sendCode": "Send code",
+    "codeSentHint": "A code was sent to {email} if the address can sign in here.",
+    "wrongCode": "Wrong or expired code",
+    "signIn": "Sign in",
+    "newRequest": "New request",
+    "back": "Back",
+    "empty": "No requests yet.",
+    "titlePlaceholder": "What do you need?",
+    "descriptionPlaceholder": "Describe your request",
+    "submit": "Submit request",
+    "reply": "Reply",
+    "replyPlaceholder": "Write a reply"
   }
 }

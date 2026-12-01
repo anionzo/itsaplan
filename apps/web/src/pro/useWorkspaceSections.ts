@@ -12,8 +12,8 @@ import {
 import { useTranslations } from 'next-intl';
 import type { WorkspaceSummary } from '@/lib/api/endpoints/workspaces';
 import type { WorkspaceSection } from '@/features/teams/types/workspaceSection';
-import WorkspacePortalPreview from '@/features/teams/components/workspace/preview/WorkspacePortalPreview';
 import WorkspaceSsoSection from './WorkspaceSsoSection';
+import WorkspacePortalSection from './WorkspacePortalSection';
 import WorkspaceAgentBudgetsSection from './WorkspaceAgentBudgetsSection';
 import WorkspaceEmailDomainsSection from './WorkspaceEmailDomainsSection';
 import WorkspaceAuditLogSection from './WorkspaceAuditLogSection';
@@ -81,7 +81,7 @@ export default function useWorkspaceSections(
       label: t('portal.title'),
       icon: Globe,
       group: 'settings',
-      Component: WorkspacePortalPreview,
+      Component: WorkspacePortalSection,
     },
     {
       id: 'scim',

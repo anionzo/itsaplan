@@ -84,5 +84,36 @@
     "signInHint": "Nhập email công việc của bạn. Bạn sẽ được đưa đến trang đăng nhập của tổ chức bạn.",
     "signInGo": "Tiếp tục",
     "signInFailed": "Không tìm thấy nhà cung cấp đăng nhập cho miền email này"
+  },
+  "portal": {
+    "title": "Cổng yêu cầu",
+    "description": "Mở cổng công khai để người ngoài gửi yêu cầu và theo dõi trả lời.",
+    "settings": "Cổng",
+    "settingsHint": "Yêu cầu trở thành issue trong project đã chọn.",
+    "enabled": "Mở cổng",
+    "name": "Tên hiển thị",
+    "namePlaceholder": "Hỗ trợ",
+    "slug": "Địa chỉ",
+    "projectKey": "Key project nhận yêu cầu",
+    "save": "Lưu",
+    "saved": "Đã lưu cổng",
+    "copy": "Sao chép",
+    "copied": "Đã chép liên kết"
+  },
+  "portalPublic": {
+    "closed": "Cổng này không khả dụng.",
+    "signInHint": "Nhập địa chỉ email của bạn. Chúng tôi sẽ gửi mã đăng nhập.",
+    "sendCode": "Gửi mã",
+    "codeSentHint": "Mã đã được gửi tới {email} nếu địa chỉ này có thể đăng nhập.",
+    "wrongCode": "Mã sai hoặc đã hết hạn",
+    "signIn": "Đăng nhập",
+    "newRequest": "Yêu cầu mới",
+    "back": "Quay lại",
+    "empty": "Chưa có yêu cầu nào.",
+    "titlePlaceholder": "Bạn cần gì?",
+    "descriptionPlaceholder": "Mô tả yêu cầu của bạn",
+    "submit": "Gửi yêu cầu",
+    "reply": "Trả lời",
+    "replyPlaceholder": "Viết trả lời"
   }
 }

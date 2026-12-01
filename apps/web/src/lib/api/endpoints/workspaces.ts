@@ -392,3 +392,21 @@ export const removeWorkspaceSsoProvider = (workspaceId: number, providerId: stri
   request<void>(`/workspaces/${workspaceId}/sso/providers/${encodeURIComponent(providerId)}`, {
     method: 'DELETE',
   });
+
+// The workspace portal configuration. `slug` is null while the portal was never set up.
+export interface WorkspacePortalConfig {
+  enabled: boolean;
+  name: string;
+  slug: string | null;
+  projectKey: string | null;
+  targetColumnId?: number | null;
+}
+
+export const getWorkspacePortal = (workspaceId: number) =>
+  request<WorkspacePortalConfig>(`/workspaces/${workspaceId}/portal`);
+
+export const updateWorkspacePortal = (workspaceId: number, input: Partial<WorkspacePortalConfig>) =>
+  request<WorkspacePortalConfig>(`/workspaces/${workspaceId}/portal`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
