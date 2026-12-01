@@ -4,3 +4,4 @@
 export * from '../ce/index';
 export { default as WorkspaceRailActions } from './WorkspaceRailActions';
 export { default as WorkspaceSectionExtras } from './WorkspaceSectionExtras';
+export { default as useWorkspaceSections } from './useWorkspaceSections';

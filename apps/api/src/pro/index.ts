@@ -1,3 +1,4 @@
+import { setWorkspaceScim } from '@repo/auth';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
 import { planner } from '../planner';
 import { proWorkspaceRoutes } from './workspaces';
@@ -9,6 +10,7 @@ import { proWorkspaceRoutes } from './workspaces';
 // a test of fork behavior calls the installer itself, as CE's own seam tests do.
 if (process.env.NODE_ENV !== 'test') {
   setOwnedWorkspaceLimit(0);
+  setWorkspaceScim(true);
 }
 
 planner.use(proWorkspaceRoutes);
