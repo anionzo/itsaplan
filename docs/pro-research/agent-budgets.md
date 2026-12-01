@@ -24,9 +24,30 @@ workspace, per day or per month. Runs stop when the budget is out. Verified 2026
   is installed unconditionally and already covers concurrent-run limiting. Pro installs must
   REPLACE the CE installer chain wholesale — reimplement those same refusal reasons in the
   fork chain or suspended agents will run.
-- Cost data: mastra span rows carry cost, tokens, agent and run identity — CE
-  `liveCostForRun` (runtime/analytics.ts) reads it in real time. Per-run rows
-  (`agent_run`) have trigger, timing, cost/token columns.
+- COST IS NEVER PERSISTED — CE computes it at read time from mastra_ai_spans via
+  estimateCost (model-pricing.ts), and spans are DELETED after traceRetentionDays
+  (default 30). A monthly budget over spans silently un-spends on day 31. A durable
+  spend table is mandatory — this is the core design decision, see T1.
+- `agent_run.inputTokens/outputTokens` is only the LAST model call's context size —
+  never summable. `agent_chat_usage` is one overwritten row per thread — useless for
+  budgets. Chat has no agent_run row at all; chat spend exists only in spans.
+- VERIFIED refusal contract (run-refusal.ts, 29 lines): InternalWork = {agentId, teamId,
+  projectId, userId|null} — userId is the person the work is FOR, null for the project's
+  own work (schedules). No workspaceId (one lookup via teamWorkspaceId), no trigger —
+  but sufficient for all four documented budget scopes. CE default is `refuseNothing` —
+  "a self-hosted instance refuses nothing" — so the fork chain does NOT need to
+  reimplement CE stock refusals. Call sites: poller (run-poller.ts:53-62 — refused run
+  is markRunFailed PERMANENTLY, reason string becomes lastError), chat prepare
+  (runtime/index.ts:320-328 — HTTP 403 code run_refused), API queue (service.ts:459-465
+  — refused before enqueue, no row). Only chat+API are checked synchronously; mention/
+  delegation/schedule runs are checked only when the poller claims them.
+- Exact preview layout: 4 summary figures (spent, limit, left, FORECAST — "Forecast for
+  the period"), spend-over-time chart with destructive dashed LIMIT line and dashed
+  forecast continuation, budget list rows with progress tracks running 0%→160% of limit
+  (100% marker at left 62.5%), rows expandable with ChevronRight. i18n contract from
+  onboarding: "per day, week or month" — WEEK is also a period, and "Once a budget is
+  spent, agents start no new runs." Section icon is WalletCards, group 'overview',
+  inserted right after the 'queue' section.
 - UI spec figures: table with scope icon + name + spent this month + period + cap + edit;
   table caption "Stopped work in progress keeps its work item". Wait — verify exact preview
   at build: `WorkspaceAgentBudgetsPreview.tsx`, list at `WorkspacePreviewBudgetList.tsx`,
@@ -40,12 +61,20 @@ workspace, per day or per month. Runs stop when the budget is out. Verified 2026
 ### T1 — schema + api
 
 - Table `agent_budget`: id, workspace_id, scope_type (workspace|team|project|person),
-  scope_id (null for workspace scope), period (day|month), cap_usd, created/updated.
-  Unique (workspace, scope_type, scope_id, period).
-- CRUD routes owner-only + a usage endpoint returning per-budget spend in current period.
-- Spend accounting design: decide between (a) per-period counter rows incremented when a
-  run finishes (cheap admission check, needs careful timezone semantics) and (b) query
-  mastra spans on demand (no drift, slower). Verify span query cost first — open question 1.
+  scope_id (null for workspace scope; null for person scope too — person budgets apply
+  per-person), period (day|week|month), cap_usd, created/updated.
+- Table `agent_spend` — THE design decision: durable per-run/per-chat-answer rows written
+  at completion: workspaceId, teamId, projectId, userId null, agentId, trigger,
+  scheduleId null, runId null (null = chat), inputTokens, outputTokens, costUsd.
+  Written by a small reader at markRunSuccess/markRunFailed time (poller) and at chat
+  completion — aggregates the just-finished trace's model_inference spans through the
+  existing estimateCost while spans are still fresh. Cost is locked as-paid at write
+  time — deliberately diverges from the dashboard's re-price-on-read semantics:
+  "budget spent" must never retroactively change. This same table feeds the analytics
+  extras panels (byPerson/byTrigger/bySchedule) — build it once for both features.
+- Refusal check reads current-period sums per scope with indexed lookups — no span
+  queries at admission time.
+- CRUD routes owner-only + usage endpoint.
 - Done when: api tests pass.
 
 ### T2 — refusal chain
@@ -66,21 +95,22 @@ workspace, per day or per month. Runs stop when the budget is out. Verified 2026
 
 - R1: multiple budgets can cover one run (person budget + team budget + workspace budget) —
   ALL must have headroom; the first exhausted one is the refusal reason.
-- R2: periods are calendar periods in the workspace owner's timezone — hmm, simpler: UTC
-  calendar day/month. Pick UTC at build unless the preview specifies otherwise.
+- R2: periods are UTC calendar day/week/month (week starts Monday). Simple and documented.
 - R3: scope attribution — a run counts toward every scope it belongs to (its project, its
   project team, the workspace, and the person it ran for).
 - R4: budget of zero = hard stop. Budget removal = immediately unblocked.
 
 ## Open questions
 
-1. Spend accounting counters vs query-on-demand → measure span query cost at T1; if the
-   spans table is indexed on run/agent, query-on-demand is simpler and exact — prefer it.
-2. Does InternalWork carry enough identity (workspaceId, teamId, projectId, for-user) at
-   refusal time? → read the type at T2 start; if missing, extend the InternalWork
-   construction sites — they are few.
-3. How are schedule-triggered runs attributed to a person? → if unattributable, they count
-   toward team/project/workspace scopes only — document this, do not fabricate a person.
+1. VERIFIED: InternalWork carries agentId/teamId/projectId/userId — sufficient, no
+   extension needed. Schedule/cron work has userId null → counts toward
+   project/team/workspace scopes only — do not fabricate a person.
+2. Chat completion hook placement → find where recordContextUsage is called in the chat
+   streaming path and write spend rows alongside; verify at build.
+3. External agents write no spans → budgets cover internal agents only. Document this
+   limitation in the UI copy; do not build a parallel pipeline.
+4. Forecast computation → simple linear extrapolation of current-period spend rate is
+   enough for v1; the preview shows it as a dashed continuation line.
 
 ## Verification
 

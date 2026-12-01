@@ -23,7 +23,10 @@ Verified 2026-12-01.
   (agent report pending — check packages/auth/src for oidc/genericOAuth plugin usage).
 - Slots: `ce/SignInExtras.tsx` rendered in `AuthLoginAlternatives.tsx`;
   `/login/[name]/page.tsx` route exists for provider-specific sign-in pages.
-- UI spec: `WorkspaceSsoPreview.tsx` + i18n `sections.previews.sso` — exact field set.
+- UI spec VERIFIED: preview fields are domains, entryPoint (Sign-in URL), entityId,
+  certificate (signing cert, tall), acsUrl, spEntityId — SAML shape only, two halves:
+  "what your IdP gives you / what you give the IdP". Matches @better-auth/sso registration
+  1:1. Section `sso` is owner-only already in ce/useWorkspaceSections.ts:60.
 - `docs/dev/auth.md` documents what the sign-in methods architecture supports.
 - Slot: owner-only workspace section `{ id: 'sso', group: 'settings' }`.
 
@@ -35,15 +38,28 @@ Verified 2026-12-01.
   (encrypted at rest — reuse @repo/crypto), domain_id FK → workspace_email_domain
   (must be verified), enabled, created/updated.
 - CRUD routes owner-only; refuse enabling when the linked domain is not verified.
+  COPY THE SCIM TEMPLATE EXACTLY: app_secret key per workspace, redacted mirror,
+  owner-only macro, routes 403ing in CE — modules/workspaces/index.ts:247-356 is the
+  reference implementation.
 - Done when: api tests pass.
 
 ### T2 — sign-in flow
 
-- OIDC: per-workspace client registration — discover how instance OIDC plugs into
-  better-auth and replicate per-workspace dynamically (open question 1 — the hardest part).
-- SAML: pick a library compatible with Bun (verify node-saml works under Bun; fallback
-  is implementing the SAML response validation manually — large; spike this FIRST before
-  committing to the feature timeline).
+- VERIFIED GAME-CHANGER: `@better-auth/sso` exists (versioned alongside better-auth,
+  repo already pins better-auth 1.7.16) — runtime-registered OIDC AND SAML 2.0 providers,
+  one row per connection, SP+IdP-initiated SAML, DNS domain verification BUILT IN,
+  ACS at /sso/saml2/sp/acs/{providerId}. Adopt it — do not hand-roll SAML. Inject via
+  the existing `extendAuth({plugins, schema})` mechanism in packages/auth; adding the
+  plugin changes auth tables → `bun run auth:generate` + migration (schema merge hook
+  already supports extra tables).
+- VERIFIED core anticipation: `PROVIDER_RETURN = /\/(callback|acs)\//` in
+  packages/auth/src/index.ts:398 already anticipates SAML ACS paths.
+- The instance OIDC provider-via-proxy pattern (lines 320-385) shows how runtime config
+  rebuilds providers — copy the refresh mechanics if needed.
+- GAP: `extendAuth` accepts only plugins/schema/disabledPaths/password — no hooks or
+  databaseHooks extension. Require-SSO enforcement needs exactly that: extend
+  extendAuth in the fork (small core-adjacent edit in packages/auth — acceptable, it is
+  a seam by design).
 - Sign-in routing: email entered at login → domain match → redirect to workspace IdP;
   `SignInExtras` renders "Sign in with {provider}" entries; `/login/[name]` pages.
 - Account linking: match on verified email; never auto-create accounts outside
@@ -82,5 +98,7 @@ exemptions, provider disable behavior. Browser: full round-trip with a test IdP
 
 ## Effort and notes
 
-Large — multi-week; the riskiest feature after workflows. Phase 3, after email-domains.
-Spike SAML-in-Bun and dynamic-provider feasibility BEFORE committing to a timeline.
+Medium-large — much cheaper than first estimated because @better-auth/sso covers SAML+
+OIDC+domain-verification. Remaining work: extendAuth hooks extension, per-workspace
+routing/registration, require-SSO enforcement, UI. Still phase 3 after email-domains —
+the security constraint stands: never let an unverified domain's addresses be claimed.
