@@ -7,7 +7,7 @@ import { t } from 'elysia';
 // no ids at all.
 export const workflowStepBody = t.Object({
   id: t.Optional(t.Number()),
-  agentId: t.Number(),
+  agentId: t.Nullable(t.Number()),
   name: t.String({ minLength: 1, maxLength: 200 }),
   prompt: t.Optional(t.String({ maxLength: 20000 })),
   nextStepId: t.Optional(t.Nullable(t.Number())),

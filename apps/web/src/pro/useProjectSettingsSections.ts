@@ -4,12 +4,11 @@ import { ClipboardList, Workflow } from 'lucide-react';
 import type { ProjectDetail } from '@/lib/api/endpoints/projects';
 import { usePermissions } from '@/hooks/usePermissions';
 import type { SettingsSection } from '@/utils/settingsSections';
-import SettingsWorkflowsPreview from '@/features/settings/components/workflows/SettingsWorkflowsPreview';
 import FormsSettingsSection from './forms/FormsSettingsSection';
+import WorkflowsSettingsSection from './workflows/WorkflowsSettingsSection';
 
-// CE's project settings sections with the fork's real forms section in place of the
-// preview — same position (after webhooks), same admin gate. Workflows stay a preview
-// until their feature lands.
+// CE's project settings sections with the fork's real sections in place of the
+// previews — same positions and gates.
 export default function useProjectSettingsSections(
   project: ProjectDetail | null,
   core: SettingsSection[],
@@ -20,7 +19,7 @@ export default function useProjectSettingsSections(
     icon: Workflow,
     resource: 'agent_schedules',
     group: 'ai-team',
-    Component: SettingsWorkflowsPreview,
+    Component: WorkflowsSettingsSection,
   });
   if (!isAdmin) return sections;
   return insertAfter(sections, 'webhooks', {

@@ -1,0 +1,15 @@
+import { Check, LoaderCircle, Undo2, X } from 'lucide-react';
+import type { WorkflowRunStepState } from '@/lib/api/endpoints/proWorkflows';
+import { cn } from '@/lib/utils';
+
+const ICONS = {
+  done: { Icon: Check, className: 'text-green-500' },
+  running: { Icon: LoaderCircle, className: 'animate-spin text-foreground' },
+  failed: { Icon: X, className: 'text-destructive' },
+  back: { Icon: Undo2, className: 'text-warning' },
+};
+
+export default function WorkflowStatusIcon({ state }: { state: WorkflowRunStepState }) {
+  const { Icon, className } = ICONS[state];
+  return <Icon strokeWidth={2.5} className={cn('size-3.5 shrink-0', className)} />;
+}

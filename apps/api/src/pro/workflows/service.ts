@@ -19,7 +19,9 @@ type StepRow = typeof workflowStep.$inferSelect;
 
 export interface StepInput {
   id?: number;
-  agentId: number;
+  // Null only when the step's agent was deleted: the chain stays editable so it
+  // can be repaired, and the engine fails a run reaching the step, naming it.
+  agentId: number | null;
   name: string;
   prompt?: string;
   nextStepId?: number | null;
@@ -110,6 +112,7 @@ export async function getWorkflow(projectId: number, workflowId: number) {
 // agent of another project.
 async function assertStepAgents(projectId: number, steps: StepInput[]): Promise<void> {
   for (const step of steps) {
+    if (step.agentId == null) continue;
     if (!(await agentWorksInProject(step.agentId, projectId))) {
       throw new HttpError(400, `The agent of step "${step.name}" does not work in this project`);
     }
