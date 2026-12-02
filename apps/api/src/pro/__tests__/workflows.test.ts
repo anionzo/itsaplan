@@ -342,7 +342,7 @@ describe('agent workflows', () => {
   });
 
   it('fails a run whose chain was rewritten mid-run instead of leaving it running', async () => {
-    const { asOwner, agent1 } = await setup();
+    const { asOwner, agent1, agent2 } = await setup();
     const wf = await createChain(asOwner, agent1, agent2);
     const runId = await startRun(asOwner, wf.id);
     // Replace the chain wholesale: the original step rows go, and their in-flight

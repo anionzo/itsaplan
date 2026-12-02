@@ -18,6 +18,11 @@ export const createWorkflowBody = t.Object({
   name: t.String({ minLength: 1, maxLength: 200 }),
   enabled: t.Optional(t.Boolean()),
   layout: t.Optional(t.Any()),
+  // Automatic triggers. `cron` is a five-field cron in UTC, null clears it;
+  // `triggerEvents` names the issue events that start a run per issue, out of
+  // the set the issue-event schedules use.
+  cron: t.Optional(t.Nullable(t.String({ maxLength: 100 }))),
+  triggerEvents: t.Optional(t.Array(t.String(), { maxItems: 4 })),
   steps: t.Array(workflowStepBody, { maxItems: 50 }),
 });
 

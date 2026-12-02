@@ -25,11 +25,11 @@ import {
   updateWorkflow,
 } from './service';
 
-// Agent workflows: project-scoped chains of agent steps. M1 covers the data
-// model, manual runs and the advancement engine; triggers beyond manual are
-// M2. The routes ride on the agent_schedules permission — workflows are
-// project automation like schedules, and the nav slot upstream reserved for
-// them gates on the same resource.
+// Agent workflows: project-scoped chains of agent steps. Runs start manually
+// through the route here, or automatically through the cron and issue-event
+// triggers of ./triggers.ts. The routes ride on the agent_schedules
+// permission — workflows are project automation like schedules, and the nav
+// slot upstream reserved for them gates on the same resource.
 
 // The scope the run dock watches: every workflow table moves it through the
 // rev_workflow triggers of migration 0006. Registered at module scope so tests

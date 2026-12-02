@@ -20,6 +20,11 @@ export const workflow = pgTable('workflow', {
   enabled: boolean('enabled').notNull().default(true),
   layout: jsonb('layout').notNull().default({}),
   position: doublePrecision('position').notNull(),
+  // The M2 automatic triggers: a five-field cron in UTC with its next due time
+  // (the cron poll's claim), and the issue events that arm the workflow.
+  cron: text('cron'),
+  cronNextRunAt: timestamp('cron_next_run_at', { withTimezone: true }),
+  triggerEvents: text('trigger_events').array().notNull(),
   createdBy: text('created_by'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

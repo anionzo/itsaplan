@@ -6,6 +6,7 @@ import { sweepStaleIssues } from '#modules/issues/auto-archive';
 import { sweepExpiredShares } from '#modules/share/service';
 import { sweepAuditLog } from './pro/audit-log';
 import { advanceWorkflowRuns } from './pro/workflows/engine';
+import { startDueCronWorkflows } from './pro/workflows/triggers';
 
 // The api's background jobs, started by index.ts rather than assembled into the app,
 // so importing the app in a test starts nothing. Several api replicas run them without
@@ -77,6 +78,10 @@ async function sendInvocations(): Promise<void> {
 }
 
 async function advanceWorkflows(): Promise<void> {
+  // The cron poll shares the loop: both are small ticks of the workflow engine,
+  // and each guards its own rows, so one failing never holds the other back
+  // past the next interval.
+  await startDueCronWorkflows();
   await advanceWorkflowRuns();
 }
 

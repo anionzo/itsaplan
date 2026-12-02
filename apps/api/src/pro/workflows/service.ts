@@ -2,6 +2,8 @@ import { db, issue } from '@repo/db';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
 import { agentWorksInProject } from '#modules/agents/core/service';
+import { nextCronRun } from '#modules/agents/schedules/cron';
+import { ISSUE_EVENT_TYPES } from '../issue-events';
 import { agentSpend } from '../agent-budgets';
 import { workflow, workflowRun, workflowRunStep, workflowStep } from './tables';
 import { startStep } from './engine';
@@ -43,10 +45,26 @@ function workflowDto(row: WorkflowRow, steps: StepRow[]) {
     enabled: row.enabled,
     layout: row.layout,
     position: row.position,
+    cron: row.cron,
+    cronNextRunAt: row.cronNextRunAt ? iso(row.cronNextRunAt) : null,
+    triggerEvents: row.triggerEvents,
     createdAt: iso(row.createdAt),
     updatedAt: iso(row.updatedAt),
     steps: steps.map(stepDto),
   };
+}
+
+// Validation of the automatic trigger config, shared by create and update.
+// nextCronRun throws the 400 for an invalid cron expression; the events must
+// stay inside the set the issue-event listener knows, or the workflow would
+// wait for an event that never reaches a handler.
+function assertTriggerConfig(cron: string | null | undefined, events: string[] | undefined): void {
+  if (cron != null) nextCronRun(cron);
+  for (const event of events ?? []) {
+    if (!(ISSUE_EVENT_TYPES as readonly string[]).includes(event)) {
+      throw new HttpError(400, `Unknown trigger event "${event}"`);
+    }
+  }
 }
 
 async function stepsOfWorkflows(workflowIds: number[]): Promise<StepRow[]> {
@@ -172,11 +190,14 @@ export async function createWorkflow(
     name: string;
     enabled?: boolean;
     layout?: unknown;
+    cron?: string | null;
+    triggerEvents?: string[];
     steps: StepInput[];
   },
   userId: string,
 ) {
   if (body.steps.length === 0) throw new HttpError(400, 'A workflow needs at least one step');
+  assertTriggerConfig(body.cron, body.triggerEvents);
   await assertStepAgents(projectId, body.steps);
   const created = await db.transaction(async (tx) => {
     const [row] = await tx
@@ -187,6 +208,9 @@ export async function createWorkflow(
         enabled: body.enabled ?? true,
         layout: (body.layout ?? {}) as Record<string, unknown>,
         position: await nextPosition(projectId),
+        cron: body.cron ?? null,
+        cronNextRunAt: body.cron != null ? nextCronRun(body.cron) : null,
+        triggerEvents: body.triggerEvents ?? [],
         createdBy: userId,
       })
       .returning();
@@ -203,6 +227,8 @@ export async function updateWorkflow(
     name?: string;
     enabled?: boolean;
     layout?: unknown;
+    cron?: string | null;
+    triggerEvents?: string[];
     steps?: StepInput[];
   },
 ) {
@@ -215,11 +241,24 @@ export async function updateWorkflow(
     if (body.steps.length === 0) throw new HttpError(400, 'A workflow needs at least one step');
     await assertStepAgents(projectId, body.steps);
   }
+  assertTriggerConfig(body.cron, body.triggerEvents);
   await db.transaction(async (tx) => {
     const patch: Record<string, unknown> = { updatedAt: new Date() };
     if (body.name !== undefined) patch.name = body.name;
     if (body.enabled !== undefined) patch.enabled = body.enabled;
     if (body.layout !== undefined) patch.layout = body.layout;
+    if (body.triggerEvents !== undefined) patch.triggerEvents = body.triggerEvents;
+    if (body.cron !== undefined) {
+      patch.cron = body.cron;
+      patch.cronNextRunAt = body.cron != null ? nextCronRun(body.cron) : null;
+    }
+    // A re-enabled cron workflow runs next from now, not once per tick it
+    // missed while disabled — as a resumed cron schedule does.
+    const cronAfter = body.cron !== undefined ? body.cron : existing.cron;
+    const enabling = body.enabled === true && !existing.enabled;
+    if (enabling && cronAfter != null && patch.cronNextRunAt === undefined) {
+      patch.cronNextRunAt = nextCronRun(cronAfter);
+    }
     await tx.update(workflow).set(patch).where(eq(workflow.id, workflowId));
     if (body.steps) await replaceSteps(tx, workflowId, body.steps);
   });
@@ -234,10 +273,46 @@ export async function deleteWorkflow(projectId: number, workflowId: number): Pro
   if (deleted.length === 0) throw new HttpError(404, 'Workflow not found');
 }
 
-// Starts a run manually: the sequence number is issued under a row lock on the
-// workflow, the way createIssue issues its numbers under the project's lock,
-// and the chain's first step is queued in the same transaction. Runs are
-// independent (R1) — nothing here looks at any other run.
+// Inserts the run and queues the chain's first step, inside the caller's
+// transaction and with the workflow row already locked: the sequence number is
+// issued under that lock, the way createIssue issues its numbers under the
+// project's. Runs are independent (R1) — nothing here looks at any other run.
+// A first step whose agent is gone fails the run in place (R3); the caller
+// still gets the run id, and the run reads as failed with the reason.
+export async function insertRun(
+  tx: Tx,
+  wf: WorkflowRow,
+  steps: StepRow[],
+  fields: { trigger: string; issueId: number | null; startedBy: string | null },
+): Promise<number> {
+  const [{ max }] = await tx
+    .select({ max: sql<number | null>`max(${workflowRun.seq})` })
+    .from(workflowRun)
+    .where(eq(workflowRun.workflowId, wf.id));
+  const [run] = await tx
+    .insert(workflowRun)
+    .values({
+      workflowId: wf.id,
+      seq: (max ?? 0) + 1,
+      status: 'running',
+      trigger: fields.trigger,
+      issueId: fields.issueId,
+      startedBy: fields.startedBy,
+    })
+    .returning();
+  await startStep(tx, { workflow: wf, run: run!, step: steps[0]!, round: 1 });
+  return run!.id;
+}
+
+async function lockedSteps(tx: Tx, workflowId: number): Promise<StepRow[]> {
+  return tx
+    .select()
+    .from(workflowStep)
+    .where(eq(workflowStep.workflowId, workflowId))
+    .orderBy(asc(workflowStep.position));
+}
+
+// Starts a run manually.
 export async function startWorkflowRun(
   projectId: number,
   workflowId: number,
@@ -258,31 +333,35 @@ export async function startWorkflowRun(
       .where(and(eq(workflow.id, workflowId), eq(workflow.projectId, projectId)))
       .for('update');
     if (!wf) throw new HttpError(404, 'Workflow not found');
-    const steps = await tx
-      .select()
-      .from(workflowStep)
-      .where(eq(workflowStep.workflowId, wf.id))
-      .orderBy(asc(workflowStep.position));
+    const steps = await lockedSteps(tx, wf.id);
     if (steps.length === 0) throw new HttpError(400, 'The workflow has no steps');
-    const [{ max }] = await tx
-      .select({ max: sql<number | null>`max(${workflowRun.seq})` })
-      .from(workflowRun)
-      .where(eq(workflowRun.workflowId, wf.id));
-    const [run] = await tx
-      .insert(workflowRun)
-      .values({
-        workflowId: wf.id,
-        seq: (max ?? 0) + 1,
-        status: 'running',
-        trigger: 'manual',
-        issueId: issueId ?? null,
-        startedBy: userId,
-      })
-      .returning();
-    // A first step whose agent is gone fails the run in place (R3); the caller
-    // still gets the run id, and the run reads as failed with the reason.
-    await startStep(tx, { workflow: wf, run: run!, step: steps[0]!, round: 1 });
-    return { runId: run!.id };
+    const runId = await insertRun(tx, wf, steps, {
+      trigger: 'manual',
+      issueId: issueId ?? null,
+      startedBy: userId,
+    });
+    return { runId };
+  });
+}
+
+// Starts a run for an automatic trigger — the cron poll or an issue event.
+// There is no caller to answer an error to, so the cases a manual start
+// refuses are no-ops here: a disabled workflow and one without steps fire
+// nothing and answer null. `userId` is the user whose change fired the event,
+// or null for the cron; it is kept on the run and the step agent runs as who
+// started them.
+export async function startAutomaticRun(
+  workflowId: number,
+  trigger: 'cron' | 'event',
+  issueId: number | null,
+  userId: string | null,
+): Promise<number | null> {
+  return db.transaction(async (tx) => {
+    const [wf] = await tx.select().from(workflow).where(eq(workflow.id, workflowId)).for('update');
+    if (!wf || !wf.enabled) return null;
+    const steps = await lockedSteps(tx, wf.id);
+    if (steps.length === 0) return null;
+    return insertRun(tx, wf, steps, { trigger, issueId, startedBy: userId });
   });
 }
 
