@@ -2,6 +2,7 @@ import type { CanonicalStateCategory } from './canonical';
 import { LinearReader, type LinearCredential } from './linear-adapter';
 import { PlaneReader, type PlaneCredential } from './plane-adapter';
 import { TrelloReader, type TrelloCredential } from './trello-adapter';
+import { AsanaReader, type AsanaCredential } from './asana-adapter';
 import type { SourceReader } from './reader';
 
 // The import_job.config fields every source shares; the phases read them directly.
@@ -23,6 +24,13 @@ export interface LinearImportConfig extends CommonImportConfig {
   // One job imports one project of the team, or the team's issues with no project.
   projectFilter: 'project' | 'none';
   projectId: string | null;
+}
+
+export interface AsanaImportConfig extends CommonImportConfig {
+  asanaProjectGid: string;
+  sectionsAs: 'labels' | 'initiatives';
+  // Asana user gid -> the email of the project member the user matched it with.
+  memberEmails?: Record<string, string>;
 }
 
 export interface TrelloImportConfig extends CommonImportConfig {
@@ -107,6 +115,26 @@ registerImportSource<TrelloCredential, TrelloImportConfig>('trello', {
     });
   },
   // A Trello card has no key-style identifier; another card is referred to by its URL.
+  projectKey: () => null,
+});
+
+registerImportSource<AsanaCredential, AsanaImportConfig>('asana', {
+  buildReader(credential, config, jobId) {
+    const keys = credential && typeof credential === 'object' ? Object.keys(credential) : [];
+    if (keys.length !== 1 || typeof credential.pat !== 'string' || credential.pat === '') {
+      throw new Error(`import job ${jobId} has a credential that is not an Asana token`);
+    }
+    const { asanaProjectGid, sectionsAs } = config;
+    if (!asanaProjectGid || (sectionsAs !== 'labels' && sectionsAs !== 'initiatives')) {
+      throw new Error(`import job ${jobId} has no source project configured`);
+    }
+    return new AsanaReader(credential, {
+      projectGid: asanaProjectGid,
+      sectionsAs,
+      memberEmails: config.memberEmails ?? {},
+    });
+  },
+  // An Asana task has no key-style identifier; another task is referred to by its URL.
   projectKey: () => null,
 });
 
