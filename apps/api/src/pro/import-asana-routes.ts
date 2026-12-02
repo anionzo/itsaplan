@@ -98,7 +98,9 @@ export const proAsanaImportRoutes = new Elysia({
     '/projects/:projectKey/import-jobs/asana',
     ({ project, body, user, set }) => {
       set.status = 201;
-      return createAsanaImportJob(project.id, requireUser(user).id, body);
+      return createAsanaImportJob(project.id, requireUser(user).id, body, {
+        unmatchedUserPolicy: body.unmatchedUserPolicy,
+      });
     },
     {
       permission: ['import_export', 'create'],

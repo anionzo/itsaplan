@@ -650,6 +650,23 @@
         "people": "Proje üyeleriyle eşleştirilen atananlar ve izleyiciler"
       }
     },
+    "asana": {
+      "connectHint": "Görebildiği çalışma alanlarını ve projeleri yüklemek için bir Asana kişisel erişim belirteci girin.",
+      "pat": "Kişisel erişim belirteci",
+      "patHint": "Asana'da profil fotoğrafınız → Ayarlar → Uygulamalar → Geliştirici uygulamalarını yönet altından bir tane oluşturun. Okuma erişimi yeterlidir.",
+      "stepScope": "Bir proje seçin",
+      "scopeHint": "Bir çalışma alanı, ardından projelerinden birini seçin. Bir görevin bölümü, işi üzerinde etiket veya girişim olarak içe aktarılır.",
+      "workspace": "Çalışma alanı",
+      "workspacePlaceholder": "Bir çalışma alanı seçin",
+      "noWorkspaces": "Bu belirteç hiçbir çalışma alanını göremiyor.",
+      "project": "Proje",
+      "projectPlaceholder": "Bir proje seçin",
+      "archivedProject": "{name} (arşivlendi)",
+      "sectionsAs": "Bölümleri şu şekilde içe aktar",
+      "sectionsAsLabels": "Etiketler",
+      "sectionsAsInitiatives": "Girişimler",
+      "stateMappingHint": "Projenin bölümleri bu kategorilerdeki durumlara dönüşür. Tamamlanan bir görev, bölümü ne olursa olsun tamamlandı durumuyla eşleşir."
+    },
     "asanaPreview": {
       "title": "Asana'dan içe aktar",
       "description": "Bir Asana projesini geçmişiyle birlikte taşıyın. Cloud ve kendi sunucunuzda barındırılan Pro sürümünde mevcuttur.",

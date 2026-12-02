@@ -650,6 +650,23 @@
         "people": "Assignees and watchers, matched to project members"
       }
     },
+    "asana": {
+      "connectHint": "Enter an Asana personal access token to load the workspaces and projects it can see.",
+      "pat": "Personal access token",
+      "patHint": "Create one in Asana under your profile photo → Settings → Apps → Manage developer apps. Read access is enough.",
+      "stepScope": "Pick a project",
+      "scopeHint": "Pick a workspace, then one of its projects. A task's section imports as a label or an initiative on its issue.",
+      "workspace": "Workspace",
+      "workspacePlaceholder": "Select a workspace",
+      "noWorkspaces": "This token can't see any workspaces.",
+      "project": "Project",
+      "projectPlaceholder": "Select a project",
+      "archivedProject": "{name} (archived)",
+      "sectionsAs": "Import sections as",
+      "sectionsAsLabels": "Labels",
+      "sectionsAsInitiatives": "Initiatives",
+      "stateMappingHint": "The project's sections become states with these categories. A completed task maps to the completed state whatever its section."
+    },
     "asanaPreview": {
       "title": "Import from Asana",
       "description": "Move an Asana project with its history. Available in Cloud and self-hosted Pro.",

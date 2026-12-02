@@ -650,6 +650,23 @@
         "people": "負責人和關注者，與專案成員對應"
       }
     },
+    "asana": {
+      "connectHint": "輸入 Asana 個人存取權杖，以載入其可存取的工作區與專案。",
+      "pat": "個人存取權杖",
+      "patHint": "在 Asana 中透過個人相片 → 設定 → 應用程式 → 管理開發者應用程式建立。讀取權限即可。",
+      "stepScope": "選擇專案",
+      "scopeHint": "選擇一個工作區，再選擇其中一個專案。任務的區段會作為標籤或計畫匯入到對應的事項上。",
+      "workspace": "工作區",
+      "workspacePlaceholder": "選擇工作區",
+      "noWorkspaces": "此權杖看不到任何工作區。",
+      "project": "專案",
+      "projectPlaceholder": "選擇一個專案",
+      "archivedProject": "{name}（已封存）",
+      "sectionsAs": "將區段匯入為",
+      "sectionsAsLabels": "標籤",
+      "sectionsAsInitiatives": "計畫",
+      "stateMappingHint": "專案的區段會成為這些類別的狀態。已完成的任務無論屬於哪個區段，都會對應到已完成狀態。"
+    },
     "asanaPreview": {
       "title": "從 Asana 匯入",
       "description": "遷移 Asana 專案及其歷史記錄。可在 Cloud 和自託管 Pro 版中使用。",

@@ -650,6 +650,23 @@
         "people": "Responsables et observateurs, associés aux membres du projet"
       }
     },
+    "asana": {
+      "connectHint": "Saisissez un jeton d'accès personnel Asana pour charger les espaces de travail et les projets auxquels il a accès.",
+      "pat": "Jeton d'accès personnel",
+      "patHint": "Créez-en un dans Asana : photo de profil → Paramètres → Applications → Gérer les applications de développement. Un accès en lecture suffit.",
+      "stepScope": "Choisissez un projet",
+      "scopeHint": "Choisissez un espace de travail, puis l'un de ses projets. La section d'une tâche est importée comme étiquette ou initiative sur son ticket.",
+      "workspace": "Espace de travail",
+      "workspacePlaceholder": "Sélectionnez un espace de travail",
+      "noWorkspaces": "Ce jeton ne voit aucun espace de travail.",
+      "project": "Projet",
+      "projectPlaceholder": "Sélectionner un projet",
+      "archivedProject": "{name} (archivé)",
+      "sectionsAs": "Importer les sections comme",
+      "sectionsAsLabels": "Étiquettes",
+      "sectionsAsInitiatives": "Initiatives",
+      "stateMappingHint": "Les sections du projet deviennent des états avec ces catégories. Une tâche terminée correspond à l'état terminé quelle que soit sa section."
+    },
     "asanaPreview": {
       "title": "Importer depuis Asana",
       "description": "Transférez un projet Asana avec son historique. Disponible dans Cloud et dans Pro auto-hébergé.",

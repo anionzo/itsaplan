@@ -99,7 +99,9 @@ export const proJiraImportRoutes = new Elysia({
     '/projects/:projectKey/import-jobs/jira',
     ({ project, body, user, set }) => {
       set.status = 201;
-      return createJiraImportJob(project.id, requireUser(user).id, body);
+      return createJiraImportJob(project.id, requireUser(user).id, body, {
+        unmatchedUserPolicy: body.unmatchedUserPolicy,
+      });
     },
     {
       permission: ['import_export', 'create'],

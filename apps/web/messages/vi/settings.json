@@ -650,6 +650,23 @@
         "people": "Người được giao và người theo dõi, khớp với thành viên dự án"
       }
     },
+    "asana": {
+      "connectHint": "Nhập token truy cập cá nhân Asana để tải các workspace và dự án mà token có thể xem.",
+      "pat": "Token truy cập cá nhân",
+      "patHint": "Tạo một token trong Asana qua ảnh hồ sơ → Cài đặt → Ứng dụng → Quản lý ứng dụng nhà phát triển. Quyền đọc là đủ.",
+      "stepScope": "Chọn một dự án",
+      "scopeHint": "Chọn một workspace, rồi một trong các dự án của nó. Section của một công việc được nhập thành nhãn hoặc initiative trên issue của nó.",
+      "workspace": "Workspace",
+      "workspacePlaceholder": "Chọn một workspace",
+      "noWorkspaces": "Token này không xem được workspace nào.",
+      "project": "Dự án",
+      "projectPlaceholder": "Chọn một dự án",
+      "archivedProject": "{name} (đã lưu trữ)",
+      "sectionsAs": "Nhập các section dưới dạng",
+      "sectionsAsLabels": "Nhãn",
+      "sectionsAsInitiatives": "Initiative",
+      "stateMappingHint": "Các section của dự án trở thành trạng thái với các danh mục này. Công việc hoàn thành luôn khớp với trạng thái hoàn thành bất kể section của nó."
+    },
     "asanaPreview": {
       "title": "Nhập từ Asana",
       "description": "Chuyển một dự án Asana cùng lịch sử của nó. Có trong Cloud và Pro self-hosted.",

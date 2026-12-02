@@ -650,6 +650,23 @@
         "people": "经办人和关注者，与项目成员对应"
       }
     },
+    "asana": {
+      "connectHint": "输入 Asana 个人访问令牌，以加载它能看到的工作区和项目。",
+      "pat": "个人访问令牌",
+      "patHint": "在 Asana 中通过头像 → 设置 → 应用 → 管理开发者应用创建。读取权限即可。",
+      "stepScope": "选择项目",
+      "scopeHint": "选择一个工作区，然后选择其中一个项目。任务的分区会作为标签或计划导入到对应的事项上。",
+      "workspace": "工作区",
+      "workspacePlaceholder": "选择工作区",
+      "noWorkspaces": "此令牌看不到任何工作区。",
+      "project": "项目",
+      "projectPlaceholder": "选择一个项目",
+      "archivedProject": "{name}（已归档）",
+      "sectionsAs": "将分区导入为",
+      "sectionsAsLabels": "标签",
+      "sectionsAsInitiatives": "计划",
+      "stateMappingHint": "项目的分区会成为这些类别的状态。已完成的任务无论属于哪个分区，都会映射到已完成状态。"
+    },
     "asanaPreview": {
       "title": "从 Asana 导入",
       "description": "迁移 Asana 项目及其历史记录。可在 Cloud 和自托管 Pro 版中使用。",

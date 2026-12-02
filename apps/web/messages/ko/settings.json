@@ -650,6 +650,23 @@
         "people": "프로젝트 멤버와 연결된 담당자와 지켜보는 사람"
       }
     },
+    "asana": {
+      "connectHint": "Asana 개인 액세스 토큰을 입력하면 볼 수 있는 워크스페이스와 프로젝트를 불러옵니다.",
+      "pat": "개인 액세스 토큰",
+      "patHint": "Asana에서 프로필 사진 → 설정 → 앱 → 개발자 앱 관리에서 생성하세요. 읽기 권한이면 충분합니다.",
+      "stepScope": "프로젝트 선택",
+      "scopeHint": "워크스페이스를 선택한 다음 프로젝트를 선택하세요. 작업의 섹션은 이슈에서 레이블 또는 이니셔티브로 가져옵니다.",
+      "workspace": "워크스페이스",
+      "workspacePlaceholder": "워크스페이스 선택",
+      "noWorkspaces": "이 토큰으로 볼 수 있는 워크스페이스가 없습니다.",
+      "project": "프로젝트",
+      "projectPlaceholder": "프로젝트 선택",
+      "archivedProject": "{name} (보관됨)",
+      "sectionsAs": "섹션 가져오기 방식",
+      "sectionsAsLabels": "라벨",
+      "sectionsAsInitiatives": "이니셔티브",
+      "stateMappingHint": "프로젝트의 섹션은 이 카테고리의 상태가 됩니다. 완료된 작업은 섹션에 관계없이 완료 상태에 매핑됩니다."
+    },
     "asanaPreview": {
       "title": "Asana에서 가져오기",
       "description": "Asana 프로젝트를 기록과 함께 옮깁니다. Cloud 및 셀프 호스팅 Pro에서 사용할 수 있습니다.",

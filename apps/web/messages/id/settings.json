@@ -650,6 +650,23 @@
         "people": "Penanggung jawab dan pengamat, dicocokkan dengan anggota proyek"
       }
     },
+    "asana": {
+      "connectHint": "Masukkan token akses pribadi Asana untuk memuat ruang kerja dan proyek yang dapat dilihatnya.",
+      "pat": "Token akses pribadi",
+      "patHint": "Buat satu di Asana melalui foto profil → Pengaturan → Aplikasi → Kelola aplikasi pengembang. Akses baca sudah cukup.",
+      "stepScope": "Pilih proyek",
+      "scopeHint": "Pilih ruang kerja, lalu salah satu proyeknya. Bagian tugas diimpor sebagai label atau inisiatif pada isunya.",
+      "workspace": "Ruang kerja",
+      "workspacePlaceholder": "Pilih ruang kerja",
+      "noWorkspaces": "Token ini tidak dapat melihat ruang kerja mana pun.",
+      "project": "Proyek",
+      "projectPlaceholder": "Pilih proyek",
+      "archivedProject": "{name} (diarsipkan)",
+      "sectionsAs": "Impor bagian sebagai",
+      "sectionsAsLabels": "Label",
+      "sectionsAsInitiatives": "Inisiatif",
+      "stateMappingHint": "Bagian proyek menjadi status dengan kategori ini. Tugas yang selesai selalu dipetakan ke status selesai apa pun bagiannya."
+    },
     "asanaPreview": {
       "title": "Impor dari Asana",
       "description": "Pindahkan proyek Asana beserta riwayatnya. Tersedia di Cloud dan Pro self-hosted.",

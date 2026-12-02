@@ -10,5 +10,6 @@ export { default as SignInExtras } from './SignInExtras';
 export { default as useProjectSettingsSections } from './useProjectSettingsSections';
 export { default as WorkspaceRailActions } from './WorkspaceRailActions';
 export { default as WorkspaceSectionExtras } from './WorkspaceSectionExtras';
+export { default as useImportSources } from './useImportSources';
 export { default as useToolSources } from './useToolSources';
 export { default as useWorkspaceSections } from './useWorkspaceSections';

@@ -650,6 +650,23 @@
         "people": "Responsables y observadores, emparejados con los miembros del proyecto"
       }
     },
+    "asana": {
+      "connectHint": "Introduce un token de acceso personal de Asana para cargar los espacios de trabajo y los proyectos que puede ver.",
+      "pat": "Token de acceso personal",
+      "patHint": "Crea uno en Asana desde tu foto de perfil → Configuración → Aplicaciones → Gestionar aplicaciones de desarrollador. Basta con acceso de lectura.",
+      "stepScope": "Elige un proyecto",
+      "scopeHint": "Elige un espacio de trabajo y luego uno de sus proyectos. La sección de una tarea se importa como etiqueta o iniciativa en su incidencia.",
+      "workspace": "Espacio de trabajo",
+      "workspacePlaceholder": "Selecciona un espacio de trabajo",
+      "noWorkspaces": "Este token no puede ver ningún espacio de trabajo.",
+      "project": "Proyecto",
+      "projectPlaceholder": "Selecciona un proyecto",
+      "archivedProject": "{name} (archivado)",
+      "sectionsAs": "Importar secciones como",
+      "sectionsAsLabels": "Etiquetas",
+      "sectionsAsInitiatives": "Iniciativas",
+      "stateMappingHint": "Las secciones del proyecto se convierten en estados con estas categorías. Una tarea completada se asigna al estado completado sea cual sea su sección."
+    },
     "asanaPreview": {
       "title": "Importar desde Asana",
       "description": "Trae un proyecto de Asana con su historial. Disponible en Cloud y en Pro autoalojado.",
