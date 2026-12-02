@@ -637,6 +637,29 @@
     "accountConnected": "{provider} account connected"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "Connect to a Jira Cloud site or a Data Center instance to load the projects the credential can see.",
+      "deployment": "Jira version",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "Site URL",
+      "email": "Email",
+      "apiToken": "API token",
+      "apiTokenHint": "Create one at id.atlassian.com under Security → API tokens. Read access is enough.",
+      "baseUrl": "Instance URL",
+      "baseUrlHint": "The origin of your Data Center instance, such as https://jira.example.com.",
+      "pat": "Personal access token",
+      "patHint": "Create one in Jira under your profile picture → Personal access tokens. Read access is enough.",
+      "stepScope": "Pick a project",
+      "scopeHint": "Pick the project to import. Its epics import as initiatives or as regular issues.",
+      "project": "Project",
+      "projectPlaceholder": "Select a project",
+      "noProjects": "This credential can't see any projects.",
+      "epicsAs": "Import epics as",
+      "epicsAsInitiatives": "Initiatives",
+      "epicsAsIssues": "Issues",
+      "stateMappingHint": "The project's workflow statuses become states with these categories."
+    },
     "jiraPreview": {
       "title": "Import from Jira",
       "description": "Move a Jira Cloud or Data Center project with its history. Available in Cloud and self-hosted Pro.",

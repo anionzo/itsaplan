@@ -637,6 +637,29 @@
     "accountConnected": "已連結 {provider} 帳號"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "連線至 Jira Cloud 網站或 Data Center 執行個體，以載入憑證可存取的專案。",
+      "deployment": "Jira 版本",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "網站網址",
+      "email": "電子郵件",
+      "apiToken": "API 權杖",
+      "apiTokenHint": "在 id.atlassian.com 的安全性 → API tokens 下建立。讀取權限即可。",
+      "baseUrl": "執行個體網址",
+      "baseUrlHint": "您的 Data Center 執行個體網址，例如 https://jira.example.com。",
+      "pat": "個人存取權杖",
+      "patHint": "在 Jira 中透過個人相片 → Personal access tokens 建立。讀取權限即可。",
+      "stepScope": "選擇專案",
+      "scopeHint": "選擇要匯入的專案。其中的 epic 會作為計畫或一般工作項目匯入。",
+      "project": "專案",
+      "projectPlaceholder": "選擇一個專案",
+      "noProjects": "此憑證看不到任何專案。",
+      "epicsAs": "將 epic 匯入為",
+      "epicsAsInitiatives": "計畫",
+      "epicsAsIssues": "工作項目",
+      "stateMappingHint": "專案的工作流程狀態會成為這些類別的狀態。"
+    },
     "jiraPreview": {
       "title": "從 Jira 匯入",
       "description": "遷移 Jira Cloud 或 Data Center 專案及其歷史記錄。可在 Cloud 和自託管 Pro 版中使用。",

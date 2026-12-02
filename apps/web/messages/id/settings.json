@@ -637,6 +637,29 @@
     "accountConnected": "Akun {provider} terhubung"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "Hubungkan ke situs Jira Cloud atau instans Data Center untuk memuat proyek yang dapat dilihat kredensial.",
+      "deployment": "Versi Jira",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "URL situs",
+      "email": "Email",
+      "apiToken": "Token API",
+      "apiTokenHint": "Buat satu di id.atlassian.com di bagian Security → API tokens. Akses baca sudah cukup.",
+      "baseUrl": "URL instans",
+      "baseUrlHint": "Origin instans Data Center Anda, seperti https://jira.example.com.",
+      "pat": "Token akses pribadi",
+      "patHint": "Buat satu di Jira melalui foto profil → Personal access tokens. Akses baca sudah cukup.",
+      "stepScope": "Pilih proyek",
+      "scopeHint": "Pilih proyek yang akan diimpor. Epic-nya diimpor sebagai inisiatif atau issue biasa.",
+      "project": "Proyek",
+      "projectPlaceholder": "Pilih proyek",
+      "noProjects": "Kredensial ini tidak dapat melihat proyek mana pun.",
+      "epicsAs": "Impor epic sebagai",
+      "epicsAsInitiatives": "Inisiatif",
+      "epicsAsIssues": "Issue",
+      "stateMappingHint": "Status workflow proyek menjadi status dengan kategori ini."
+    },
     "jiraPreview": {
       "title": "Impor dari Jira",
       "description": "Pindahkan proyek Jira Cloud atau Data Center beserta riwayatnya. Tersedia di Cloud dan Pro self-hosted.",

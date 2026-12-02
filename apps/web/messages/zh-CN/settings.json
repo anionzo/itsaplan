@@ -637,6 +637,29 @@
     "accountConnected": "已连接 {provider} 账号"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "连接 Jira Cloud 站点或 Data Center 实例，以加载凭据能看到的项目。",
+      "deployment": "Jira 版本",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "站点地址",
+      "email": "邮箱",
+      "apiToken": "API 令牌",
+      "apiTokenHint": "在 id.atlassian.com 的安全 → API tokens 下创建。读取权限即可。",
+      "baseUrl": "实例地址",
+      "baseUrlHint": "您的 Data Center 实例地址，例如 https://jira.example.com。",
+      "pat": "个人访问令牌",
+      "patHint": "在 Jira 中通过头像 → Personal access tokens 创建。读取权限即可。",
+      "stepScope": "选择项目",
+      "scopeHint": "选择要导入的项目。其中的 epic 会作为计划或普通工作项导入。",
+      "project": "项目",
+      "projectPlaceholder": "选择一个项目",
+      "noProjects": "此凭据看不到任何项目。",
+      "epicsAs": "将 epic 导入为",
+      "epicsAsInitiatives": "计划",
+      "epicsAsIssues": "工作项",
+      "stateMappingHint": "项目的工作流状态会成为这些类别的状态。"
+    },
     "jiraPreview": {
       "title": "从 Jira 导入",
       "description": "迁移 Jira Cloud 或 Data Center 项目及其历史记录。可在 Cloud 和自托管 Pro 版中使用。",

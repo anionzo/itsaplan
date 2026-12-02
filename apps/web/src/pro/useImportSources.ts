@@ -1,16 +1,22 @@
 'use client';
 
 import type { ImportSourceEntry } from '@/features/settings/types/importSource';
-import SettingsImportExportJiraPreview from '@/features/settings/components/import-export/SettingsImportExportJiraPreview';
 import SettingsImportExportAsana from './SettingsImportExportAsana';
 import SettingsImportExportAsanaLogo from './SettingsImportExportAsanaLogo';
+import SettingsImportExportJira from './SettingsImportExportJira';
+import SettingsImportExportJiraLogo from './SettingsImportExportJiraLogo';
 
-// This build's import sources: the core's plus a working Asana tab. The locked Jira
-// tab stays until that source is built.
+// This build's import sources: the core's plus working Jira and Asana tabs.
 export default function useImportSources(core: ImportSourceEntry[]): ImportSourceEntry[] {
   return [
     ...core,
-    { kind: 'locked', key: 'jira', label: 'Jira', Component: SettingsImportExportJiraPreview },
+    {
+      kind: 'source',
+      key: 'jira',
+      label: 'Jira',
+      Logo: SettingsImportExportJiraLogo,
+      Component: SettingsImportExportJira,
+    },
     {
       kind: 'source',
       key: 'asana',

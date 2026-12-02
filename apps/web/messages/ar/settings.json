@@ -637,6 +637,29 @@
     "accountConnected": "تم ربط حساب {provider}"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "اتصل بموقع Jira Cloud أو بنسخة Data Center لتحميل المشاريع التي يمكن لبيانات الاعتماد رؤيتها.",
+      "deployment": "إصدار Jira",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "رابط الموقع",
+      "email": "البريد الإلكتروني",
+      "apiToken": "مفتاح API",
+      "apiTokenHint": "أنشئ واحدًا في id.atlassian.com تحت الأمان ← API tokens. يكفي وصول القراءة.",
+      "baseUrl": "رابط النسخة",
+      "baseUrlHint": "عنوان نسخة Data Center لديك، مثل https://jira.example.com.",
+      "pat": "رمز الوصول الشخصي",
+      "patHint": "أنشئ واحدًا في Jira من صورة ملفك الشخصي ← Personal access tokens. يكفي وصول القراءة.",
+      "stepScope": "اختر مشروعًا",
+      "scopeHint": "اختر المشروع المراد استيراده. تُستورد عناصر epic كمبادرات أو كمهام عادية.",
+      "project": "المشروع",
+      "projectPlaceholder": "اختر مشروعًا",
+      "noProjects": "لا يمكن لبيانات الاعتماد هذه رؤية أي مشاريع.",
+      "epicsAs": "استيراد عناصر epic كـ",
+      "epicsAsInitiatives": "المبادرات",
+      "epicsAsIssues": "المهام",
+      "stateMappingHint": "تصبح حالات سير عمل المشروع حالات بهذه الفئات."
+    },
     "jiraPreview": {
       "title": "الاستيراد من Jira",
       "description": "انقل مشروعًا من Jira Cloud أو Data Center مع سجله. متاح في Cloud وفي نسخة Pro للاستضافة الذاتية.",

@@ -637,6 +637,29 @@
     "accountConnected": "Аккаунт {provider} подключён"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "Подключитесь к сайту Jira Cloud или к инстансу Data Center, чтобы загрузить проекты, которые видит это подключение.",
+      "deployment": "Версия Jira",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "URL сайта",
+      "email": "Электронная почта",
+      "apiToken": "API-токен",
+      "apiTokenHint": "Создайте его на id.atlassian.com в разделе Безопасность → API tokens. Достаточно доступа на чтение.",
+      "baseUrl": "URL инстанса",
+      "baseUrlHint": "Адрес вашего инстанса Data Center, например https://jira.example.com.",
+      "pat": "Персональный токен доступа",
+      "patHint": "Создайте его в Jira: фото профиля → Personal access tokens. Достаточно доступа на чтение.",
+      "stepScope": "Выберите проект",
+      "scopeHint": "Выберите проект для импорта. Его эпики импортируются как инициативы или как обычные задачи.",
+      "project": "Проект",
+      "projectPlaceholder": "Выберите проект",
+      "noProjects": "Это подключение не видит ни одного проекта.",
+      "epicsAs": "Импортировать эпики как",
+      "epicsAsInitiatives": "Инициативы",
+      "epicsAsIssues": "Задачи",
+      "stateMappingHint": "Статусы рабочего процесса проекта становятся статусами с этими категориями."
+    },
     "jiraPreview": {
       "title": "Импорт из Jira",
       "description": "Перенос проекта из Jira Cloud или Data Center вместе с историей. Доступно в Cloud и в Pro-версии для своего сервера.",

@@ -637,6 +637,29 @@
     "accountConnected": "Đã kết nối tài khoản {provider}"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "Kết nối tới một site Jira Cloud hoặc phiên bản Data Center để tải các dự án mà thông tin xác thực có thể xem.",
+      "deployment": "Phiên bản Jira",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "URL site",
+      "email": "Email",
+      "apiToken": "API token",
+      "apiTokenHint": "Tạo một token tại id.atlassian.com trong Security → API tokens. Quyền đọc là đủ.",
+      "baseUrl": "URL phiên bản",
+      "baseUrlHint": "Origin của phiên bản Data Center của bạn, ví dụ https://jira.example.com.",
+      "pat": "Token truy cập cá nhân",
+      "patHint": "Tạo một token trong Jira qua ảnh hồ sơ → Personal access tokens. Quyền đọc là đủ.",
+      "stepScope": "Chọn một dự án",
+      "scopeHint": "Chọn dự án cần nhập. Các epic của nó được nhập thành initiative hoặc issue thường.",
+      "project": "Dự án",
+      "projectPlaceholder": "Chọn một dự án",
+      "noProjects": "Thông tin xác thực này không xem được dự án nào.",
+      "epicsAs": "Nhập các epic dưới dạng",
+      "epicsAsInitiatives": "Initiative",
+      "epicsAsIssues": "Issue",
+      "stateMappingHint": "Các trạng thái workflow của dự án trở thành trạng thái với các danh mục này."
+    },
     "jiraPreview": {
       "title": "Nhập từ Jira",
       "description": "Chuyển một dự án Jira Cloud hoặc Data Center cùng lịch sử của nó. Có trong Cloud và Pro self-hosted.",

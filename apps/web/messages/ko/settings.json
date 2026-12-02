@@ -637,6 +637,29 @@
     "accountConnected": "{provider} 계정이 연결되었습니다"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "Jira Cloud 사이트 또는 Data Center 인스턴스에 연결하여 자격 증명이 볼 수 있는 프로젝트를 불러옵니다.",
+      "deployment": "Jira 버전",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "사이트 URL",
+      "email": "이메일",
+      "apiToken": "API 토큰",
+      "apiTokenHint": "id.atlassian.com의 보안 → API tokens에서 생성하세요. 읽기 권한이면 충분합니다.",
+      "baseUrl": "인스턴스 URL",
+      "baseUrlHint": "Data Center 인스턴스의 주소(예: https://jira.example.com)입니다.",
+      "pat": "개인 액세스 토큰",
+      "patHint": "Jira에서 프로필 사진 → Personal access tokens에서 생성하세요. 읽기 권한이면 충분합니다.",
+      "stepScope": "프로젝트 선택",
+      "scopeHint": "가져올 프로젝트를 선택하세요. 에픽은 이니셔티브 또는 일반 이슈로 가져옵니다.",
+      "project": "프로젝트",
+      "projectPlaceholder": "프로젝트 선택",
+      "noProjects": "이 자격 증명으로 볼 수 있는 프로젝트가 없습니다.",
+      "epicsAs": "에픽 가져오기 방식",
+      "epicsAsInitiatives": "이니셔티브",
+      "epicsAsIssues": "이슈",
+      "stateMappingHint": "프로젝트의 워크플로 상태는 이 카테고리의 상태가 됩니다."
+    },
     "jiraPreview": {
       "title": "Jira에서 가져오기",
       "description": "Jira Cloud 또는 Data Center 프로젝트를 기록과 함께 옮깁니다. Cloud 및 셀프 호스팅 Pro에서 사용할 수 있습니다.",

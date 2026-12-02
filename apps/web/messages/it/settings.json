@@ -637,6 +637,29 @@
     "accountConnected": "Account {provider} collegato"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "Collegati a un sito Jira Cloud o a un'istanza Data Center per caricare i progetti che la credenziale può vedere.",
+      "deployment": "Versione di Jira",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "URL del sito",
+      "email": "Email",
+      "apiToken": "API token",
+      "apiTokenHint": "Creane uno su id.atlassian.com in Sicurezza → API tokens. È sufficiente l'accesso in lettura.",
+      "baseUrl": "URL dell'istanza",
+      "baseUrlHint": "L'origine della tua istanza Data Center, ad esempio https://jira.example.com.",
+      "pat": "Token di accesso personale",
+      "patHint": "Creane uno in Jira dalla foto del profilo → Personal access tokens. È sufficiente l'accesso in lettura.",
+      "stepScope": "Scegli un progetto",
+      "scopeHint": "Scegli il progetto da importare. I suoi epic vengono importati come iniziative o come issue normali.",
+      "project": "Progetto",
+      "projectPlaceholder": "Seleziona un progetto",
+      "noProjects": "Questa credenziale non vede alcun progetto.",
+      "epicsAs": "Importa gli epic come",
+      "epicsAsInitiatives": "Iniziative",
+      "epicsAsIssues": "Issue",
+      "stateMappingHint": "Gli stati del workflow del progetto diventano stati con queste categorie."
+    },
     "jiraPreview": {
       "title": "Importa da Jira",
       "description": "Sposta un progetto Jira Cloud o Data Center con la sua storia. Disponibile in Cloud e Pro self-hosted.",

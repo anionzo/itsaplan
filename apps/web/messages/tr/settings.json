@@ -637,6 +637,29 @@
     "accountConnected": "{provider} hesabı bağlandı"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "Kimlik bilgisinin görebildiği projeleri yüklemek için bir Jira Cloud sitesine veya Data Center örneğine bağlanın.",
+      "deployment": "Jira sürümü",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "Site URL'si",
+      "email": "E-posta",
+      "apiToken": "API belirteci",
+      "apiTokenHint": "id.atlassian.com'da Güvenlik → API tokens altından bir tane oluşturun. Okuma erişimi yeterlidir.",
+      "baseUrl": "Örnek URL'si",
+      "baseUrlHint": "Data Center örneğinizin adresi, örneğin https://jira.example.com.",
+      "pat": "Kişisel erişim belirteci",
+      "patHint": "Jira'da profil fotoğrafınız → Personal access tokens altından bir tane oluşturun. Okuma erişimi yeterlidir.",
+      "stepScope": "Bir proje seçin",
+      "scopeHint": "İçe aktarılacak projeyi seçin. Epic'leri girişimler veya normal işler olarak içe aktarılır.",
+      "project": "Proje",
+      "projectPlaceholder": "Bir proje seçin",
+      "noProjects": "Bu kimlik bilgisi hiçbir projeyi göremiyor.",
+      "epicsAs": "Epic'leri şu şekilde içe aktar",
+      "epicsAsInitiatives": "Girişimler",
+      "epicsAsIssues": "İşler",
+      "stateMappingHint": "Projenin iş akışı durumları bu kategorilerdeki durumlara dönüşür."
+    },
     "jiraPreview": {
       "title": "Jira'dan içe aktar",
       "description": "Bir Jira Cloud veya Data Center projesini geçmişiyle birlikte taşıyın. Cloud ve kendi sunucunuzda barındırılan Pro sürümünde mevcuttur.",

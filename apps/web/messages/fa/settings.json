@@ -637,6 +637,29 @@
     "accountConnected": "حساب {provider} وصل شد"
   },
   "importExport": {
+    "jira": {
+      "connectHint": "به یک سایت Jira Cloud یا نمونه‌ی Data Center متصل شوید تا پروژه‌هایی که این اعتبار می‌تواند ببیند بارگذاری شوند.",
+      "deployment": "نسخه‌ی Jira",
+      "deploymentCloud": "Jira Cloud",
+      "deploymentDataCenter": "Data Center",
+      "host": "نشانی سایت",
+      "email": "ایمیل",
+      "apiToken": "توکن API",
+      "apiTokenHint": "در id.atlassian.com از بخش Security ← API tokens یکی بسازید. دسترسی خواندنی کافی است.",
+      "baseUrl": "نشانی نمونه",
+      "baseUrlHint": "نشانی نمونه‌ی Data Center شما، مانند https://jira.example.com.",
+      "pat": "توکن دسترسی شخصی",
+      "patHint": "در Jira از عکس پروفایل ← Personal access tokens یکی بسازید. دسترسی خواندنی کافی است.",
+      "stepScope": "یک پروژه انتخاب کنید",
+      "scopeHint": "پروژه‌ای که باید وارد شود را انتخاب کنید. epicهای آن به‌صورت ابتکار یا تسک عادی وارد می‌شوند.",
+      "project": "پروژه",
+      "projectPlaceholder": "یک پروژه انتخاب کنید",
+      "noProjects": "این اعتبار هیچ پروژه‌ای را نمی‌بیند.",
+      "epicsAs": "وارد کردن epicها به‌صورت",
+      "epicsAsInitiatives": "ابتکارها",
+      "epicsAsIssues": "تسک‌ها",
+      "stateMappingHint": "وضعیت‌های گردش‌کار پروژه به وضعیت‌هایی با این دسته‌ها تبدیل می‌شوند."
+    },
     "jiraPreview": {
       "title": "درون‌ریزی از Jira",
       "description": "یک پروژه Jira Cloud یا Data Center را همراه با تاریخچه‌اش منتقل کنید. در Cloud و Pro خودمیزبان موجود است.",
