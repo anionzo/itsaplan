@@ -3,6 +3,7 @@ import { LinearReader, type LinearCredential } from './linear-adapter';
 import { PlaneReader, type PlaneCredential } from './plane-adapter';
 import { TrelloReader, type TrelloCredential } from './trello-adapter';
 import { AsanaReader, type AsanaCredential } from './asana-adapter';
+import { JiraReader, type JiraCredential } from './jira-adapter';
 import type { SourceReader } from './reader';
 
 // The import_job.config fields every source shares; the phases read them directly.
@@ -24,6 +25,14 @@ export interface LinearImportConfig extends CommonImportConfig {
   // One job imports one project of the team, or the team's issues with no project.
   projectFilter: 'project' | 'none';
   projectId: string | null;
+}
+
+export interface JiraImportConfig extends CommonImportConfig {
+  jiraProjectKey: string;
+  epicsAsInitiatives?: boolean;
+  // Jira accountId (or user key) -> the email of the project member the user
+  // matched it with, the manual match for the emails Jira hides.
+  memberEmails?: Record<string, string>;
 }
 
 export interface AsanaImportConfig extends CommonImportConfig {
@@ -136,6 +145,32 @@ registerImportSource<AsanaCredential, AsanaImportConfig>('asana', {
   },
   // An Asana task has no key-style identifier; another task is referred to by its URL.
   projectKey: () => null,
+});
+
+registerImportSource<JiraCredential, JiraImportConfig>('jira', {
+  buildReader(credential, config, jobId) {
+    const c = (credential ?? {}) as Record<string, unknown>;
+    const keys = Object.keys(c);
+    const cloud =
+      keys.length === 3 &&
+      typeof c.host === 'string' &&
+      typeof c.email === 'string' &&
+      typeof c.apiToken === 'string';
+    const dataCenter =
+      keys.length === 2 && typeof c.baseUrl === 'string' && typeof c.pat === 'string';
+    if (!cloud && !dataCenter) {
+      throw new Error(`import job ${jobId} has a credential that is not a Jira credential`);
+    }
+    if (!config.jiraProjectKey) {
+      throw new Error(`import job ${jobId} has no source project configured`);
+    }
+    return new JiraReader(credential as JiraCredential, {
+      jiraProjectKey: config.jiraProjectKey,
+      epicsAsInitiatives: config.epicsAsInitiatives ?? true,
+      memberEmails: config.memberEmails ?? {},
+    });
+  },
+  projectKey: (config) => config.jiraProjectKey ?? null,
 });
 
 // The sources this build reads.
