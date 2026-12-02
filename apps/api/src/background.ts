@@ -5,6 +5,7 @@ import { pruneAgentTraces } from '#modules/agents/core/runtime/trace-retention';
 import { sweepStaleIssues } from '#modules/issues/auto-archive';
 import { sweepExpiredShares } from '#modules/share/service';
 import { sweepAuditLog } from './pro/audit-log';
+import { advanceWorkflowRuns } from './pro/workflows/engine';
 
 // The api's background jobs, started by index.ts rather than assembled into the app,
 // so importing the app in a test starts nothing. Several api replicas run them without
@@ -26,6 +27,10 @@ export function startBackgroundJobs(): void {
   // An expired link already reads as revoked everywhere, so the sweep only tidies the
   // token away; once a minute keeps the stored state close to what users see.
   startLoop('share-expiry', expireShares, (jobs) => minutes(jobs.sweeps.shareExpiryMinutes));
+  // Workflow advancement is a poll on finished step runs rather than a listener
+  // on the run queue, so a crash between a run finishing and its advancement is
+  // recovered on the next tick; the claim makes it replica-safe.
+  startLoop('workflow-runs', advanceWorkflows, () => 3000);
   startLoop('agent-traces', pruneTraces, (jobs) => minutes(jobs.sweeps.tracePruneMinutes));
   startLoop('audit-log', pruneAuditLog, () => 24 * 60 * 60_000);
 }
@@ -69,6 +74,10 @@ async function sendInvocations(): Promise<void> {
   void dispatchInvocations().catch((error: unknown) =>
     console.error('[background] agent-invocations failed:', error),
   );
+}
+
+async function advanceWorkflows(): Promise<void> {
+  await advanceWorkflowRuns();
 }
 
 async function pruneTraces(): Promise<void> {
