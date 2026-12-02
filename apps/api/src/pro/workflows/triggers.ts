@@ -1,6 +1,7 @@
 import { db } from '@repo/db';
 import { and, asc, eq, lte, sql } from 'drizzle-orm';
 import { nextCronRun } from '#modules/agents/schedules/cron';
+import { setWebhookEvents } from '#modules/webhooks/service';
 import {
   addIssueTriggerHandler,
   installIssueEventListener,
@@ -97,9 +98,31 @@ async function handleWorkflowIssueEvent(event: IssueTriggerEvent): Promise<void>
   }
 }
 
+// The outbound finish event, offered to project webhooks next to the core's
+// agent_run.finished. The engine sends it through emitExtensionWebhookEvent.
+export const WORKFLOW_RUN_FINISHED_EVENT = {
+  event: 'agent_workflow_run.finished',
+  group: 'agent_workflow_run',
+  action: 'update',
+  type: 'AgentWorkflowRun',
+  example: {
+    id: 41,
+    workflowId: 3,
+    seq: 12,
+    status: 'done',
+    trigger: 'webhook',
+    issueId: null,
+    failReason: null,
+    canceledBy: null,
+    createdAt: '2026-01-15T10:20:11.404Z',
+    finishedAt: '2026-01-15T10:24:07.512Z',
+  },
+} as const;
+
 // Registered once from pro/index.ts, and again by the tests of this build.
 // Both registrations are idempotent, so installing never stacks a consumer.
 export function installWorkflowTriggers(): void {
   addIssueTriggerHandler(handleWorkflowIssueEvent);
   installIssueEventListener();
+  setWebhookEvents([WORKFLOW_RUN_FINISHED_EVENT]);
 }

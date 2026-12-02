@@ -1,12 +1,14 @@
 import { db, issue } from '@repo/db';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
+import { cancelAgentRun } from '#modules/agents/queue/service';
+import { generateSecret } from '#modules/webhooks/service';
 import { agentWorksInProject } from '#modules/agents/core/service';
 import { nextCronRun } from '#modules/agents/schedules/cron';
 import { ISSUE_EVENT_TYPES } from '../issue-events';
 import { agentSpend } from '../agent-budgets';
 import { workflow, workflowRun, workflowRunStep, workflowStep } from './tables';
-import { startStep } from './engine';
+import { outputWithoutVerdict, startStep } from './engine';
 
 // Data access for agent workflows. A workflow is a project-scoped chain of
 // agent steps; a run walks the chain, one ordinary agent_run per step, and the
@@ -48,6 +50,9 @@ function workflowDto(row: WorkflowRow, steps: StepRow[]) {
     cron: row.cron,
     cronNextRunAt: row.cronNextRunAt ? iso(row.cronNextRunAt) : null,
     triggerEvents: row.triggerEvents,
+    // The secret itself is never in a DTO: it is answered once by the rotate
+    // route. The boolean says the webhook trigger is armed.
+    webhookEnabled: row.webhookSecret != null,
     createdAt: iso(row.createdAt),
     updatedAt: iso(row.updatedAt),
     steps: steps.map(stepDto),
@@ -283,7 +288,12 @@ export async function insertRun(
   tx: Tx,
   wf: WorkflowRow,
   steps: StepRow[],
-  fields: { trigger: string; issueId: number | null; startedBy: string | null },
+  fields: {
+    trigger: string;
+    issueId: number | null;
+    startedBy: string | null;
+    triggerPayload?: string | null;
+  },
 ): Promise<number> {
   const [{ max }] = await tx
     .select({ max: sql<number | null>`max(${workflowRun.seq})` })
@@ -298,9 +308,16 @@ export async function insertRun(
       trigger: fields.trigger,
       issueId: fields.issueId,
       startedBy: fields.startedBy,
+      triggerPayload: fields.triggerPayload ?? null,
     })
     .returning();
-  await startStep(tx, { workflow: wf, run: run!, step: steps[0]!, round: 1 });
+  await startStep(tx, {
+    workflow: wf,
+    run: run!,
+    step: steps[0]!,
+    round: 1,
+    triggerPayload: fields.triggerPayload ?? null,
+  });
   return run!.id;
 }
 
@@ -384,6 +401,7 @@ export async function listWorkflowRuns(projectId: number, workflowId: number) {
     trigger: row.trigger,
     issueId: row.issueId,
     failReason: row.failReason,
+    canceledBy: row.canceledBy,
     createdAt: iso(row.createdAt),
     finishedAt: row.finishedAt ? iso(row.finishedAt) : null,
   }));
@@ -438,6 +456,7 @@ export async function getWorkflowRun(runId: number) {
     trigger: run.trigger,
     issueId: run.issueId,
     failReason: run.failReason,
+    canceledBy: run.canceledBy,
     createdAt: iso(run.createdAt),
     finishedAt: run.finishedAt ? iso(run.finishedAt) : null,
     steps: steps.map(({ wrs, stepName, agentId }) => ({
@@ -458,4 +477,156 @@ export async function getWorkflowRun(runId: number) {
       startedAt: iso(wrs.startedAt),
     })),
   };
+}
+
+// --- M4: webhook secrets, inbound starts, cancel and resume ------------------
+
+// Generates or rotates the secret that arms the inbound webhook trigger. This
+// is the only response the secret ever appears in; every other read answers
+// the boolean. Rotating invalidates the old URL at once.
+export async function rotateWebhookSecret(
+  projectId: number,
+  workflowId: number,
+): Promise<{ secret: string }> {
+  const [row] = await db
+    .update(workflow)
+    .set({ webhookSecret: generateSecret(), updatedAt: new Date() })
+    .where(and(eq(workflow.id, workflowId), eq(workflow.projectId, projectId)))
+    .returning({ secret: workflow.webhookSecret });
+  if (!row) throw new HttpError(404, 'Workflow not found');
+  return { secret: row.secret! };
+}
+
+// Disarms the webhook trigger: the public route answers 401 from then on.
+export async function clearWebhookSecret(projectId: number, workflowId: number): Promise<void> {
+  const rows = await db
+    .update(workflow)
+    .set({ webhookSecret: null, updatedAt: new Date() })
+    .where(and(eq(workflow.id, workflowId), eq(workflow.projectId, projectId)))
+    .returning({ id: workflow.id });
+  if (rows.length === 0) throw new HttpError(404, 'Workflow not found');
+}
+
+// Starts a run for the inbound webhook. Like the other automatic triggers a
+// disabled workflow fires nothing, but here there is a caller to answer to, so
+// the refusal is a 409 rather than the cron's silent no-op.
+export async function startWebhookRun(
+  workflowId: number,
+  triggerPayload: string | null,
+): Promise<{ runId: number }> {
+  return db.transaction(async (tx) => {
+    const [wf] = await tx.select().from(workflow).where(eq(workflow.id, workflowId)).for('update');
+    if (!wf) throw new HttpError(404, 'Workflow not found');
+    if (!wf.enabled) throw new HttpError(409, 'The workflow is disabled');
+    const steps = await lockedSteps(tx, wf.id);
+    if (steps.length === 0) throw new HttpError(409, 'The workflow has no steps');
+    const runId = await insertRun(tx, wf, steps, {
+      trigger: 'webhook',
+      issueId: null,
+      startedBy: null,
+      triggerPayload,
+    });
+    return { runId };
+  });
+}
+
+// Cancels a running run: every live agent run of its steps is canceled through
+// the ordinary cancellation machinery, and whoever canceled is recorded on the
+// run. The engine then reads the canceled agent runs and ends the run as
+// canceled — the route itself never writes the terminal state, so one path
+// finishes runs whatever way they end.
+export async function cancelWorkflowRun(runId: number, userId: string) {
+  const [run] = await db.select().from(workflowRun).where(eq(workflowRun.id, runId));
+  if (!run) throw new HttpError(404, 'Workflow run not found');
+  if (run.status !== 'running') throw new HttpError(409, 'The run already ended');
+  const live = await db
+    .select({ agentRunId: workflowRunStep.agentRunId })
+    .from(workflowRunStep)
+    .where(and(eq(workflowRunStep.runId, runId), eq(workflowRunStep.state, 'running')));
+  for (const row of live) {
+    if (row.agentRunId != null) await cancelAgentRun(row.agentRunId, userId);
+  }
+  await db.update(workflowRun).set({ canceledBy: userId }).where(eq(workflowRun.id, runId));
+  return getWorkflowRun(runId);
+}
+
+// Resumes a finished run. Exact semantics: the run must be done, failed or
+// canceled. The restart point is the earliest step run (by id) whose state is
+// neither done nor back — in practice the step that failed or was canceled.
+// That step is requeued as a fresh round with newly composed input: the output
+// of its chain predecessor is fed again when the predecessor finished a round,
+// and the webhook payload reappears when the restart point is the first step,
+// but the send-back notes of an earlier round are not repeated. Finished steps
+// keep their rows and outputs untouched. A run with no step runs at all — one
+// that failed before its first step was queued — restarts at the first step of
+// the chain. A run whose steps all finished has nothing to resume: 409.
+export async function resumeWorkflowRun(runId: number) {
+  await db.transaction(async (tx) => {
+    const [run] = await tx
+      .select()
+      .from(workflowRun)
+      .where(eq(workflowRun.id, runId))
+      .for('update');
+    if (!run) throw new HttpError(404, 'Workflow run not found');
+    if (run.status === 'running') throw new HttpError(409, 'The run has not ended');
+    const [wf] = await tx.select().from(workflow).where(eq(workflow.id, run.workflowId));
+    if (!wf) throw new HttpError(404, 'Workflow run not found');
+    const steps = await lockedSteps(tx, wf.id);
+    if (steps.length === 0) throw new HttpError(409, 'The workflow has no steps');
+    const rows = await tx
+      .select()
+      .from(workflowRunStep)
+      .where(eq(workflowRunStep.runId, runId))
+      .orderBy(asc(workflowRunStep.id));
+
+    let step: StepRow;
+    let previousOutput: string | null = null;
+    if (rows.length === 0) {
+      step = steps[0]!;
+    } else {
+      // Only the latest round of each step says where the chain broke: earlier
+      // rounds keep their terminal state after a resume, so a failed round 1
+      // must not requeue a step whose round 2 already passed.
+      const latestOfStep = new Map<number, (typeof rows)[number]>();
+      for (const row of rows) latestOfStep.set(row.stepId, row);
+      const firstUnfinished = [...latestOfStep.values()].find(
+        (row) => row.state !== 'done' && row.state !== 'back',
+      );
+      if (!firstUnfinished) throw new HttpError(409, 'The run has no unfinished step');
+      const restartStep = steps.find((one) => one.id === firstUnfinished.stepId);
+      if (!restartStep) throw new HttpError(409, 'The step to resume at is no longer in the chain');
+      step = restartStep;
+      // The chain predecessor is the step linking forward into the restart
+      // step. Its output is fed again, as the engine feeds it on a pass.
+      const predecessor = steps.find((one) => one.nextStepId === step.id);
+      if (predecessor) {
+        const finished = rows
+          .filter(
+            (row) =>
+              row.stepId === predecessor.id &&
+              (row.state === 'done' || row.state === 'back') &&
+              row.output,
+          )
+          .at(-1);
+        if (finished?.output) previousOutput = outputWithoutVerdict(finished.output);
+      }
+    }
+    const [{ count }] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(workflowRunStep)
+      .where(and(eq(workflowRunStep.runId, runId), eq(workflowRunStep.stepId, step.id)));
+    await tx
+      .update(workflowRun)
+      .set({ status: 'running', finishedAt: null, failReason: null })
+      .where(eq(workflowRun.id, runId));
+    await startStep(tx, {
+      workflow: wf,
+      run,
+      step,
+      round: count + 1,
+      previousOutput,
+      triggerPayload: step.id === steps[0]!.id ? run.triggerPayload : null,
+    });
+  });
+  return getWorkflowRun(runId);
 }

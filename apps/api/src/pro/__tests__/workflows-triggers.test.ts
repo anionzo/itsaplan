@@ -8,6 +8,7 @@ import { createAgent } from '#tests/helpers/agents';
 import { createCredential } from '#tests/helpers/integrations';
 import { processAgentRuns } from '#modules/agents/core/run-poller';
 import { getMastra } from '#modules/agents/core/runtime/observability';
+import { setWebhookEvents } from '#modules/webhooks/service';
 import { advanceWorkflowRuns } from '../workflows/engine';
 import { startDueCronWorkflows, installWorkflowTriggers } from '../workflows/triggers';
 import { workflow, workflowRun } from '../workflows/tables';
@@ -45,6 +46,9 @@ describe('workflow triggers', () => {
   afterEach(async () => {
     await endpoint.stop(true);
     await getMastra().observability.flush();
+    // installWorkflowTriggers registers the finish webhook event; the list is
+    // process-wide and another file asserts the CE default exactly.
+    setWebhookEvents();
   });
 
   async function setup() {

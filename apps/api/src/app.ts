@@ -18,6 +18,7 @@ import { Elysia } from 'elysia';
 import { planner } from './planner';
 import { proFormPublicRoutes } from './pro/forms';
 import { proPortalPublicRoutes } from './pro/portal';
+import { proWorkflowWebhookRoutes } from './pro/workflows/webhook';
 import './pro';
 import { mountMcp } from './mcp/mount';
 import { setMcpApp } from './mcp/app-ref';
@@ -424,6 +425,8 @@ export const app = new Elysia()
   // the planner's session guard would answer 401 to someone with no account.
   .use(proFormPublicRoutes)
   .use(proPortalPublicRoutes)
+  // Inbound workflow webhook trigger: secret-authenticated, rate-limited.
+  .use(proWorkflowWebhookRoutes)
   // Planner API: projects, issues, and their dependent entities.
   .use(planner);
 

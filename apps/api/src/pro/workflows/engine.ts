@@ -1,5 +1,6 @@
 import { db, agentRun, aiAgent, issue, project } from '@repo/db';
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, eq, inArray, ne, sql } from 'drizzle-orm';
+import { emitExtensionWebhookEvent } from '#modules/webhooks/emit';
 import { workflow, workflowRun, workflowRunStep, workflowStep } from './tables';
 
 // The advancement engine. Each tick it reads the workflow step runs whose agent
@@ -54,6 +55,9 @@ interface StepContext {
   round: number;
   sendbackNotes?: string | null;
   previousOutput?: string | null;
+  // What the inbound webhook delivered, only while the first step of the chain
+  // is being started. Later steps and send-back rounds never see it.
+  triggerPayload?: string | null;
 }
 
 // What the step agent reads: its own prompt, where it sits in the workflow, the
@@ -73,6 +77,10 @@ export async function composeInput(ctx: StepContext): Promise<string> {
   if (ctx.previousOutput) {
     lines.push('', 'The previous step returned:', '');
     lines.push(ctx.previousOutput);
+  }
+  if (ctx.triggerPayload) {
+    lines.push('', 'The webhook that started this run delivered:', '');
+    lines.push(ctx.triggerPayload);
   }
   if (ctx.run.issueId != null) {
     const [row] = await db
@@ -237,6 +245,8 @@ export async function advanceWorkflowRuns(): Promise<void> {
       })
       .where(and(eq(workflowRun.id, run.id), eq(workflowRun.status, 'running')));
   }
+
+  await emitFinishedRunEvents();
 }
 
 type AgentRunRow = typeof agentRun.$inferSelect;
@@ -373,4 +383,59 @@ async function advanceOne(wrsId: number, ar: AgentRunRow): Promise<void> {
       previousOutput: ar.output ? outputWithoutVerdict(ar.output) : null,
     });
   });
+}
+
+// Sends agent_workflow_run.finished for every finished run not emitted yet.
+// finish_notified is the watermark: the claim update and the terminal write
+// are separate transactions, so a crash between the two is retried on the
+// next tick, and a crash after the claim but before the send loses the event —
+// the same durability the core's own webhook emissions have. One emit call per
+// project with one payload per run.
+export async function emitFinishedRunEvents(): Promise<void> {
+  const claimed = await db
+    .update(workflowRun)
+    .set({ finishNotified: true })
+    .where(and(ne(workflowRun.status, 'running'), eq(workflowRun.finishNotified, false)))
+    .returning();
+  if (claimed.length === 0) return;
+  const wfs = await db
+    .select({ id: workflow.id, projectId: workflow.projectId })
+    .from(workflow)
+    .where(inArray(workflow.id, [...new Set(claimed.map((row) => row.workflowId))]));
+  const projectOf = new Map(wfs.map((row) => [row.id, row.projectId]));
+  const byProject = new Map<number, typeof claimed>();
+  for (const row of claimed) {
+    const projectId = projectOf.get(row.workflowId);
+    if (projectId == null) continue;
+    const group = byProject.get(projectId) ?? [];
+    group.push(row);
+    byProject.set(projectId, group);
+  }
+  for (const [projectId, runs] of byProject) {
+    try {
+      await emitExtensionWebhookEvent(
+        projectId,
+        'agent_workflow_run.finished',
+        async () => runs.map(runEventPayload),
+        null,
+      );
+    } catch (error) {
+      console.error(`[workflows] finish event of project ${projectId} failed:`, error);
+    }
+  }
+}
+
+function runEventPayload(run: RunRow) {
+  return {
+    id: run.id,
+    workflowId: run.workflowId,
+    seq: run.seq,
+    status: run.status,
+    trigger: run.trigger,
+    issueId: run.issueId,
+    failReason: run.failReason,
+    canceledBy: run.canceledBy,
+    createdAt: run.createdAt.toISOString(),
+    finishedAt: run.finishedAt?.toISOString() ?? null,
+  };
 }

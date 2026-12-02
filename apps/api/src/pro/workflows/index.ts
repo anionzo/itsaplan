@@ -3,7 +3,7 @@ import { authContext } from '#shared/auth-context';
 import { entityGuard, guards } from '#shared/guards';
 import { requireUser } from '#shared/access';
 import { noContent } from '#shared/http';
-import { accessErrors, commonErrors } from '#shared/responses';
+import { accessErrors, commonErrors, errors } from '#shared/responses';
 import { projectKeyParams } from '#modules/issues/model';
 import { setScopeKinds } from '#modules/sync/service';
 import {
@@ -13,13 +13,18 @@ import {
   workflowParams,
   workflowRunParams,
 } from './model';
+import { mcpTool } from '#mcp/generate';
 import {
+  cancelWorkflowRun,
+  clearWebhookSecret,
   createWorkflow,
   deleteWorkflow,
   getWorkflow,
   getWorkflowRun,
   listWorkflowRuns,
   listWorkflows,
+  resumeWorkflowRun,
+  rotateWebhookSecret,
   runProjectId,
   startWorkflowRun,
   updateWorkflow,
@@ -57,6 +62,7 @@ export const proWorkflowRoutes = new Elysia({
     detail: {
       summary: 'List the workflows of a project',
       description: 'Every workflow with its steps, ordered for the canvas. No paging.',
+      ...mcpTool('list_agent_workflows'),
     },
   })
 
@@ -77,6 +83,7 @@ export const proWorkflowRoutes = new Elysia({
         description:
           'Create a workflow and its chain of agent steps. Steps are chained in array order ' +
           'unless an entry names its own nextStepId.',
+        ...mcpTool('create_agent_workflow'),
       },
     },
   )
@@ -91,6 +98,7 @@ export const proWorkflowRoutes = new Elysia({
       detail: {
         summary: 'Read a workflow',
         description: 'One workflow with its steps.',
+        ...mcpTool('get_agent_workflow'),
       },
     },
   )
@@ -153,6 +161,7 @@ export const proWorkflowRoutes = new Elysia({
         description:
           'Queue the first step of the chain. Runs are independent: starting one never ' +
           'touches a run already in flight.',
+        ...mcpTool('run_agent_workflow'),
       },
     },
   )
@@ -167,6 +176,7 @@ export const proWorkflowRoutes = new Elysia({
       detail: {
         summary: 'List the runs of a workflow',
         description: 'Every run, newest first.',
+        ...mcpTool('list_agent_workflow_runs'),
       },
     },
   )
@@ -180,5 +190,79 @@ export const proWorkflowRoutes = new Elysia({
       description:
         'The run with every round of every step: input, output, send-back notes, tokens, ' +
         'cost and duration.',
+      ...mcpTool('get_agent_workflow_run'),
     },
-  });
+  })
+
+  // Cancel and resume ride on the run entity guard of the detail route. Cancel
+  // is an edit of project automation; resume queues agent work, as starting a
+  // run does, so it asks create.
+  .post(
+    '/workflow-runs/:runId/cancel',
+    async ({ params, user }) => cancelWorkflowRun(params.runId, requireUser(user).id),
+    {
+      params: workflowRunParams,
+      workflowRun: 'edit',
+      response: { 200: t.Any(), ...commonErrors, ...errors(409) },
+      detail: {
+        summary: 'Cancel a workflow run',
+        description:
+          'Cancel the live agent runs of the run through the ordinary cancellation ' +
+          'machinery and record who canceled. The run reads canceled once the engine ' +
+          'processes the canceled agent run, within seconds. 409 when the run already ended.',
+        ...mcpTool('cancel_agent_workflow_run'),
+      },
+    },
+  )
+
+  .post('/workflow-runs/:runId/resume', async ({ params }) => resumeWorkflowRun(params.runId), {
+    params: workflowRunParams,
+    workflowRun: 'create',
+    response: { 200: t.Any(), ...commonErrors, ...errors(409) },
+    detail: {
+      summary: 'Resume a workflow run',
+      description:
+        'Requeue a finished run from its first unfinished step. Finished steps keep ' +
+        "their results; the restart step's input is composed fresh, with the chain " +
+        "predecessor's kept output fed again and the webhook payload repeated when the " +
+        'first step restarts. 409 while the run is still running, and when nothing is ' +
+        'unfinished.',
+      ...mcpTool('resume_agent_workflow_run'),
+    },
+  })
+
+  // The webhook secret arms the inbound trigger. It is answered by this route
+  // alone, on generation and rotation; deleting it disarms the trigger.
+  .post(
+    '/projects/:projectKey/workflows/:workflowId/webhook-secret',
+    ({ project, params }) => rotateWebhookSecret(project.id, params.workflowId),
+    {
+      params: workflowParams,
+      permission: ['agent_schedules', 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Generate or rotate the webhook secret of a workflow',
+        description:
+          'Arm the inbound webhook trigger, or rotate its secret. The secret is in this ' +
+          'response alone; the trigger URL is POST /webhooks/workflow/<id>/<secret>. ' +
+          'Rotating invalidates the old URL at once.',
+      },
+    },
+  )
+
+  .delete(
+    '/projects/:projectKey/workflows/:workflowId/webhook-secret',
+    async ({ project, params }) => {
+      await clearWebhookSecret(project.id, params.workflowId);
+      return noContent();
+    },
+    {
+      params: workflowParams,
+      permission: ['agent_schedules', 'edit'],
+      response: { 204: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Disarm the webhook trigger of a workflow',
+        description: 'Clear the webhook secret. The public route answers 401 from then on.',
+      },
+    },
+  );

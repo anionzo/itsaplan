@@ -25,6 +25,9 @@ export const workflow = pgTable('workflow', {
   cron: text('cron'),
   cronNextRunAt: timestamp('cron_next_run_at', { withTimezone: true }),
   triggerEvents: text('trigger_events').array().notNull(),
+  // Null while the inbound webhook trigger is unarmed. Generated and rotated
+  // only through the authenticated route, shown in that response alone.
+  webhookSecret: text('webhook_secret'),
   createdBy: text('created_by'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -52,6 +55,13 @@ export const workflowRun = pgTable('workflow_run', {
   issueId: integer('issue_id'),
   startedBy: text('started_by'),
   failReason: text('fail_reason'),
+  // What the inbound webhook delivered, so a resume at the first step composes
+  // the same input again. Null for every other trigger.
+  triggerPayload: text('trigger_payload'),
+  canceledBy: text('canceled_by'),
+  // The watermark of the finish-event emission: the engine tick claims the
+  // finished rows where this is false and sends agent_workflow_run.finished.
+  finishNotified: boolean('finish_notified').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp('finished_at', { withTimezone: true }),
 });
