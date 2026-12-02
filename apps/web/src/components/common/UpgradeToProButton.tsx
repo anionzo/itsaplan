@@ -1,9 +1,8 @@
-import { ArrowUpRight, Sparkles } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { type ProFeature, proUrl } from '@/utils/app';
+import { type ProFeature } from '@/utils/app';
 
+// This build is the pro build: every feature the button would sell is already here,
+// so it renders nothing anywhere it is mounted. Kept as a component because CE
+// consumers import it directly; removing it would touch every one of them.
 export default function UpgradeToProButton({
   feature,
   className,
@@ -11,19 +10,7 @@ export default function UpgradeToProButton({
   feature: ProFeature;
   className?: string;
 }) {
-  const t = useTranslations('common');
-
-  return (
-    <Button
-      size="sm"
-      className={cn('bg-pro text-pro-foreground hover:bg-pro/90', className)}
-      asChild
-    >
-      <a href={proUrl(feature)} target="_blank" rel="noreferrer">
-        <Sparkles />
-        {t('upgradeToPro')}
-        <ArrowUpRight className="size-3.5 opacity-70" />
-      </a>
-    </Button>
-  );
+  void feature;
+  void className;
+  return null;
 }

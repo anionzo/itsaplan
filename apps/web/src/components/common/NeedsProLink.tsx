@@ -1,34 +1,19 @@
-import { Lock } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { type ProFeature, proUrl } from '@/utils/app';
-
-// The mark on something another edition made, which does not work here: a link to the page about
-// that edition. It stops the click, so a row it sits in does not open.
+// Nothing in this build belongs to another edition, so the mark renders nothing.
+// Kept as a component because CE consumers import it directly.
 export default function NeedsProLink({
   feature,
   label,
   hint,
   className,
 }: {
-  feature: ProFeature;
+  feature: string;
   label: string;
   hint: string;
   className?: string;
 }) {
-  return (
-    <a
-      href={proUrl(feature)}
-      target="_blank"
-      rel="noreferrer"
-      title={hint}
-      className={cn(
-        'inline-flex w-fit items-center gap-1 text-xs font-medium text-warning hover:underline',
-        className,
-      )}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <Lock className="size-3.5" />
-      {label}
-    </a>
-  );
+  void feature;
+  void label;
+  void hint;
+  void className;
+  return null;
 }
