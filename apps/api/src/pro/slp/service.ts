@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db, issue, project } from '@repo/db';
-import { HttpError, iso, pgErrorCode } from '#shared/lib';
+import { requireTeamPermission } from '#shared/access';
+import type { PermissionResource } from '#shared/permissions';
+import { escapeLike, HttpError, iso, pgErrorCode } from '#shared/lib';
 import { slpHub, slpSession, slpSessionEvent } from './tables';
 
 const EVENT_KINDS = new Set(['created', 'registered', 'status']);
@@ -150,11 +152,17 @@ function hubDto(row: HubRow, counts?: Record<string, number>) {
   };
 }
 
-function sessionDto(row: SessionRow) {
+type SessionIssueRef = { key: string };
+
+function sessionDto(
+  row: SessionRow,
+  context: { host?: string | null; issue?: SessionIssueRef | null } = {},
+) {
   return {
     hubId: row.hubId,
     teamId: row.teamId,
     agentId: row.agentId,
+    host: context.host ?? null,
     projectKey: row.projectKey,
     role: row.role,
     name: row.name,
@@ -169,11 +177,39 @@ function sessionDto(row: SessionRow) {
     paseoWorkspaceId: row.paseoWorkspaceId,
     state: row.state,
     issueId: row.issueId,
+    issueKey: context.issue?.key ?? null,
     issueLinkLocked: row.issueLinkLocked,
     startedAt: iso(row.startedAt),
     lastEventAt: iso(row.lastEventAt),
     archivedAt: row.archivedAt ? iso(row.archivedAt) : null,
+    updatedAt: iso(row.updatedAt),
   };
+}
+
+async function sessionContexts(teamId: number, rows: SessionRow[]) {
+  const issueIds = [...new Set(rows.map((row) => row.issueId).filter((id) => id != null))];
+  const [hubs, issues] = await Promise.all([
+    db.select({ id: slpHub.id, host: slpHub.host }).from(slpHub).where(eq(slpHub.teamId, teamId)),
+    issueIds.length
+      ? db
+          .select({
+            id: issue.id,
+            sequenceNumber: issue.sequenceNumber,
+            projectKey: project.key,
+          })
+          .from(issue)
+          .innerJoin(project, eq(issue.projectId, project.id))
+          .where(inArray(issue.id, issueIds))
+      : Promise.resolve([]),
+  ]);
+  const hosts = new Map(hubs.map((hub) => [hub.id, hub.host]));
+  const issueRefs = new Map(
+    issues.map((row) => [row.id, { key: `${row.projectKey}-${row.sequenceNumber}` }]),
+  );
+  return (row: SessionRow) => ({
+    host: hosts.get(row.hubId) ?? null,
+    issue: row.issueId == null ? null : (issueRefs.get(row.issueId) ?? null),
+  });
 }
 
 async function getHub(teamId: number, hubId: string): Promise<HubRow> {
@@ -464,6 +500,7 @@ export async function ingestEvents(
             lastEventAt: event.ts,
             archivedAt,
             issueId,
+            updatedAt: new Date(),
           };
           for (const [key, value] of Object.entries(metadata)) {
             if (present(value)) (values as Record<string, unknown>)[key] = value;
@@ -495,6 +532,7 @@ export async function ingestEvents(
           set.archivedAt = archivedAt;
         }
         if (Object.keys(set).length > 0) {
+          set.updatedAt = new Date();
           await tx
             .update(slpSession)
             .set(set)
@@ -513,10 +551,6 @@ export async function ingestEvents(
     .set({ lastSeenAt: new Date(), updatedAt: new Date() })
     .where(eq(slpHub.id, hubId));
   return { accepted, duplicates, rejected: results };
-}
-
-function escapeLike(value: string): string {
-  return value.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
 }
 
 export async function listSessions(
@@ -562,7 +596,11 @@ export async function listSessions(
       .from(slpSession)
       .where(where),
   ]);
-  return { items: items.map(sessionDto), total: Number(totalRows[0]?.count ?? 0) };
+  const context = await sessionContexts(teamId, items);
+  return {
+    items: items.map((row) => sessionDto(row, context(row))),
+    total: Number(totalRows[0]?.count ?? 0),
+  };
 }
 
 export async function sessionTree(teamId: number, hubId: string, agentId: string) {
@@ -604,11 +642,47 @@ export async function sessionTree(teamId: number, hubId: string, agentId: string
   descendants.sort(
     (a, b) => a.startedAt.getTime() - b.startedAt.getTime() || a.agentId.localeCompare(b.agentId),
   );
+  const treeRows = [session, ...ancestors, ...descendants];
+  const context = await sessionContexts(teamId, treeRows);
   return {
-    session: sessionDto(session),
-    ancestors: ancestors.map(sessionDto),
-    descendants: descendants.map(sessionDto),
+    session: sessionDto(session, context(session)),
+    ancestors: ancestors.map((row) => sessionDto(row, context(row))),
+    descendants: descendants.map((row) => sessionDto(row, context(row))),
   };
+}
+
+export async function searchIssueOptions(teamId: number, q: string) {
+  const pattern = `%${escapeLike(q.trim())}%`;
+  const rows = await db
+    .select({
+      id: issue.id,
+      sequenceNumber: issue.sequenceNumber,
+      title: issue.title,
+      archivedAt: issue.archivedAt,
+      projectId: project.id,
+      projectKey: project.key,
+    })
+    .from(issue)
+    .innerJoin(project, eq(issue.projectId, project.id))
+    .where(
+      and(
+        eq(project.teamId, teamId),
+        sql`(
+          ${issue.title} ilike ${pattern} escape '\\'
+          or (${project.key} || '-' || ${issue.sequenceNumber}::text) ilike ${pattern} escape '\\'
+        )`,
+      ),
+    )
+    .orderBy(asc(project.key), desc(issue.updatedAt))
+    .limit(20);
+  return rows.map((row) => ({
+    id: row.id,
+    identifier: `${row.projectKey}-${row.sequenceNumber}`,
+    title: row.title,
+    archived: row.archivedAt != null,
+    projectId: row.projectId,
+    projectKey: row.projectKey,
+  }));
 }
 
 export async function patchSession(
@@ -637,10 +711,61 @@ export async function patchSession(
   const set: Partial<typeof slpSession.$inferInsert> = {};
   if ('issueId' in input) set.issueId = input.issueId ?? null;
   set.issueLinkLocked = input.issueLinkLocked ?? true;
+  set.updatedAt = new Date();
   const [updated] = await db
     .update(slpSession)
     .set(set)
     .where(and(eq(slpSession.hubId, hubId), eq(slpSession.agentId, agentId)))
     .returning();
-  return sessionDto(updated);
+  const context = await sessionContexts(teamId, [updated]);
+  return sessionDto(updated, context(updated));
+}
+
+async function mayReadRegistry(teamId: number, userId: string): Promise<boolean> {
+  try {
+    await requireTeamPermission(
+      teamId,
+      { id: userId },
+      'slp_registry' as PermissionResource,
+      'read',
+    );
+    return true;
+  } catch (error) {
+    if (error instanceof HttpError && (error.status === 403 || error.status === 404)) return false;
+    throw error;
+  }
+}
+
+// The live marker for one team's registry. It is computed rather than a revision row:
+// revision.project_id is project-scoped, while this scope is keyed by the team. Counts
+// catch inserts, updated_at catches projection and administration writes, and the event
+// id catches accepted lineage lines. Null means the caller may not watch the scope.
+export async function slpRegistryRevision(teamId: number, userId: string): Promise<string | null> {
+  if (!(await mayReadRegistry(teamId, userId))) return null;
+  const rows = await db.execute<{
+    hub_count: string;
+    hub_rev: string;
+    session_count: string;
+    session_rev: string;
+    event_count: string;
+    event_rev: string;
+  }>(sql`
+    select
+      (select count(*) from slp_hub where team_id = ${teamId})::text as hub_count,
+      coalesce((select extract(epoch from max(updated_at)) from slp_hub where team_id = ${teamId})::text, '0') as hub_rev,
+      (select count(*) from slp_session where team_id = ${teamId})::text as session_count,
+      coalesce((select extract(epoch from max(updated_at)) from slp_session where team_id = ${teamId})::text, '0') as session_rev,
+      (select count(*) from slp_session_event where hub_id in (select id from slp_hub where team_id = ${teamId}))::text as event_count,
+      coalesce((select max(id) from slp_session_event where hub_id in (select id from slp_hub where team_id = ${teamId}))::text, '0') as event_rev
+  `);
+  const row = rows[0];
+  if (!row || Object.values(row).every((value) => value === '0')) return null;
+  return [
+    row.hub_count,
+    row.hub_rev,
+    row.session_count,
+    row.session_rev,
+    row.event_count,
+    row.event_rev,
+  ].join(':');
 }

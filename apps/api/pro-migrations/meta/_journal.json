@@ -71,6 +71,13 @@
       "when": 1797200000000,
       "tag": "0009_slp_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797300000000,
+      "tag": "0010_slp_session_updated_at",
+      "breakpoints": true
     }
   ]
 }

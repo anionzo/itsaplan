@@ -56,6 +56,10 @@ export const slpSessionListQuery = t.Object({
   ...pageQueryFields,
 });
 
+export const slpIssueSearchQuery = t.Object({
+  q: t.String({ minLength: 1, maxLength: 200 }),
+});
+
 export const patchSlpSessionBody = t.Object({
   issueId: t.Optional(t.Nullable(t.Number())),
   issueLinkLocked: t.Optional(t.Boolean()),

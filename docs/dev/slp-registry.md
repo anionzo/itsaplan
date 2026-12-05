@@ -233,6 +233,8 @@ While `issue_link_locked` is false, a resolved key on a projection-updating even
 A browser user with `slp_registry:edit` can set or clear `issue_id` through the session patch route.
 The patch sets `issue_link_locked` true unless the body explicitly passes `issueLinkLocked: false`;
 unlocking lets later events control the link again. The API refuses an issue outside the hub's team.
+The browser issue picker searches issue keys and titles across the team under `slp_registry:edit`; it does
+not require `work_items:read`.
 
 ## Event projection
 

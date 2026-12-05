@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useTeamSections } from '@/cloud';
 import type { Team } from '@/lib/api/endpoints/teams';
 import { cn } from '@/lib/utils';
 import { teamSectionPath, type TeamSection } from '@/utils/paths';
@@ -42,7 +43,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 // The sections of the open team, as the page's last rail: the team itself, its
 // projects, the roles they assign from and its members, then the AI group — the
 // integration credentials the agents run on, the agents themselves, the skills they
-// load, the tools they can call, the run queue and what they spent — with Git, what MCP
+// load, the tools they can call, the run queue, what they spent and the SLP registry — with Git, what MCP
 // clients reach and the notification providers last. The counts come with the team
 // list, so each is shown before its section is opened. A section the caller may not read
 // is left out, and the AI group with it once none of them is readable. Collapsed, the
@@ -87,7 +88,7 @@ export default function TeamSectionNav({
     ...(runsTeam ? [section('roles', t('roles.title'), ShieldCheck, team.roleCount)] : []),
     section('members', t('members.title'), Users, team.memberCount),
   ];
-  const ai = [
+  const coreAi = [
     ...(permissions?.integrations.read
       ? [section('integrations', t('integrations.title'), Plug, team.integrationCount)]
       : []),
@@ -109,6 +110,7 @@ export default function TeamSectionNav({
       ? [section('analytics', t('analytics.title'), Coins)]
       : []),
   ];
+  const ai = useTeamSections(team, coreAi, permissions);
   // The notification providers are the owner's: nobody else reads or writes them.
   const bottom = [
     ...(runsTeam ? [section('git', 'Git', GitBranch)] : []),

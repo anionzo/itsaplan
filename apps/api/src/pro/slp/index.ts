@@ -8,11 +8,13 @@ import { accessErrors, commonErrors } from '#shared/responses';
 import { paginate } from '#shared/pagination';
 import type { PermissionResource } from '#shared/permissions';
 import { teamParams } from '#modules/teams/model';
+import { setComputedScopeKinds } from '#modules/sync/service';
 import {
   patchSlpHubBody,
   patchSlpSessionBody,
   slpEventBatchBody,
   slpHubParams,
+  slpIssueSearchQuery,
   slpSessionListQuery,
   slpSessionParams,
   upsertSlpHubBody,
@@ -23,7 +25,9 @@ import {
   listSessions,
   patchHub,
   patchSession,
+  slpRegistryRevision,
   readHub,
+  searchIssueOptions,
   sessionTree,
   upsertHub,
 } from './service';
@@ -66,6 +70,10 @@ async function parseEventBatch(request: Request): Promise<unknown> {
   }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
+
+setComputedScopeKinds({
+  slpRegistry: { read: slpRegistryRevision },
+});
 
 export const proSlpRoutes = new Elysia({
   name: 'pro-slp',
@@ -181,6 +189,27 @@ export const proSlpRoutes = new Elysia({
         summary: 'List SLP sessions',
         description: 'Paged session list with hub, project, role, state, issue and search filters.',
         ...requiresPermission([REGISTRY, 'read']),
+      },
+    },
+  )
+
+  .get(
+    '/teams/:teamId/slp/issue-options',
+    ({ params, query, request }) => {
+      requireBrowserSession(request, 'Issue search requires a browser session');
+      return searchIssueOptions(Number(params.teamId), query.q);
+    },
+    {
+      params: teamParams,
+      query: slpIssueSearchQuery,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Search linkable issues for SLP sessions',
+        description:
+          'Search issue keys and titles in the team for the session-link picker. ' +
+          'This is administration metadata, not the work-item list.',
+        ...requiresPermission([REGISTRY, 'edit']),
       },
     },
   )

@@ -6,7 +6,14 @@ import { authContext } from '#shared/auth-context';
 import { requireUser } from '#shared/access';
 import { HttpError } from '#shared/lib';
 import { errors } from '#shared/responses';
-import { inboxAllRevision, NO_REV, readRevs, scopeKindOf, type ScopeRead } from './service';
+import {
+  computedScopeKindOf,
+  inboxAllRevision,
+  NO_REV,
+  readRevs,
+  scopeKindOf,
+  type ScopeRead,
+} from './service';
 import { RevResponse, revQuery } from './model';
 
 const MAX_SCOPES = 20;
@@ -33,28 +40,45 @@ export const syncRoutes = new Elysia({ name: 'sync', detail: { tags: ['Sync'] } 
       // Keyed by what the client sent, so it can look the answer up without
       // knowing how a scope is stored.
       const reads = new Map<string, ScopeRead>();
+      const computedReads = new Map<
+        string,
+        { id: number; read: (id: number, userId: string) => Promise<string | null> }
+      >();
       for (const scope of requested) {
         if (scope === 'runnerQueue:1' || scope === 'inbox:all') continue;
         const [kind, rawId] = scope.split(':');
-        const spec = kind ? scopeKindOf(kind) : undefined;
         const id = Number(rawId);
-        if (!spec || !Number.isInteger(id) || id <= 0) {
+        if (!kind || !Number.isInteger(id) || id <= 0) {
           throw new HttpError(400, `Unknown scope '${scope}'`);
         }
+        const computed = computedScopeKindOf(kind);
+        if (computed) {
+          computedReads.set(scope, { id, read: computed.read });
+          continue;
+        }
+        const spec = scopeKindOf(kind);
+        if (!spec) throw new HttpError(400, `Unknown scope '${scope}'`);
         reads.set(scope, { key: spec.key(id, userId), resource: spec.resource });
       }
 
       const grants = await projectGrants(userId);
-      const [found, runnerQueue, inboxAll] = await Promise.all([
+      const [found, runnerQueue, inboxAll, computed] = await Promise.all([
         readRevs([...reads.values()], userId, grants),
         requested.includes('runnerQueue:1')
           ? runnerQueueRevision(userId, grants, isMcpRequest(request.headers))
           : null,
         requested.includes('inbox:all') ? inboxAllRevision(userId, grants) : null,
+        Promise.all(
+          [...computedReads].map(async ([scope, entry]) => {
+            const value = await entry.read(entry.id, userId);
+            return [scope, value] as const;
+          }),
+        ),
       ]);
       const revs = Object.fromEntries(
         [...reads].map(([scope, read]) => [scope, found[read.key] ?? NO_REV]),
       );
+      for (const [scope, value] of computed) revs[scope] = value ?? NO_REV;
       if (runnerQueue !== null) revs['runnerQueue:1'] = runnerQueue;
       if (inboxAll !== null) revs['inbox:all'] = inboxAll;
       return { revs };

@@ -1,6 +1,4 @@
-function shellQuote(value: string): string {
-  return `'${value.replaceAll("'", `'"'"'`)}'`;
-}
+import { shellQuote } from '@/utils/shellQuote';
 
 export function gitlabWebhookCommand(payloadUrl: string, secret: string): string {
   return [

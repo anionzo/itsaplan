@@ -32,12 +32,39 @@ const scopeKind: Record<string, ScopeKind> = {
 
 let extensionKinds: Record<string, ScopeKind> = {};
 
+export interface ComputedScopeKind {
+  read: (id: number, userId: string) => Promise<string | null>;
+}
+
+let computedScopeKinds: Record<string, ComputedScopeKind> = {};
+
+// A computed marker belongs to no revision row: a scope across projects, or one
+// keyed by a team rather than a project. The extension owning it decides both
+// the value and the read access; null renders as unchanged to the caller.
+export function setComputedScopeKinds(next: Record<string, ComputedScopeKind> = {}): void {
+  const taken = Object.keys(next).find(
+    (kind) =>
+      Object.hasOwn(scopeKind, kind) ||
+      Object.hasOwn(extensionKinds, kind) ||
+      kind === 'runnerQueue',
+  );
+  if (taken) throw new Error(`Scope kind '${taken}' is taken`);
+  computedScopeKinds = next;
+}
+
+export function computedScopeKindOf(kind: string): ComputedScopeKind | undefined {
+  return Object.hasOwn(computedScopeKinds, kind) ? computedScopeKinds[kind] : undefined;
+}
+
 // The scope kinds an extension adds, whose rows its own triggers move with `bump_rev`
 // (migration 0070) under a project. Each call replaces the previous ones, and a kind the
 // core has throws.
 export function setScopeKinds(next: Record<string, ScopeKind> = {}): void {
   const taken = Object.keys(next).find(
-    (kind) => Object.hasOwn(scopeKind, kind) || kind === 'runnerQueue',
+    (kind) =>
+      Object.hasOwn(scopeKind, kind) ||
+      Object.hasOwn(computedScopeKinds, kind) ||
+      kind === 'runnerQueue',
   );
   if (taken) throw new Error(`Scope kind '${taken}' is taken`);
   extensionKinds = next;

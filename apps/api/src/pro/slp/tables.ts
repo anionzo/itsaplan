@@ -61,6 +61,7 @@ export const slpSession = pgTable('slp_session', {
   startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
   lastEventAt: timestamp('last_event_at', { withTimezone: true }).notNull(),
   archivedAt: timestamp('archived_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const slpSessionEvent = pgTable(

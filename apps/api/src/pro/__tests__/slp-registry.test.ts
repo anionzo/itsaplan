@@ -142,6 +142,8 @@ describe('SLP registry', () => {
       projectKey: 'itsaplan',
       state: 'running',
       issueId: issue.id,
+      issueKey: issue.identifier,
+      host: 'workstation.local',
     });
 
     const prefix = await asFirstKey.teams({ teamId }).slp.sessions.get({ query: { q: 'supervi' } });
@@ -269,8 +271,46 @@ describe('SLP registry', () => {
     expect(sessions.data!.items.map((row: { agentId: string }) => row.agentId)).toEqual(['child']);
   });
 
+  it('computes the slpRegistry revision scope for permitted readers only', async () => {
+    const { asOwner, asFirstKey, teamId, issue } = await setup();
+    const hubId = crypto.randomUUID();
+    const scope = `slpRegistry:${teamId}`;
+    const read = () => asOwner.sync.rev.get({ query: { scopes: scope } });
+
+    const before = await read();
+    expect(before.status).toBe(200);
+    expect(before.data!.revs[scope]).toBe('0');
+
+    expect((await upsertHub(asFirstKey, teamId, hubId)).status).toBe(200);
+    const afterHub = await read();
+    expect(afterHub.data!.revs[scope]).not.toBe('0');
+
+    await postEvents(asFirstKey, teamId, hubId, [
+      {
+        ts: '2026-03-01T10:00:00.000Z',
+        event: 'created',
+        agentId: 'agent-1',
+        issueKey: issue.identifier,
+      },
+    ]);
+    const afterEvent = await read();
+    expect(afterEvent.data!.revs[scope]).not.toBe(afterHub.data!.revs[scope]);
+
+    const patched = await hubs(asOwner, teamId)({ hubId }).sessions({ agentId: 'agent-1' }).patch({
+      issueId: null,
+    });
+    expect(patched.status).toBe(200);
+    const afterPatch = await read();
+    expect(afterPatch.data!.revs[scope]).not.toBe(afterEvent.data!.revs[scope]);
+
+    const outsider = await signUpTestUser({ name: 'Outsider' });
+    const outside = await authedApi(outsider.cookie).sync.rev.get({ query: { scopes: scope } });
+    expect(outside.status).toBe(200);
+    expect(outside.data!.revs[scope]).toBe('0');
+  });
+
   it('exposes slp_registry in the catalog and enforces role-based read and edit', async () => {
-    const { asOwner, teamId } = await setup();
+    const { asOwner, teamId, issue } = await setup();
     const catalog = await asOwner['permission-catalog'].get();
     expect(catalog.status).toBe(200);
     expect(catalog.data!.resources).toContainEqual({
@@ -297,6 +337,22 @@ describe('SLP registry', () => {
 
     expect((await hubs(asWriter, teamId).get()).status).toBe(200);
     expect((await upsertHub(asWriterKey, teamId, hubId)).status).toBe(200);
+    const issueOptions = await asWriter
+      .teams({ teamId })
+      .slp['issue-options'].get({ query: { q: 'Task' } });
+    expect(issueOptions.status).toBe(200);
+    expect(issueOptions.data).toContainEqual(
+      expect.objectContaining({ identifier: `MKT-${issue.sequenceNumber}` }),
+    );
+    const wildcard = await asWriter
+      .teams({ teamId })
+      .slp['issue-options'].get({ query: { q: '%' } });
+    expect(wildcard.status).toBe(200);
+    expect(wildcard.data).toEqual([]);
+    expect(
+      (await asWriterKey.teams({ teamId }).slp['issue-options'].get({ query: { q: 'Task' } }))
+        .status,
+    ).toBe(403);
 
     const readerRole = await createRole(asOwner, 'MKT', {
       name: 'SLP reader',
@@ -306,6 +362,9 @@ describe('SLP registry', () => {
     const asReader = await addProjectMember(asOwner, 'MKT', readerRole.data!.id);
     expect((await hubs(asReader, teamId).get()).status).toBe(200);
     expect((await upsertHub(asReader, teamId, crypto.randomUUID())).status).toBe(403);
+    expect(
+      (await asReader.teams({ teamId }).slp['issue-options'].get({ query: { q: 'Task' } })).status,
+    ).toBe(403);
   });
 
   it('rejects an event batch over 1 MiB even without content-length', async () => {

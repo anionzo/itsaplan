@@ -43,7 +43,7 @@ import {
   type SQLWrapper,
 } from 'drizzle-orm';
 import type { IssueQuery } from '#modules/agents/core/issue-query';
-import { iso, num, numOrNull, shareLive, HttpError } from '#shared/lib';
+import { escapeLike, iso, num, numOrNull, shareLive, HttpError } from '#shared/lib';
 import type { ProjectRow } from '#modules/projects/service';
 import { projectRefSql } from '#modules/teams/ref';
 import { assertProjectFeature } from '#shared/access';
@@ -325,12 +325,6 @@ const parentSequenceNumber = sql<number | null>`(
   SELECT p.sequence_number FROM ${issue} p WHERE p.id = ${issue}.parent_id)`;
 const parentTitle = sql<string | null>`(
   SELECT p.title FROM ${issue} p WHERE p.id = ${issue}.parent_id)`;
-
-// Escapes LIKE metacharacters so the query is matched literally (Postgres LIKE uses
-// '\' as the default escape character).
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
 
 // The issue number in a text query: a bare number, or "KEY-42".
 function parseIssueNumber(raw: string): { key: string | null; seq: number } | null {

@@ -59,10 +59,16 @@ export function escapeHtml(s: string): string {
     .replace(/'/g, '&#39;');
 }
 
+// Escapes LIKE metacharacters so the query is matched literally (Postgres LIKE uses
+// '\' as the default escape character).
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
 // The ILIKE pattern for the term. The wildcards a member types are escaped, so a query
 // with a % in it looks for that character.
 export function likePattern(term: string): string {
-  return `%${term.replace(/([\\%_])/g, '\\$1')}%`;
+  return `%${escapeLike(term)}%`;
 }
 
 // Postgres holds no NUL character, in text (22021) or in jsonb (22P05). A runner forwards

@@ -12,4 +12,5 @@ export const revScope = {
   inboxAll: 'inbox:all',
   documents: (projectId: number) => `documents:${projectId}`,
   agentWorkflows: (projectId: number) => `agentWorkflows:${projectId}`,
+  slpRegistry: (teamId: number) => `slpRegistry:${teamId}`,
 };

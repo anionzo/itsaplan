@@ -170,7 +170,8 @@ export type TeamSection =
   | 'agent-skills'
   | 'agent-tools'
   | 'analytics'
-  | 'notifications';
+  | 'notifications'
+  | 'slp';
 
 // A team's settings, under the team's ref (Team.ref): /acme/settings.
 export const teamPath = (teamRef: string) => `/${encodeURIComponent(teamRef)}/settings`;
