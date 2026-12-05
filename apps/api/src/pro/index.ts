@@ -1,5 +1,6 @@
 import { setWorkspaceScim, extendAuth } from '@repo/auth';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
+import { setPermissionExtensions } from '#shared/permissions';
 import { installScheduleIssueEvents } from './schedule-issue-events';
 import { installEmailDomainPolicies } from './email-domains';
 import { installAgentBudgets } from './agent-budgets';
@@ -27,4 +28,7 @@ if (process.env.NODE_ENV !== 'test') {
   installHttpTools();
   installAuditLog();
   installWorkflowTriggers();
+  setPermissionExtensions([
+    { resource: 'slp_registry', from: 'ai_agents', actions: ['read', 'edit'] },
+  ]);
 }

@@ -48,6 +48,7 @@ import { proAuditLogRoutes } from './pro/audit-log';
 import { proFormRoutes } from './pro/forms';
 import { proPortalAdminRoutes } from './pro/portal';
 import { proWorkflowRoutes } from './pro/workflows';
+import { proSlpRoutes } from './pro/slp';
 import { proAsanaImportRoutes } from './pro/import-asana-routes';
 import { proJiraImportRoutes } from './pro/import-jira-routes';
 import { agentScheduleRoutes } from './modules/agents/schedules';
@@ -154,6 +155,7 @@ export const planner = new Elysia({ name: 'planner' })
   .use(proAuditLogRoutes)
   .use(proFormRoutes)
   .use(proWorkflowRoutes)
+  .use(proSlpRoutes)
   .use(proPortalAdminRoutes)
   .use(proAsanaImportRoutes)
   .use(proJiraImportRoutes);

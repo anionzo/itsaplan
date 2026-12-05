@@ -227,6 +227,10 @@ export const app = new Elysia()
               },
               { name: 'Agent Schedules', description: 'Recurring tasks for internal agents' },
               { name: 'Workflows', description: 'Multi-agent workflow chains of a project' },
+              {
+                name: 'SLP registry',
+                description: 'Paseo supervisor hubs, session lineage and sync health',
+              },
               { name: 'Model Prices', description: 'The prices a workspace costs model calls at' },
               { name: 'Dashboards', description: 'Saved analytics dashboards' },
               { name: 'Documents', description: 'Shared project Docs pages' },

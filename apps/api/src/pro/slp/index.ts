@@ -1,0 +1,190 @@
+import { Elysia, t } from 'elysia';
+import { authContext } from '#shared/auth-context';
+import { guards, requiresPermission } from '#shared/guards';
+import { requireBrowserSession } from '#shared/access';
+import { isMcpRequest } from '#shared/mcp-request';
+import { HttpError } from '#shared/lib';
+import { accessErrors, commonErrors } from '#shared/responses';
+import { paginate } from '#shared/pagination';
+import type { PermissionResource } from '#shared/permissions';
+import { teamParams } from '#modules/teams/model';
+import {
+  patchSlpHubBody,
+  patchSlpSessionBody,
+  slpEventBatchBody,
+  slpHubParams,
+  slpSessionListQuery,
+  slpSessionParams,
+  upsertSlpHubBody,
+} from './model';
+import {
+  ingestEvents,
+  listHubs,
+  listSessions,
+  patchHub,
+  patchSession,
+  readHub,
+  sessionTree,
+  upsertHub,
+} from './service';
+
+const REGISTRY = 'slp_registry' as PermissionResource;
+
+function assertNotMcpWrite(request: Request): void {
+  if (isMcpRequest(request.headers)) {
+    throw new HttpError(403, 'MCP cannot write the SLP registry');
+  }
+}
+
+function assertBatchSize(request: Request): void {
+  const length = Number(request.headers.get('content-length') ?? 0);
+  if (length > 1024 * 1024) throw new HttpError(400, 'The event batch exceeds 1 MiB');
+}
+
+export const proSlpRoutes = new Elysia({
+  name: 'pro-slp',
+  detail: { tags: ['SLP registry'] },
+})
+  .use(authContext)
+  .use(guards)
+
+  .put(
+    '/teams/:teamId/slp/hubs/:hubId',
+    async ({ params, body, apiKeyId, request }) => {
+      assertNotMcpWrite(request);
+      return upsertHub(Number(params.teamId), params.hubId, body, apiKeyId);
+    },
+    {
+      params: slpHubParams,
+      body: upsertSlpHubBody,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Upsert an SLP hub',
+        description:
+          'Create or replace the machine-owned registry fields of a hub. The first API key ' +
+          'to write a hub owns its later machine writes until a browser session clears ownership.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .patch(
+    '/teams/:teamId/slp/hubs/:hubId',
+    async ({ params, body, request }) => {
+      requireBrowserSession(request, 'Hub administration requires a browser session');
+      return patchHub(Number(params.teamId), params.hubId, body);
+    },
+    {
+      params: slpHubParams,
+      body: patchSlpHubBody,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Update SLP hub administration fields',
+        description: 'Set or clear the Paseo link metadata, or clear API-key ownership.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .post(
+    '/teams/:teamId/slp/hubs/:hubId/events',
+    async ({ params, body, apiKeyId, request }) => {
+      assertNotMcpWrite(request);
+      assertBatchSize(request);
+      return ingestEvents(Number(params.teamId), params.hubId, body.events, apiKeyId);
+    },
+    {
+      params: slpHubParams,
+      body: slpEventBatchBody,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Ingest SLP session events',
+        description:
+          'Validate and store up to 200 event lines independently. Structurally valid batches ' +
+          'answer 200 even when individual lines are rejected or duplicated.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .get('/teams/:teamId/slp/hubs', ({ params }) => listHubs(Number(params.teamId)), {
+    params: teamParams,
+    teamPermission: [REGISTRY, 'read'],
+    response: { 200: t.Any(), ...accessErrors },
+    detail: {
+      summary: 'List SLP hubs',
+      description: 'Every hub of the team with session counts grouped by state.',
+      ...requiresPermission([REGISTRY, 'read']),
+    },
+  })
+
+  .get(
+    '/teams/:teamId/slp/hubs/:hubId',
+    ({ params }) => readHub(Number(params.teamId), params.hubId),
+    {
+      params: slpHubParams,
+      teamPermission: [REGISTRY, 'read'],
+      response: { 200: t.Any(), ...accessErrors },
+      detail: {
+        summary: 'Read an SLP hub',
+        description:
+          'One hub with projects, toolkit information, Paseo link metadata and sync health.',
+        ...requiresPermission([REGISTRY, 'read']),
+      },
+    },
+  )
+
+  .get(
+    '/teams/:teamId/slp/sessions',
+    ({ params, query }) =>
+      paginate(query, (window) => listSessions(Number(params.teamId), query, window)),
+    {
+      params: teamParams,
+      query: slpSessionListQuery,
+      teamPermission: [REGISTRY, 'read'],
+      response: { 200: t.Any(), ...accessErrors },
+      detail: {
+        summary: 'List SLP sessions',
+        description: 'Paged session list with hub, project, role, state, issue and search filters.',
+        ...requiresPermission([REGISTRY, 'read']),
+      },
+    },
+  )
+
+  .get(
+    '/teams/:teamId/slp/hubs/:hubId/sessions/:agentId/tree',
+    ({ params }) => sessionTree(Number(params.teamId), params.hubId, params.agentId),
+    {
+      params: slpSessionParams,
+      teamPermission: [REGISTRY, 'read'],
+      response: { 200: t.Any(), ...accessErrors },
+      detail: {
+        summary: 'Read an SLP session tree',
+        description: 'The session, its ancestors root-first and a flat list of descendants.',
+        ...requiresPermission([REGISTRY, 'read']),
+      },
+    },
+  )
+
+  .patch(
+    '/teams/:teamId/slp/hubs/:hubId/sessions/:agentId',
+    async ({ params, body, request }) => {
+      requireBrowserSession(request, 'Session correction requires a browser session');
+      return patchSession(Number(params.teamId), params.hubId, params.agentId, body);
+    },
+    {
+      params: slpSessionParams,
+      body: patchSlpSessionBody,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Correct an SLP session issue link',
+        description:
+          'Set or clear the linked issue. The correction locks the link unless issueLinkLocked is false.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  );

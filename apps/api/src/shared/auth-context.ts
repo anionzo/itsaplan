@@ -42,11 +42,11 @@ export type SessionUser = SessionResult['user'];
 // every planner route and the MCP surface pass through.
 export const authContext = new Elysia({ name: 'auth-context' }).resolve(
   { as: 'scoped' },
-  async ({ request, path }): Promise<{ user: SessionUser | null }> => {
-    const user = await requestUser(request);
-    if (user) return { user: await signedIn(user) };
+  async ({ request, path }): Promise<{ user: SessionUser | null; apiKeyId: string | null }> => {
+    const account = await requestAccount(request);
+    if (account) return { user: await signedIn(account.user), apiKeyId: account.apiKeyId };
     // The public raw-attachment route has no session and needs none.
-    if (request.method === 'GET' && PUBLIC_GET.test(path)) return { user: null };
+    if (request.method === 'GET' && PUBLIC_GET.test(path)) return { user: null, apiKeyId: null };
     throw new HttpError(401, 'Authentication required');
   },
 );
@@ -55,18 +55,23 @@ export const authContext = new Elysia({ name: 'auth-context' }).resolve(
 // OAuth token of a tool call, which reaches the route beside the request rather than in
 // its headers. Whether the account may act is left to the caller.
 export async function requestUser(request: Request): Promise<SessionUser | null> {
+  return (await requestAccount(request))?.user ?? null;
+}
+
+async function requestAccount(
+  request: Request,
+): Promise<{ user: SessionUser; apiKeyId: string | null } | null> {
   const session = await getSessionFromHeaders(request.headers);
   // A session made from a key carries the key's id. A tool call dispatched from POST /mcp
   // was counted there; the link to that request is not a header, so a client cannot fake it.
-  if (session && request.headers.has('x-api-key') && !getMcpClientRequest(request)) {
-    await countKeyRequests(session.session.id);
-  }
-  if (session) return session.user;
+  const directApiKey = request.headers.has('x-api-key') && !getMcpClientRequest(request);
+  if (session && directApiKey) await countKeyRequests(session.session.id);
+  if (session) return { user: session.user, apiKeyId: directApiKey ? session.session.id : null };
   const mcpToken = getMcpOAuthToken(request);
   const mcpUserId = mcpToken ? await verifyMcpAccessToken(mcpToken) : null;
   if (!mcpUserId) return null;
   const user = await db.query.user.findFirst({ where: eq(users.id, mcpUserId) });
-  return (user as SessionUser | undefined) ?? null;
+  return user ? { user: user as SessionUser, apiKeyId: null } : null;
 }
 
 // A deactivated account goes no further. Any other gets its personal workspace here when
