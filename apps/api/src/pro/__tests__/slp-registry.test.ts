@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { auth } from '@repo/auth';
-import { apiKeyApi, authedApi, createProject, type Api } from '#tests/helpers/app';
+import { apiKeyApi, app, authedApi, createProject, type Api } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { teamOf } from '#tests/helpers/agents';
@@ -306,6 +306,31 @@ describe('SLP registry', () => {
     const asReader = await addProjectMember(asOwner, 'MKT', readerRole.data!.id);
     expect((await hubs(asReader, teamId).get()).status).toBe(200);
     expect((await upsertHub(asReader, teamId, crypto.randomUUID())).status).toBe(403);
+  });
+
+  it('rejects an event batch over 1 MiB even without content-length', async () => {
+    const { firstKey, asFirstKey, teamId } = await setup();
+    const hubId = crypto.randomUUID();
+    expect((await upsertHub(asFirstKey, teamId, hubId)).status).toBe(200);
+
+    const body = JSON.stringify({
+      events: [
+        {
+          ts: '2026-03-01T10:00:00.000Z',
+          event: 'status',
+          agentId: 'supervisor-1',
+          status: 'x'.repeat(1024 * 1024),
+        },
+      ],
+    });
+    const response = await app.handle(
+      new Request(`http://localhost/teams/${teamId}/slp/hubs/${hubId}/events`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': firstKey.key },
+        body,
+      }),
+    );
+    expect(response.status).toBe(400);
   });
 
   it('rejects hub id mismatches, unknown hubs and malformed batches', async () => {

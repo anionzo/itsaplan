@@ -120,6 +120,7 @@ export function errorAnswer(
     const first = (error as { all?: { summary?: string }[] }).all?.[0]?.summary;
     return { status: 400, body: { error: first ?? 'Invalid request body' } };
   }
+  if (code === 'PARSE') return { status: 400, body: { error: 'Invalid request body' } };
   if (code === 'NOT_FOUND') return { status: 404, body: { error: 'Not found' } };
   if (pgErrorCode(error) === '23505') {
     return { status: 409, body: { error: 'A record with this name already exists.' } };

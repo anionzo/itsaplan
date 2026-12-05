@@ -36,9 +36,35 @@ function assertNotMcpWrite(request: Request): void {
   }
 }
 
-function assertBatchSize(request: Request): void {
-  const length = Number(request.headers.get('content-length') ?? 0);
-  if (length > 1024 * 1024) throw new HttpError(400, 'The event batch exceeds 1 MiB');
+const EVENT_BATCH_BYTES = 1024 * 1024;
+const EVENTS_PATH = /^\/teams\/[^/]+\/slp\/hubs\/[^/]+\/events$/;
+
+async function parseEventBatch(request: Request): Promise<unknown> {
+  const declared = Number(request.headers.get('content-length') ?? 0);
+  if (declared > EVENT_BATCH_BYTES) throw new Error('The event batch exceeds 1 MiB');
+  if (!request.body) return undefined;
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    length += value.byteLength;
+    if (length > EVENT_BATCH_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      throw new Error('The event batch exceeds 1 MiB');
+    }
+    chunks.push(value);
+  }
+
+  const bytes = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
 }
 
 export const proSlpRoutes = new Elysia({
@@ -47,6 +73,12 @@ export const proSlpRoutes = new Elysia({
 })
   .use(authContext)
   .use(guards)
+  // content-length is optional, so the batch cap is enforced while the body is read.
+  .onParse(({ request, contentType }) => {
+    const path = new URL(request.url).pathname;
+    if (contentType === 'application/json' && EVENTS_PATH.test(path))
+      return parseEventBatch(request);
+  })
 
   .put(
     '/teams/:teamId/slp/hubs/:hubId',
@@ -92,7 +124,6 @@ export const proSlpRoutes = new Elysia({
     '/teams/:teamId/slp/hubs/:hubId/events',
     async ({ params, body, apiKeyId, request }) => {
       assertNotMcpWrite(request);
-      assertBatchSize(request);
       return ingestEvents(Number(params.teamId), params.hubId, body.events, apiKeyId);
     },
     {
