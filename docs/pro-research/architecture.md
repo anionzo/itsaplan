@@ -77,10 +77,11 @@ Note: the worker never imports apps/api — shared pro logic must live in `packa
   `src/ce/index.ts` for tsc (always the stubs — a free interface-conformance check: our
   module must export the same names with compatible types or typecheck fails), and via
   `CLOUD_UI_ENTRY` env → turbopack resolveAlias at runtime — **works in `next dev` too**,
-  read at server startup, needs an absolute path and a restart to change.
+  read at server startup and needs a restart to change. Use `./src/pro/index.ts`; Turbopack
+  treats a leading `/` as server-relative, not as a filesystem absolute path.
 - Plan: create `apps/web/src/pro/index.ts` exporting the same 22 names — re-export CE
   stubs for whatever we don't override, so upstream additions are easy to adopt.
-- Dev: `CLOUD_UI_ENTRY=/home/quantri/itsaplan/apps/web/src/pro/index.ts bunx next dev`.
+- Dev: `CLOUD_UI_ENTRY=./src/pro/index.ts bunx next dev`.
 - Docker: one added `ENV CLOUD_UI_ENTRY=...` line in `apps/web/Dockerfile` before the
   build step (the Dockerfile does not set it — without this images build CE stubs).
 - Do NOT edit `src/ce/*` in place: 23 files become conflict sources and upstream touches

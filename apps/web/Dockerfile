@@ -34,7 +34,7 @@ COPY . .
 # No per-instance value is baked in: the origins are read from the environment at
 # startup (apps/web/src/utils/runtimeEnv.ts), so one image serves any instance.
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV CLOUD_UI_ENTRY=/app/apps/web/src/pro/index.ts
+ENV CLOUD_UI_ENTRY=./src/pro/index.ts
 RUN cd apps/web && bun run build
 
 # 3) Minimal final image (standalone output). Node, not Bun: turbopack imports a
