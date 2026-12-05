@@ -216,15 +216,31 @@ describe('SLP registry', () => {
           parentId: 'root',
           role: 'peer',
         },
+        {
+          ts: '2026-03-01T10:02:00.000Z',
+          event: 'created',
+          agentId: 'second-child',
+          parentId: 'root',
+          role: 'peer',
+        },
+        {
+          ts: '2026-03-01T10:03:00.000Z',
+          event: 'created',
+          agentId: 'grandchild',
+          parentId: 'child',
+          role: 'peer',
+        },
       ],
     });
-    expect(batch.data).toMatchObject({ accepted: 2, duplicates: 0 });
+    expect(batch.data).toMatchObject({ accepted: 4, duplicates: 0 });
 
     const tree = await hubs(asFirstKey, teamId)({ hubId }).sessions({ agentId: 'root' }).tree.get();
     expect(tree.status).toBe(200);
     expect(tree.data!.session.agentId).toBe('root');
     expect(tree.data!.descendants.map((row: { agentId: string }) => row.agentId)).toEqual([
       'child',
+      'second-child',
+      'grandchild',
     ]);
 
     const patched = await hubs(asOwner, teamId)({ hubId }).sessions({ agentId: 'child' }).patch({

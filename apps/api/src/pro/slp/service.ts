@@ -585,6 +585,7 @@ export async function sessionTree(teamId: number, hubId: string, agentId: string
   }
 
   const descendants: SessionRow[] = [];
+  const seenDescendants = new Set([agentId]);
   const visit = (row: SessionRow) => {
     const children = rows
       .filter((candidate) => candidate.parentAgentId === row.agentId)
@@ -593,13 +594,16 @@ export async function sessionTree(teamId: number, hubId: string, agentId: string
           a.startedAt.getTime() - b.startedAt.getTime() || a.agentId.localeCompare(b.agentId),
       );
     for (const child of children) {
-      if (descendants.some((entry) => entry.agentId === child.agentId) || child.agentId === agentId)
-        continue;
+      if (seenDescendants.has(child.agentId)) continue;
+      seenDescendants.add(child.agentId);
       descendants.push(child);
       visit(child);
     }
   };
   visit(session);
+  descendants.sort(
+    (a, b) => a.startedAt.getTime() - b.startedAt.getTime() || a.agentId.localeCompare(b.agentId),
+  );
   return {
     session: sessionDto(session),
     ancestors: ancestors.map(sessionDto),
