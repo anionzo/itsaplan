@@ -13,7 +13,7 @@ import InterfaceMenu from '@/components/layout/InterfaceMenu';
 import SectionPageSkeleton from '@/components/common/skeleton/SectionPageSkeleton';
 import UserMenu from '@/components/layout/UserMenu';
 import GodSidebar from '@/components/layout/GodSidebar';
-import { HeaderConsoleButton, ShellNotice } from '@/cloud';
+import { ShellNotice } from '@/cloud';
 
 // The shell for god mode: the instance settings sidebar and a slim header, with no
 // project loaded. It is the counterpart of Shell for the project routes, but far
@@ -51,7 +51,6 @@ export default function GodShell({
           <Separator orientation="vertical" className="mr-1 h-4" />
           <div className="min-w-0 truncate text-sm font-medium">{t('godMode')}</div>
           <div className="ml-auto flex items-center gap-2">
-            <HeaderConsoleButton />
             <InterfaceMenu />
             <UserMenu />
           </div>

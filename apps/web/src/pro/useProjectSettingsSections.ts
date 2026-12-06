@@ -1,10 +1,11 @@
 'use client';
 
-import { ClipboardList, Network, Workflow } from 'lucide-react';
+import { ClipboardList, Network, TerminalSquare, Workflow } from 'lucide-react';
 import type { ProjectDetail } from '@/lib/api/endpoints/projects';
 import { usePermissions } from '@/hooks/usePermissions';
 import type { SettingsSection } from '@/utils/settingsSections';
 import FormsSettingsSection from './forms/FormsSettingsSection';
+import ProjectSlpConsoleSection from './slp/ProjectSlpConsoleSection';
 import ProjectSlpSection from './slp/ProjectSlpSection';
 import WorkflowsSettingsSection from './workflows/WorkflowsSettingsSection';
 
@@ -28,6 +29,13 @@ export default function useProjectSettingsSections(
     resource: 'slp_registry',
     group: 'ai-team',
     Component: ProjectSlpSection,
+  });
+  sections = insertAfter(sections, 'slp', {
+    slug: 'console',
+    icon: TerminalSquare,
+    resource: 'slp_registry',
+    group: 'ai-team',
+    Component: ProjectSlpConsoleSection,
   });
   if (!isAdmin) return sections;
   return insertAfter(sections, 'webhooks', {

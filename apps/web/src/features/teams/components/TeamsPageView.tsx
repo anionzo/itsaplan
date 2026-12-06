@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { HeaderConsoleButton, ShellNotice } from '@/cloud';
+import { ShellNotice } from '@/cloud';
 import { Button } from '@/components/ui/button';
 import TeamsPageRail from './TeamsPageRail';
 
@@ -30,9 +30,6 @@ export default function TeamsPageView({
           </Link>
         </Button>
         <span className="text-sm font-medium">{label}</span>
-        <div className="ms-auto flex items-center gap-2">
-          <HeaderConsoleButton />
-        </div>
       </header>
       <ShellNotice />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">

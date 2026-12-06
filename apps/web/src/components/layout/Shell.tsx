@@ -19,7 +19,7 @@ import { useSidePanel, type SidePanelTab } from '@/hooks/useSidePanel';
 import { useAppBadge } from '@/hooks/useAppBadge';
 import { useDesktopNotifications } from '@/hooks/useDesktopNotifications';
 import { useProjectRouteSync } from '@/hooks/useProjectRouteSync';
-import { issuePath, projectPath, splitProjectRef } from '@/utils/paths';
+import { projectPath, issuePath } from '@/utils/paths';
 import { defaultsFromFilters, type NewIssueDefaults } from '@/utils/project';
 import { IssueRefsProvider } from '@/context/issueRefs';
 import { IssueOpenerCtx, ShellCtx, type ShellContext } from '@/context/shellContext';
@@ -226,7 +226,6 @@ export default function Shell({
                 />
               }
               hasProject={!!project}
-              teamRef={projectKey ? splitProjectRef(projectKey).teamRef : undefined}
               onOpenCommand={() => overlays.setShowCommand(true)}
               onNewIssue={openNewIssue}
               panelOpen={panelOpen}

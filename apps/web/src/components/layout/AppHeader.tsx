@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { HeaderConsoleButton } from '@/cloud';
 import AgentsButton from '@/components/layout/AgentsButton';
 import InterfaceMenu from '@/components/layout/InterfaceMenu';
 import UserMenu from '@/components/layout/UserMenu';
@@ -16,7 +15,6 @@ import UserMenu from '@/components/layout/UserMenu';
 // settings pages.
 export default function AppHeader({
   title,
-  teamRef,
   hasProject,
   onOpenCommand,
   onNewIssue,
@@ -24,7 +22,6 @@ export default function AppHeader({
   onTogglePanel,
 }: {
   title: ReactNode;
-  teamRef?: string;
   hasProject: boolean;
   onOpenCommand: () => void;
   onNewIssue: () => void;
@@ -82,7 +79,6 @@ export default function AppHeader({
 
       {hasProject && <AgentsButton open={panelOpen} onToggle={onTogglePanel} />}
 
-      <HeaderConsoleButton teamRef={teamRef} />
       <InterfaceMenu />
       <UserMenu />
     </header>
