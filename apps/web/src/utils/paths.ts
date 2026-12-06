@@ -171,7 +171,8 @@ export type TeamSection =
   | 'agent-tools'
   | 'analytics'
   | 'notifications'
-  | 'slp';
+  | 'slp'
+  | 'console';
 
 // A team's settings, under the team's ref (Team.ref): /acme/settings.
 export const teamPath = (teamRef: string) => `/${encodeURIComponent(teamRef)}/settings`;

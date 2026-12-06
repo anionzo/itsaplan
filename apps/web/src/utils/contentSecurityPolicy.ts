@@ -40,6 +40,9 @@ export function contentSecurityPolicy(frameAncestors: string[] = []): string {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    // Frames an administrator configures, such as the pro SLP Paseo console, are
+    // HTTPS origins outside this one; the api validates the origin before storing it.
+    "frame-src 'self' https:",
     `frame-ancestors ${frameAncestors.length > 0 ? frameAncestors.join(' ') : "'none'"}`,
   ].join('; ');
 }

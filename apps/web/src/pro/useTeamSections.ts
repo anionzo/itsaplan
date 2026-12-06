@@ -1,6 +1,6 @@
 'use client';
 
-import { Network } from 'lucide-react';
+import { Network, TerminalSquare } from 'lucide-react';
 import type { Team } from '@/lib/api/endpoints/teams';
 import type { Permissions } from '@/lib/api/endpoints/roles';
 import type { SectionNavItem } from '@/components/common/page/SectionNav';
@@ -21,6 +21,12 @@ export default function useTeamSections(
       label: 'SLP',
       icon: Network,
       href: teamSectionPath(team.ref, 'slp'),
+    },
+    {
+      id: 'console',
+      label: 'Console',
+      icon: TerminalSquare,
+      href: teamSectionPath(team.ref, 'console'),
     },
   ];
 }

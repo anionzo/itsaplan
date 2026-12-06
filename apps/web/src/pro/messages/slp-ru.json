@@ -63,5 +63,7 @@
   "consoleClear": "Clear",
   "consoleEmbed": "Embed the console on this page",
   "consoleNotConfigured": "No console origin is configured yet. An administrator can enter the HTTPS origin of a self-hosted Paseo web export.",
-  "consoleOpenExternal": "Open in a new tab"
+  "consoleOpenExternal": "Open in a new tab",
+  "consolePageDescription": "The Paseo web console of this team, embedded in Itsaplan.",
+  "consoleConfigure": "Configure in SLP settings"
 }

@@ -20,6 +20,7 @@ export { default as ShellNotice } from './ShellNotice';
 export { default as SidebarFooterAction } from './SidebarFooterAction';
 export { default as SignInExtras } from './SignInExtras';
 export { default as SlpSettingsSection } from './SlpSettingsSection';
+export { default as SlpConsolePage } from './SlpConsolePage';
 export { default as SignInPage } from './SignInPage';
 export { default as startupScreens } from './startupScreens';
 export { default as useCopySections } from './useCopySections';

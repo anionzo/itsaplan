@@ -63,5 +63,7 @@
   "consoleClear": "Xóa",
   "consoleEmbed": "Nhúng console vào trang này",
   "consoleNotConfigured": "Chưa cấu hình origin console. Quản trị viên có thể nhập HTTPS origin của một bản Paseo web tự host.",
-  "consoleOpenExternal": "Mở trong tab mới"
+  "consoleOpenExternal": "Mở trong tab mới",
+  "consolePageDescription": "Paseo web console của nhóm, nhúng trong Itsaplan.",
+  "consoleConfigure": "Cấu hình trong cài đặt SLP"
 }

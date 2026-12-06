@@ -88,15 +88,9 @@ export default function SlpConsoleCard({ teamId, canEdit }: { teamId: number; ca
             </label>
           </div>
         )}
-        {!saved.consoleOrigin ? (
+        {!saved.consoleOrigin && (
           <p className="text-sm text-muted-foreground">{t('consoleNotConfigured')}</p>
-        ) : saved.embedEnabled ? (
-          <iframe
-            title={t('console')}
-            src={saved.consoleOrigin}
-            className="h-[70vh] w-full rounded-md border bg-background"
-          />
-        ) : null}
+        )}
       </CardContent>
     </Card>
   );
