@@ -1,26 +1,40 @@
 import { Elysia, t } from 'elysia';
 import { authContext } from '#shared/auth-context';
 import { guards, requiresPermission } from '#shared/guards';
-import { requireBrowserSession } from '#shared/access';
+import { requireBrowserSession, requireUser } from '#shared/access';
 import { isMcpRequest } from '#shared/mcp-request';
-import { HttpError } from '#shared/lib';
-import { accessErrors, commonErrors } from '#shared/responses';
+import { errorAnswer, HttpError } from '#shared/lib';
+import { noContent } from '#shared/http';
+import { accessErrors, commonErrors, errors } from '#shared/responses';
 import { paginate } from '#shared/pagination';
 import type { PermissionResource } from '#shared/permissions';
 import { teamParams } from '#modules/teams/model';
 import { setComputedScopeKinds } from '#modules/sync/service';
 import {
+  confirmSlpPairingBody,
+  exchangeSlpBootstrapBody,
   patchSlpHubBody,
   patchSlpSessionBody,
+  previewSlpPairingBody,
+  putSlpConsoleBody,
+  slpConsoleProfileParams,
   slpEventBatchBody,
   slpHubParams,
   slpIssueSearchQuery,
   slpSessionListQuery,
   slpSessionParams,
-  putSlpConsoleBody,
   upsertSlpHubBody,
 } from './model';
-import { putConsoleConfig, readConsoleConfig } from './console';
+import {
+  confirmPairing,
+  createConsoleBootstrapToken,
+  deleteConsoleProfile,
+  exchangeConsoleBootstrap,
+  listConsoleProfiles,
+  previewPairing,
+  putConsoleConfig,
+  readConsoleConfig,
+} from './console';
 import {
   ingestEvents,
   listHubs,
@@ -276,9 +290,166 @@ export const proSlpRoutes = new Elysia({
       detail: {
         summary: 'Configure the SLP console',
         description:
-          'Set or clear the Paseo console origin and toggle embedding. The origin is team ' +
-          'configuration: machine API keys cannot write it.',
+          'Set or clear the Paseo console origin and toggle embedding or password sync. ' +
+          'Machine API keys cannot write this configuration.',
         ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .get(
+    '/teams/:teamId/slp/console/profiles',
+    ({ params, request }) => {
+      requireBrowserSession(request, 'Console profiles require a browser session');
+      return listConsoleProfiles(Number(params.teamId));
+    },
+    {
+      params: teamParams,
+      teamPermission: [REGISTRY, 'read'],
+      response: { 200: t.Any(), ...accessErrors },
+      detail: {
+        summary: 'List saved SLP console profiles',
+        description:
+          'Return non-secret metadata and trust fingerprints for administrator-confirmed hosts.',
+        ...requiresPermission([REGISTRY, 'read']),
+      },
+    },
+  )
+
+  .post(
+    '/teams/:teamId/slp/console/pairing/preview',
+    ({ body, request }) => {
+      requireBrowserSession(request, 'Pairing administration requires a browser session');
+      return previewPairing(body.pairingLink);
+    },
+    {
+      params: teamParams,
+      body: previewSlpPairingBody,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Preview a Paseo pairing link',
+        description:
+          'Parse a Paseo pairing link and compute its trust fingerprint without persisting it.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .post(
+    '/teams/:teamId/slp/console/pairing/confirm',
+    ({ params, body, user, request }) => {
+      requireBrowserSession(request, 'Pairing administration requires a browser session');
+      return confirmPairing(Number(params.teamId), requireUser(user).id, body);
+    },
+    {
+      params: teamParams,
+      body: confirmSlpPairingBody,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Confirm and save a Paseo console profile',
+        description:
+          'Verify the echoed trust fingerprint, encrypt the parsed host profile (and optional ' +
+          'password when enabled) at rest, and discard the raw pairing offer.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .delete(
+    '/teams/:teamId/slp/console/profiles/:profileId',
+    async ({ params, request }) => {
+      requireBrowserSession(request, 'Pairing administration requires a browser session');
+      await deleteConsoleProfile(Number(params.teamId), params.profileId);
+      return noContent();
+    },
+    {
+      params: slpConsoleProfileParams,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 204: t.Void(), ...commonErrors },
+      detail: {
+        summary: 'Delete an SLP console profile',
+        description: 'Remove a saved Paseo console host profile from this team.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .post(
+    '/teams/:teamId/slp/console/bootstrap',
+    async ({ params, user, request, set }) => {
+      requireBrowserSession(request, 'Console bootstrap requires a browser session');
+      set.headers['cache-control'] = 'no-store';
+      return createConsoleBootstrapToken(Number(params.teamId), requireUser(user).id);
+    },
+    {
+      params: teamParams,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Create a single-use SLP console bootstrap token',
+        description:
+          'Issue a 60-second single-use token for the embedded Paseo bootstrap page. ' +
+          'Requires a browser session with slp_registry:edit.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  );
+
+const bootstrapExchangeAttempts = new Map<string, number[]>();
+
+function isBootstrapRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const windowMs = 60_000;
+  if (bootstrapExchangeAttempts.size > 1000) {
+    for (const [key, list] of bootstrapExchangeAttempts) {
+      if (list.every((at) => now - at >= windowMs)) {
+        bootstrapExchangeAttempts.delete(key);
+      }
+    }
+  }
+  const stamps = (bootstrapExchangeAttempts.get(ip) ?? []).filter((at) => now - at < windowMs);
+  if (stamps.length >= 60) {
+    bootstrapExchangeAttempts.set(ip, stamps);
+    return true;
+  }
+  stamps.push(now);
+  bootstrapExchangeAttempts.set(ip, stamps);
+  return false;
+}
+
+export const proSlpConsolePublicRoutes = new Elysia({
+  name: 'pro-slp-console-public',
+  detail: { tags: ['SLP registry'] },
+})
+  .onError(({ code, error, set }) => {
+    const answer = errorAnswer(code, error);
+    set.status = answer.status;
+    set.headers['cache-control'] = 'no-store';
+    return answer.body;
+  })
+  .post(
+    '/slp-console/bootstrap/exchange',
+    async ({ body, request, set }) => {
+      set.headers['cache-control'] = 'no-store';
+      const ip =
+        request.headers.get('cf-connecting-ip')?.trim() ||
+        request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+        'unknown';
+      if (isBootstrapRateLimited(ip)) {
+        throw new HttpError(429, 'Too many bootstrap exchange attempts');
+      }
+      return exchangeConsoleBootstrap(body);
+    },
+    {
+      body: exchangeSlpBootstrapBody,
+      response: { 200: t.Any(), ...errors(400, 401, 403, 429) },
+      detail: {
+        summary: 'Exchange a single-use console bootstrap token',
+        description:
+          'Consume a short-lived single-use token and return matching Paseo host profiles ' +
+          'plus any trust-pin conflicts.',
       },
     },
   );

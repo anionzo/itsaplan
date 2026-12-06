@@ -68,4 +68,32 @@ export const patchSlpSessionBody = t.Object({
 export const putSlpConsoleBody = t.Object({
   consoleOrigin: t.Optional(t.Nullable(t.String({ maxLength: 2000 }))),
   embedEnabled: t.Optional(t.Boolean()),
+  passwordSyncEnabled: t.Optional(t.Boolean()),
+});
+
+export const slpConsoleProfileParams = t.Object({
+  teamId: t.Numeric(),
+  profileId: t.String({ format: 'uuid' }),
+});
+
+export const previewSlpPairingBody = t.Object({
+  pairingLink: t.String({ minLength: 1, maxLength: 4096 }),
+});
+
+export const confirmSlpPairingBody = t.Object({
+  pairingLink: t.String({ minLength: 1, maxLength: 4096 }),
+  trustFingerprint: t.String({ minLength: 64, maxLength: 64 }),
+  label: t.Optional(t.Nullable(t.String({ maxLength: 200 }))),
+  password: t.Optional(t.Nullable(t.String({ maxLength: 1000 }))),
+});
+
+export const exchangeSlpBootstrapBody = t.Object({
+  token: t.String({ minLength: 16, maxLength: 256 }),
+  pins: t.Array(
+    t.Object({
+      serverId: t.String({ minLength: 1, maxLength: 256 }),
+      fingerprint: t.String({ minLength: 1, maxLength: 128 }),
+    }),
+    { maxItems: 100 },
+  ),
 });

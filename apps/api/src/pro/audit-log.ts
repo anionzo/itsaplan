@@ -34,7 +34,7 @@ export const auditEvent = pgTable('audit_event', {
 });
 
 // Fields redacted at any depth of a stored body.
-const REDACT = /password|token|secret|credential|apikey|api_key|authorization/i;
+const REDACT = /password|token|secret|credential|apikey|api_key|authorization|pairing|offer/i;
 
 function redact(value: unknown, depth = 0): unknown {
   if (depth > 5 || value == null || typeof value !== 'object') return value;

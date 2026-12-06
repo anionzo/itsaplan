@@ -1,6 +1,8 @@
 {
   "title": "SLP registry",
-  "description": "Paseo hubs, session lineage and sync health for this team.",
+  "description": "Paseo hubs, console hosts and connection settings for this team.",
+  "operationalDescription": "Live Paseo hubs and agent session lineage across this team.",
+  "configureSettings": "SLP settings",
   "hubs": "Hubs",
   "hubsDescription": "Machines reporting SLP lineage to this team.",
   "sessions": "Sessions",
@@ -62,8 +64,47 @@
   "consoleSaved": "Console configuration saved",
   "consoleClear": "Clear",
   "consoleEmbed": "Embed the console on this page",
+  "consoleEmbedDisabled": "Embedded viewing is turned off for this team. Open the console in a new tab instead.",
+  "consolePasswordSync": "Sync daemon passwords during bootstrap",
+  "consolePasswordSyncHint": "Optional and shared across editors: passwords are encrypted at rest and delivered once during console bootstrap.",
+  "consoleBootstrapping": "Preparing Paseo console session…",
+  "consoleReload": "Reload console",
   "consoleNotConfigured": "No console origin is configured yet. An administrator can enter the HTTPS origin of a self-hosted Paseo web export.",
   "consoleOpenExternal": "Open in a new tab",
   "consolePageDescription": "The Paseo web console of this team, embedded in Itsaplan.",
-  "consoleConfigure": "Configure in SLP settings"
+  "consoleConfigure": "Configure in SLP settings",
+  "consoleProfiles": "Console hosts",
+  "consoleProfilesDescription": "Confirmed Paseo hosts synced to editors when opening the embedded console.",
+  "consoleProfilesEmpty": "No Paseo hosts have been paired yet.",
+  "consoleProfilesFailed": "The console host profiles could not be loaded.",
+  "pairingAddHost": "Add host",
+  "pairingDeleteHost": "Remove host",
+  "pairingTitle": "Pair a Paseo host",
+  "pairingDescription": "Paste a Paseo pairing link once so every authorized browser receives the host profile automatically.",
+  "pairingLinkLabel": "Pairing link",
+  "pairingLinkHint": "Accepts #offer= or #connect= relay links without an embedded password= parameter.",
+  "pairingPreview": "Inspect link",
+  "pairingRelayEndpoint": "Relay endpoint",
+  "pairingSecurityMode": "Security mode",
+  "pairingFingerprint": "Trust fingerprint (SHA-256)",
+  "pairingLabelInput": "Display label (optional)",
+  "pairingPasswordInput": "Daemon password (optional)",
+  "pairingConfirmTrust": "I verified this server ID, relay endpoint, and trust fingerprint.",
+  "pairingBack": "Back",
+  "pairingSaveHost": "Trust and save host",
+  "pairingSaved": "Console host saved",
+  "pairingDeleted": "Console host removed",
+  "pairingPasswordColumn": "Password",
+  "pairingPasswordSaved": "Synced",
+  "pairingTrustedAt": "Trusted",
+  "navSections": {
+    "slp": {
+      "label": "SLP registry",
+      "description": "Live Paseo hubs and agent session lineage across this team."
+    },
+    "console": {
+      "label": "Paseo console",
+      "description": "The Paseo web console of this team, embedded in Itsaplan."
+    }
+  }
 }

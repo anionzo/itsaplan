@@ -19,6 +19,7 @@ import { planner } from './planner';
 import { proFormPublicRoutes } from './pro/forms';
 import { proPortalPublicRoutes } from './pro/portal';
 import { proWorkflowWebhookRoutes } from './pro/workflows/webhook';
+import { proSlpConsolePublicRoutes } from './pro/slp';
 import './pro';
 import { mountMcp } from './mcp/mount';
 import { setMcpApp } from './mcp/app-ref';
@@ -431,6 +432,8 @@ export const app = new Elysia()
   .use(proPortalPublicRoutes)
   // Inbound workflow webhook trigger: secret-authenticated, rate-limited.
   .use(proWorkflowWebhookRoutes)
+  // Public single-use SLP console bootstrap exchange: token-authenticated, rate-limited.
+  .use(proSlpConsolePublicRoutes)
   // Planner API: projects, issues, and their dependent entities.
   .use(planner);
 

@@ -1,6 +1,8 @@
 {
   "title": "SLP registry",
-  "description": "Paseo hub, session lineage và sức khỏe sync của team.",
+  "description": "Paseo hub, host console và cấu hình kết nối của nhóm.",
+  "operationalDescription": "Các Paseo hub đang hoạt động và session lineage của nhóm.",
+  "configureSettings": "Cài đặt SLP",
   "hubs": "Hubs",
   "hubsDescription": "Các máy đang report SLP lineage về team này.",
   "sessions": "Sessions",
@@ -62,8 +64,47 @@
   "consoleSaved": "Đã lưu cấu hình console",
   "consoleClear": "Xóa",
   "consoleEmbed": "Nhúng console vào trang này",
+  "consoleEmbedDisabled": "Chế độ nhúng đang tắt cho nhóm này. Hãy mở console trong tab mới.",
+  "consolePasswordSync": "Đồng bộ mật khẩu daemon khi bootstrap",
+  "consolePasswordSyncHint": "Tùy chọn và dùng chung cho các editor: mật khẩu được mã hóa khi lưu và chỉ trả về một lần khi bootstrap console.",
+  "consoleBootstrapping": "Đang chuẩn bị phiên console Paseo…",
+  "consoleReload": "Tải lại console",
   "consoleNotConfigured": "Chưa cấu hình origin console. Quản trị viên có thể nhập HTTPS origin của một bản Paseo web tự host.",
   "consoleOpenExternal": "Mở trong tab mới",
   "consolePageDescription": "Paseo web console của nhóm, nhúng trong Itsaplan.",
-  "consoleConfigure": "Cấu hình trong cài đặt SLP"
+  "consoleConfigure": "Cấu hình trong cài đặt SLP",
+  "consoleProfiles": "Các host console",
+  "consoleProfilesDescription": "Các Paseo host đã xác nhận để tự động đồng bộ tới trình duyệt có quyền chỉnh sửa.",
+  "consoleProfilesEmpty": "Chưa ghép nối Paseo host nào.",
+  "consoleProfilesFailed": "Không tải được danh sách host console.",
+  "pairingAddHost": "Thêm host",
+  "pairingDeleteHost": "Xóa host",
+  "pairingTitle": "Ghép nối Paseo host",
+  "pairingDescription": "Dán link ghép nối Paseo một lần để mọi trình duyệt được cấp quyền tự nhận cấu hình host.",
+  "pairingLinkLabel": "Link ghép nối",
+  "pairingLinkHint": "Chấp nhận link relay #offer= hoặc #connect= không chứa tham số password=.",
+  "pairingPreview": "Kiểm tra link",
+  "pairingRelayEndpoint": "Relay endpoint",
+  "pairingSecurityMode": "Chế độ bảo mật",
+  "pairingFingerprint": "Trust fingerprint (SHA-256)",
+  "pairingLabelInput": "Tên hiển thị (tùy chọn)",
+  "pairingPasswordInput": "Mật khẩu daemon (tùy chọn)",
+  "pairingConfirmTrust": "Tôi đã xác minh server ID, relay endpoint và trust fingerprint này.",
+  "pairingBack": "Quay lại",
+  "pairingSaveHost": "Tin cậy và lưu host",
+  "pairingSaved": "Đã lưu host console",
+  "pairingDeleted": "Đã xóa host console",
+  "pairingPasswordColumn": "Mật khẩu",
+  "pairingPasswordSaved": "Đã đồng bộ",
+  "pairingTrustedAt": "Đã tin cậy",
+  "navSections": {
+    "slp": {
+      "label": "SLP registry",
+      "description": "Các Paseo hub đang hoạt động và session lineage của nhóm."
+    },
+    "console": {
+      "label": "Console Paseo",
+      "description": "Paseo web console của nhóm, nhúng trong Itsaplan."
+    }
+  }
 }

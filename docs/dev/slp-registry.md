@@ -285,6 +285,14 @@ require `slp_registry:edit`. There are no delete routes.
 |---|---|
 | `PUT /teams/:teamId/slp/hubs/:hubId` | Upsert from the hub body. Sets `last_seen_at`. On the first write made with an API key, binds `owner_key_id` to that key. Answers the hub DTO. |
 | `PATCH /teams/:teamId/slp/hubs/:hubId` | Browser-session administration of `paseoServerId`, `paseoAppBaseUrl` and `clearOwnerKey`. |
+| `GET /teams/:teamId/slp/console` | Read team console origin, embedding toggle and password sync flag. |
+| `PUT /teams/:teamId/slp/console` | Browser-session administration of `consoleOrigin`, `embedEnabled` and `passwordSyncEnabled`. |
+| `GET /teams/:teamId/slp/console/profiles` | Browser-session list of saved console profiles (metadata and trust fingerprint only). |
+| `POST /teams/:teamId/slp/console/pairing/preview` | Browser-session parse of a pairing link, returning `serverId`, relay endpoint and trust fingerprint without saving. |
+| `POST /teams/:teamId/slp/console/pairing/confirm` | Browser-session confirmation of a pairing link, trust fingerprint, label and optional password. |
+| `DELETE /teams/:teamId/slp/console/profiles/:profileId` | Browser-session removal of a saved console profile. |
+| `POST /teams/:teamId/slp/console/bootstrap` | Browser-session creation of a single-use 60-second bootstrap token (`slp_registry:edit`). |
+| `POST /slp-console/bootstrap/exchange` | Public single-use token exchange returning matching host profiles and trust-pin conflicts. |
 | `POST /teams/:teamId/slp/hubs/:hubId/events` | Body `{ events: [<line>, ...] }`. Validates each line independently and answers `{ accepted, duplicates, rejected: [{ index, reason }] }`. |
 | `GET /teams/:teamId/slp/hubs` | List hubs with session counts grouped by state. |
 | `GET /teams/:teamId/slp/hubs/:hubId` | One hub with projects, toolkit information, Paseo link metadata and sync health. |
@@ -299,9 +307,12 @@ The tree route carries `hubId` because `agentId` is unique only within one hub.
 - A `hubId` in the `PUT` body must equal the path id. A mismatch answers 400.
 - `PUT` replaces the machine-owned fields from `hub.json`. An absent optional machine field becomes
   null, and an absent `projects` becomes an empty array.
-- `paseoServerId` and `paseoAppBaseUrl` are merge-only on `PUT`: a non-empty value updates the row,
-  while an absent or null value keeps the existing value. This prevents a file-based sync from
-  erasing a value entered by an administrator.
+- `paseoServerId` is merge-only on `PUT`: a non-empty value updates the row, while an absent
+  or null value keeps the existing value. This prevents a file-based sync from erasing a value
+  entered by an administrator.
+- `paseoAppBaseUrl` is ignored on machine API key `PUT` requests and keeps the existing value.
+  Only a browser session with `slp_registry:edit` (`PATCH`, or browser `PUT`) sets or clears it,
+  preventing a machine key from redirecting deep-link origins.
 - `PATCH` can set or clear the two Paseo fields.
 - `PATCH` uses `{ "clearOwnerKey": true }` to clear `owner_key_id`. Clients cannot write an arbitrary
   key id.
@@ -502,6 +513,17 @@ Phase 6 adds three pro tables. They are separate from the phase 1 registry table
   nullable `used_at`, nullable result metadata, and `created_at`. The API stores only the token
   hash.
 
+`trust_fingerprint` is the SHA-256 hex digest of the canonical trust-pin string:
+
+```text
+${serverId}|${daemonPublicKeyB64}|${relayEndpoint}|${useTls}|${minimumSecurityMode ?? ''}
+```
+
+where `serverId` and `daemonPublicKeyB64` are trimmed, `relayEndpoint` is normalized `host:port`
+(or `[ipv6]:port`) with the hostname lowercased, `useTls` is `true` or `false` (defaulting to
+`port === 443` when omitted from an `#offer=` payload), and `minimumSecurityMode` is `protected` or
+an empty string. Both the API and the browser bootstrap page compute this exact digest.
+
 `console_origin` is an HTTPS origin with no credentials, query string or fragment. A pairing link
 containing `password=` is rejected; the administrator enters the password in a separate password
 field when password synchronization is enabled. The API validates the plaintext profile against the
@@ -631,7 +653,8 @@ project access checks.
 - Console profile rows are credential-like operational secrets. They are never exposed through the
   ordinary registry DTOs, logs or analytics events.
 - Event payloads store only the documented allowlist.
-- `paseo_app_base_url` must use HTTPS and cannot contain credentials, a query string or a fragment.
+- `paseo_app_base_url` must use HTTPS, cannot contain credentials, a query string or a fragment, and
+  cannot be written by a machine API key.
 - Machine writes use exact-key ownership in addition to team permission.
 - The sync client uses a dedicated external-agent API key for the machine, not a person's API key.
   One machine key may own several hubs on that machine. A personal key works technically but mixes

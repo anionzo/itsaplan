@@ -96,6 +96,13 @@ function assertPaseoBaseUrl(value: string | null | undefined): void {
   }
 }
 
+function normalizePaseoBaseUrl(value: string | null | undefined): string | null {
+  const trimmed = value?.trim().replace(/\/+$/, '') ?? '';
+  if (!trimmed) return null;
+  assertPaseoBaseUrl(trimmed);
+  return trimmed;
+}
+
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value && typeof value === 'object') {
@@ -231,7 +238,8 @@ export async function upsertHub(
   apiKeyId: string | null,
 ) {
   if (input.hubId !== hubId) throw new HttpError(400, 'hubId must match the path');
-  assertPaseoBaseUrl(input.paseoAppBaseUrl);
+  const isMachineKey = apiKeyId !== null;
+  const normalizedBaseUrl = isMachineKey ? null : normalizePaseoBaseUrl(input.paseoAppBaseUrl);
   const installedAt = parseIso(input.installedAt, 'installedAt');
   const updatedAtSource = parseIso(input.updatedAt, 'updatedAt');
   const now = new Date();
@@ -258,7 +266,9 @@ export async function upsertHub(
   };
   const mergeOnly = {
     paseoServerId: input.paseoServerId || existing?.paseoServerId || null,
-    paseoAppBaseUrl: input.paseoAppBaseUrl || existing?.paseoAppBaseUrl || null,
+    paseoAppBaseUrl: isMachineKey
+      ? (existing?.paseoAppBaseUrl ?? null)
+      : (normalizedBaseUrl ?? existing?.paseoAppBaseUrl ?? null),
   };
 
   if (!existing) {
@@ -297,10 +307,10 @@ export async function patchHub(
   },
 ) {
   await getHub(teamId, hubId);
-  assertPaseoBaseUrl(input.paseoAppBaseUrl);
   const set: Partial<typeof slpHub.$inferInsert> = { updatedAt: new Date() };
   if ('paseoServerId' in input) set.paseoServerId = input.paseoServerId ?? null;
-  if ('paseoAppBaseUrl' in input) set.paseoAppBaseUrl = input.paseoAppBaseUrl ?? null;
+  if ('paseoAppBaseUrl' in input)
+    set.paseoAppBaseUrl = normalizePaseoBaseUrl(input.paseoAppBaseUrl);
   if (input.clearOwnerKey) set.ownerKeyId = null;
   const [updated] = await db.update(slpHub).set(set).where(eq(slpHub.id, hubId)).returning();
   return hubDto(updated);

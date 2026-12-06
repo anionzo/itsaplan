@@ -124,7 +124,35 @@ export const searchSlpIssues = (teamId: number, q: string) =>
 export interface SlpConsoleConfig {
   consoleOrigin: string | null;
   embedEnabled: boolean;
+  passwordSyncEnabled: boolean;
+  profileCount: number;
   updatedAt: string | null;
+}
+
+export interface SlpConsoleProfile {
+  id: string;
+  serverId: string;
+  label: string | null;
+  trustFingerprint: string;
+  hasPassword: boolean;
+  trustedBy: string | null;
+  trustedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SlpPairingPreview {
+  serverId: string;
+  relayEndpoint: string;
+  useTls: boolean;
+  minimumSecurityMode: 'protected' | null;
+  daemonPublicKeyB64: string;
+  trustFingerprint: string;
+}
+
+export interface SlpConsoleBootstrapToken {
+  token: string;
+  expiresAt: string;
 }
 
 export const getSlpConsole = (teamId: number) =>
@@ -132,9 +160,42 @@ export const getSlpConsole = (teamId: number) =>
 
 export const putSlpConsole = (
   teamId: number,
-  body: { consoleOrigin?: string | null; embedEnabled?: boolean },
+  body: { consoleOrigin?: string | null; embedEnabled?: boolean; passwordSyncEnabled?: boolean },
 ) =>
   request<SlpConsoleConfig>(`/teams/${teamId}/slp/console`, {
     method: 'PUT',
     body: JSON.stringify(body),
+  });
+
+export const listSlpConsoleProfiles = (teamId: number) =>
+  request<SlpConsoleProfile[]>(`/teams/${teamId}/slp/console/profiles`);
+
+export const previewSlpPairing = (teamId: number, pairingLink: string) =>
+  request<SlpPairingPreview>(`/teams/${teamId}/slp/console/pairing/preview`, {
+    method: 'POST',
+    body: JSON.stringify({ pairingLink }),
+  });
+
+export const confirmSlpPairing = (
+  teamId: number,
+  body: {
+    pairingLink: string;
+    trustFingerprint: string;
+    label?: string | null;
+    password?: string | null;
+  },
+) =>
+  request<SlpConsoleProfile>(`/teams/${teamId}/slp/console/pairing/confirm`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+
+export const deleteSlpConsoleProfile = (teamId: number, profileId: string) =>
+  request<void>(`/teams/${teamId}/slp/console/profiles/${encodeURIComponent(profileId)}`, {
+    method: 'DELETE',
+  });
+
+export const createSlpConsoleBootstrap = (teamId: number) =>
+  request<SlpConsoleBootstrapToken>(`/teams/${teamId}/slp/console/bootstrap`, {
+    method: 'POST',
   });

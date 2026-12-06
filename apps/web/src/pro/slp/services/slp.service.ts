@@ -2,12 +2,17 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  confirmSlpPairing,
+  createSlpConsoleBootstrap,
+  deleteSlpConsoleProfile,
   getSlpConsole,
   getSlpSessionTree,
+  listSlpConsoleProfiles,
   listSlpHubs,
   listSlpSessions,
   patchSlpHub,
   patchSlpSession,
+  previewSlpPairing,
   putSlpConsole,
   searchSlpIssues,
   type SlpHubPatch,
@@ -75,8 +80,59 @@ export const useSlpConsoleQuery = (teamId: number, enabled = true) =>
 export function usePutSlpConsole(teamId: number) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { consoleOrigin?: string | null; embedEnabled?: boolean }) =>
-      putSlpConsole(teamId, body),
+    mutationFn: (body: {
+      consoleOrigin?: string | null;
+      embedEnabled?: boolean;
+      passwordSyncEnabled?: boolean;
+    }) => putSlpConsole(teamId, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
+  });
+}
+
+export const useSlpConsoleProfilesQuery = (teamId: number, enabled = true) =>
+  useQuery({
+    queryKey: qk.slpConsoleProfiles(teamId),
+    queryFn: () => listSlpConsoleProfiles(teamId),
+    enabled,
+  });
+
+export function usePreviewSlpPairing(teamId: number) {
+  return useMutation({
+    mutationFn: (pairingLink: string) => previewSlpPairing(teamId, pairingLink),
+  });
+}
+
+export function useConfirmSlpPairing(teamId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {
+      pairingLink: string;
+      trustFingerprint: string;
+      label?: string | null;
+      password?: string | null;
+    }) => confirmSlpPairing(teamId, body),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: qk.slpConsoleProfiles(teamId) }),
+        qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
+      ]),
+  });
+}
+
+export function useDeleteSlpConsoleProfile(teamId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (profileId: string) => deleteSlpConsoleProfile(teamId, profileId),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: qk.slpConsoleProfiles(teamId) }),
+        qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
+      ]),
+  });
+}
+
+export function useCreateSlpConsoleBootstrap(teamId: number) {
+  return useMutation({
+    mutationFn: () => createSlpConsoleBootstrap(teamId),
   });
 }

@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { createHash } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import { auth } from '@repo/auth';
+import { db } from '@repo/db';
 import { apiKeyApi, app, authedApi, createProject, type Api } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
@@ -7,6 +10,10 @@ import { teamOf } from '#tests/helpers/agents';
 import { addProjectMember } from '#tests/helpers/members';
 import { createRole } from '#tests/helpers/roles';
 import { setPermissionExtensions } from '#shared/permissions';
+import { slpConsoleBootstrap, slpConsoleProfile } from '../slp/tables';
+import { auditEvent, flushAuditWrites, installAuditLog } from '../audit-log';
+
+installAuditLog();
 
 const EXTENSION = [
   { resource: 'slp_registry', from: 'ai_agents', actions: ['read', 'edit'] },
@@ -471,5 +478,299 @@ describe('SLP registry', () => {
       .slp.console.put({ consoleOrigin: 'https://paseo.example.com/' });
     expect(good.status).toBe(200);
     expect(good.data!.consoleOrigin).toBe('https://paseo.example.com');
+
+    const toggled = await asOwner
+      .teams({ teamId })
+      .slp.console.put({ embedEnabled: false, passwordSyncEnabled: true });
+    expect(toggled.status).toBe(200);
+    expect(toggled.data).toMatchObject({
+      consoleOrigin: 'https://paseo.example.com',
+      embedEnabled: false,
+      passwordSyncEnabled: true,
+    });
+  });
+
+  it('ignores paseoAppBaseUrl on machine key PUT while allowing browser PATCH', async () => {
+    const { asOwner, asFirstKey, teamId } = await setup();
+    const hubId = crypto.randomUUID();
+
+    const machinePut = await hubs(
+      asFirstKey,
+      teamId,
+    )({ hubId }).put({
+      ...hubBody(hubId),
+      paseoAppBaseUrl: 'https://phish.example.com',
+    });
+    expect(machinePut.status).toBe(200);
+    expect(machinePut.data!.paseoAppBaseUrl).toBeNull();
+
+    const adminPatch = await hubs(
+      asOwner,
+      teamId,
+    )({ hubId }).patch({
+      paseoAppBaseUrl: 'https://paseo.example.com/',
+    });
+    expect(adminPatch.status).toBe(200);
+    expect(adminPatch.data!.paseoAppBaseUrl).toBe('https://paseo.example.com');
+
+    const secondPut = await hubs(
+      asFirstKey,
+      teamId,
+    )({ hubId }).put({
+      ...hubBody(hubId),
+      paseoAppBaseUrl: 'https://override.example.com',
+    });
+    expect(secondPut.status).toBe(200);
+    expect(secondPut.data!.paseoAppBaseUrl).toBe('https://paseo.example.com');
+  });
+
+  it('previews, confirms, bootstraps once, handles trust conflicts, and redacts audit logs', async () => {
+    const { asOwner, asFirstKey, teamId } = await setup();
+    const readerRole = await createRole(asOwner, 'MKT', {
+      name: 'SLP viewer',
+      permissions: { slp_registry: { read: true } },
+    });
+    const asReader = await addProjectMember(asOwner, 'MKT', readerRole.data!.id);
+
+    await asOwner.teams({ teamId }).slp.console.put({
+      consoleOrigin: 'https://paseo.example.com',
+      embedEnabled: true,
+      passwordSyncEnabled: false,
+    });
+    expect((await asOwner.teams({ teamId }).slp.console.get()).data!.profileCount).toBe(0);
+
+    const offerPayload = {
+      v: 2,
+      serverId: 'daemon-server-1',
+      daemonPublicKeyB64: 'DaemonPubKey123==',
+      relay: { endpoint: 'relay.paseo.sh:443', useTls: true },
+      minimumSecurityMode: 'protected',
+    };
+    const pairingLink = `https://paseo.example.com/#offer=${Buffer.from(
+      JSON.stringify(offerPayload),
+    ).toString('base64url')}`;
+
+    const preview = await asOwner
+      .teams({ teamId })
+      .slp.console.pairing.preview.post({ pairingLink });
+    expect(preview.status).toBe(200);
+    expect(preview.data).toMatchObject({
+      serverId: 'daemon-server-1',
+      relayEndpoint: 'relay.paseo.sh:443',
+      useTls: true,
+      minimumSecurityMode: 'protected',
+    });
+    expect((await asOwner.teams({ teamId }).slp.console.profiles.get()).data).toEqual([]);
+
+    const mismatch = await asOwner.teams({ teamId }).slp.console.pairing.confirm.post({
+      pairingLink,
+      trustFingerprint: '0'.repeat(64),
+    });
+    expect(mismatch.status).toBe(400);
+
+    const embeddedPassword = await asOwner.teams({ teamId }).slp.console.pairing.preview.post({
+      pairingLink: `${pairingLink}&password=leak`,
+    });
+    expect(embeddedPassword.status).toBe(400);
+
+    const disabledPassword = await asOwner.teams({ teamId }).slp.console.pairing.confirm.post({
+      pairingLink,
+      trustFingerprint: preview.data!.trustFingerprint,
+      password: 'daemon-secret-pw',
+    });
+    expect(disabledPassword.status).toBe(400);
+
+    await asOwner.teams({ teamId }).slp.console.put({ passwordSyncEnabled: true });
+
+    const saved = await asOwner.teams({ teamId }).slp.console.pairing.confirm.post({
+      pairingLink,
+      trustFingerprint: preview.data!.trustFingerprint,
+      label: 'Primary Mac',
+      password: 'daemon-secret-pw',
+    });
+    expect(saved.status).toBe(200);
+    expect(saved.data).toMatchObject({
+      serverId: 'daemon-server-1',
+      label: 'Primary Mac',
+      trustFingerprint: preview.data!.trustFingerprint,
+      hasPassword: true,
+    });
+    expect(JSON.stringify(saved.data)).not.toContain('daemon-secret-pw');
+    expect(JSON.stringify(saved.data)).not.toContain('DaemonPubKey123==');
+    expect((await asOwner.teams({ teamId }).slp.console.get()).data!.profileCount).toBe(1);
+
+    const [storedRow] = await db
+      .select()
+      .from(slpConsoleProfile)
+      .where(eq(slpConsoleProfile.id, saved.data!.id));
+    expect(storedRow.profileCiphertext).not.toContain('DaemonPubKey123==');
+    expect(storedRow.passwordCiphertext).toBeTruthy();
+    expect(storedRow.passwordCiphertext).not.toContain('daemon-secret-pw');
+
+    expect((await asReader.teams({ teamId }).slp.console.bootstrap.post()).status).toBe(403);
+    expect((await asFirstKey.teams({ teamId }).slp.console.bootstrap.post()).status).toBe(403);
+    expect((await asFirstKey.teams({ teamId }).slp.console.profiles.get()).status).toBe(403);
+
+    const tokenRes = await asOwner.teams({ teamId }).slp.console.bootstrap.post();
+    expect(tokenRes.status).toBe(200);
+    expect(new Headers(tokenRes.headers).get('cache-control')).toBe('no-store');
+    const plainToken = tokenRes.data!.token as string;
+    const expectedHash = createHash('sha256').update(plainToken, 'utf8').digest('hex');
+
+    const [bootstrapRow] = await db
+      .select()
+      .from(slpConsoleBootstrap)
+      .where(eq(slpConsoleBootstrap.tokenHash, expectedHash));
+    expect(bootstrapRow).toBeTruthy();
+    expect(bootstrapRow.usedAt).toBeNull();
+
+    const conflictExchange = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          token: plainToken,
+          pins: [{ serverId: 'daemon-server-1', fingerprint: 'f'.repeat(64) }],
+        }),
+      }),
+    );
+    expect(conflictExchange.status).toBe(200);
+    expect(conflictExchange.headers.get('cache-control')).toBe('no-store');
+    const conflictBody = (await conflictExchange.json()) as {
+      profiles: unknown[];
+      conflicts: Array<{ serverId: string }>;
+    };
+    expect(conflictBody.profiles).toEqual([]);
+    expect(conflictBody.conflicts).toHaveLength(1);
+    expect(conflictBody.conflicts[0].serverId).toBe('daemon-server-1');
+
+    const replay = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: plainToken, pins: [] }),
+      }),
+    );
+    expect(replay.status).toBe(401);
+
+    const secondToken = (await asOwner.teams({ teamId }).slp.console.bootstrap.post()).data!
+      .token as string;
+    const successExchange = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: secondToken, pins: [] }),
+      }),
+    );
+    expect(successExchange.status).toBe(200);
+    const successBody = (await successExchange.json()) as {
+      profiles: Array<{ profile: Record<string, unknown>; password?: string }>;
+      conflicts: unknown[];
+    };
+    expect(successBody.conflicts).toEqual([]);
+    expect(successBody.profiles).toHaveLength(1);
+    expect(successBody.profiles[0].password).toBe('daemon-secret-pw');
+    expect('password' in successBody.profiles[0].profile).toBe(false);
+    expect('clientId' in successBody.profiles[0].profile).toBe(false);
+
+    const matchingPinToken = (await asOwner.teams({ teamId }).slp.console.bootstrap.post()).data!
+      .token as string;
+    const matchingPinRes = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          token: matchingPinToken,
+          pins: [{ serverId: 'daemon-server-1', fingerprint: preview.data!.trustFingerprint }],
+        }),
+      }),
+    );
+    expect(matchingPinRes.status).toBe(200);
+    const matchingPinBody = (await matchingPinRes.json()) as {
+      profiles: Array<{ password?: string }>;
+      conflicts: unknown[];
+    };
+    expect(matchingPinBody.conflicts).toEqual([]);
+    expect(matchingPinBody.profiles).toHaveLength(1);
+    expect(matchingPinBody.profiles[0].password).toBe('daemon-secret-pw');
+
+    await asOwner.teams({ teamId }).slp.console.put({ passwordSyncEnabled: false });
+    const offSwitchToken = (await asOwner.teams({ teamId }).slp.console.bootstrap.post()).data!
+      .token as string;
+    const offSwitchRes = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: offSwitchToken, pins: [] }),
+      }),
+    );
+    expect(offSwitchRes.status).toBe(200);
+    const offSwitchBody = (await offSwitchRes.json()) as {
+      profiles: Array<{ password?: string }>;
+    };
+    expect(offSwitchBody.profiles).toHaveLength(1);
+    expect(offSwitchBody.profiles[0].password).toBeUndefined();
+
+    const expiredToken = (await asOwner.teams({ teamId }).slp.console.bootstrap.post()).data!
+      .token as string;
+    const expiredHash = createHash('sha256').update(expiredToken, 'utf8').digest('hex');
+    await db
+      .update(slpConsoleBootstrap)
+      .set({ expiresAt: new Date(Date.now() - 5_000) })
+      .where(eq(slpConsoleBootstrap.tokenHash, expiredHash));
+    const expiredRes = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: expiredToken, pins: [] }),
+      }),
+    );
+    expect(expiredRes.status).toBe(401);
+
+    await flushAuditWrites();
+    const auditRows = await db.select().from(auditEvent);
+    const serializedAudit = JSON.stringify(auditRows);
+    expect(serializedAudit).not.toContain('daemon-secret-pw');
+    expect(serializedAudit).not.toContain('DaemonPubKey123==');
+    expect(serializedAudit).not.toContain(plainToken);
+
+    expect(
+      (
+        await asFirstKey
+          .teams({ teamId })
+          .slp.console.profiles({ profileId: saved.data!.id })
+          .delete()
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await asOwner
+          .teams({ teamId })
+          .slp.console.profiles({ profileId: crypto.randomUUID() })
+          .delete()
+      ).status,
+    ).toBe(404);
+
+    const disabledEmbedToken = (await asOwner.teams({ teamId }).slp.console.bootstrap.post()).data!
+      .token as string;
+    await asOwner.teams({ teamId }).slp.console.put({ embedEnabled: false });
+    const disabledEmbedRes = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: disabledEmbedToken, pins: [] }),
+      }),
+    );
+    expect(disabledEmbedRes.status).toBe(403);
+    expect(disabledEmbedRes.headers.get('cache-control')).toBe('no-store');
+    await asOwner.teams({ teamId }).slp.console.put({ embedEnabled: true });
+
+    const deleted = await asOwner
+      .teams({ teamId })
+      .slp.console.profiles({ profileId: saved.data!.id })
+      .delete();
+    expect(deleted.status).toBe(204);
+    expect((await asOwner.teams({ teamId }).slp.console.profiles.get()).data).toEqual([]);
+    expect((await asOwner.teams({ teamId }).slp.console.get()).data!.profileCount).toBe(0);
   });
 });

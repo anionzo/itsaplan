@@ -34,23 +34,27 @@ import zhTW from './messages/zh-TW.json';
 // The messages this build adds through the cloud seam. English merges into the typed
 // catalogue; another language returns its own tree, and a missing key falls back to
 // English.
-export const cloudMessages = { forms: en, slp: slpEn };
+export const cloudMessages = {
+  forms: en,
+  slp: slpEn,
+  sections: { settings: slpEn.navSections },
+};
 
 const TRANSLATED: Partial<Record<Locale, MessageTree>> = {
-  ar: { forms: ar, slp: slpAr },
-  'es-ES': { forms: esES, slp: slpEsES },
-  fa: { forms: fa, slp: slpFa },
-  fr: { forms: fr, slp: slpFr },
-  id: { forms: id, slp: slpId },
-  it: { forms: it, slp: slpIt },
-  ko: { forms: ko, slp: slpKo },
-  'pt-BR': { forms: ptBR, slp: slpPtBR },
-  ru: { forms: ru, slp: slpRu },
-  tr: { forms: tr, slp: slpTr },
-  uk: { forms: uk, slp: slpUk },
-  vi: { forms: vi, slp: slpVi },
-  'zh-CN': { forms: zhCN, slp: slpZhCN },
-  'zh-TW': { forms: zhTW, slp: slpZhTW },
+  ar: { forms: ar, slp: slpAr, sections: { settings: slpAr.navSections } },
+  'es-ES': { forms: esES, slp: slpEsES, sections: { settings: slpEsES.navSections } },
+  fa: { forms: fa, slp: slpFa, sections: { settings: slpFa.navSections } },
+  fr: { forms: fr, slp: slpFr, sections: { settings: slpFr.navSections } },
+  id: { forms: id, slp: slpId, sections: { settings: slpId.navSections } },
+  it: { forms: it, slp: slpIt, sections: { settings: slpIt.navSections } },
+  ko: { forms: ko, slp: slpKo, sections: { settings: slpKo.navSections } },
+  'pt-BR': { forms: ptBR, slp: slpPtBR, sections: { settings: slpPtBR.navSections } },
+  ru: { forms: ru, slp: slpRu, sections: { settings: slpRu.navSections } },
+  tr: { forms: tr, slp: slpTr, sections: { settings: slpTr.navSections } },
+  uk: { forms: uk, slp: slpUk, sections: { settings: slpUk.navSections } },
+  vi: { forms: vi, slp: slpVi, sections: { settings: slpVi.navSections } },
+  'zh-CN': { forms: zhCN, slp: slpZhCN, sections: { settings: slpZhCN.navSections } },
+  'zh-TW': { forms: zhTW, slp: slpZhTW, sections: { settings: slpZhTW.navSections } },
 };
 
 export async function loadCloudMessages(locale: Locale): Promise<MessageTree> {

@@ -67,6 +67,7 @@ export const qk = {
   slpIssueSearch: (teamId: number, q: string) =>
     ['team', teamId, 'slp', 'issue-search', q] as const,
   slpConsole: (teamId: number) => ['team', teamId, 'slp', 'console'] as const,
+  slpConsoleProfiles: (teamId: number) => ['team', teamId, 'slp', 'console-profiles'] as const,
   teamProjects: (teamId: number, params: unknown) => ['team', teamId, 'projects', params] as const,
   // Every project of the team, for the pickers and the MCP switches that act on all
   // of them.
