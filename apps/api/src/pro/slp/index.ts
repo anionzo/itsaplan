@@ -17,8 +17,10 @@ import {
   slpIssueSearchQuery,
   slpSessionListQuery,
   slpSessionParams,
+  putSlpConsoleBody,
   upsertSlpHubBody,
 } from './model';
+import { putConsoleConfig, readConsoleConfig } from './console';
 import {
   ingestEvents,
   listHubs,
@@ -244,6 +246,38 @@ export const proSlpRoutes = new Elysia({
         summary: 'Correct an SLP session issue link',
         description:
           'Set or clear the linked issue. The correction locks the link unless issueLinkLocked is false.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .get('/teams/:teamId/slp/console', ({ params }) => readConsoleConfig(Number(params.teamId)), {
+    params: teamParams,
+    teamPermission: [REGISTRY, 'read'],
+    response: { 200: t.Any(), ...accessErrors },
+    detail: {
+      summary: 'Read the SLP console configuration',
+      description: 'The configured Paseo console origin and whether embedding is enabled.',
+      ...requiresPermission([REGISTRY, 'read']),
+    },
+  })
+
+  .put(
+    '/teams/:teamId/slp/console',
+    async ({ params, body, request }) => {
+      requireBrowserSession(request, 'Console configuration requires a browser session');
+      return putConsoleConfig(Number(params.teamId), body);
+    },
+    {
+      params: teamParams,
+      body: putSlpConsoleBody,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Configure the SLP console',
+        description:
+          'Set or clear the Paseo console origin and toggle embedding. The origin is team ' +
+          'configuration: machine API keys cannot write it.',
         ...requiresPermission([REGISTRY, 'edit']),
       },
     },

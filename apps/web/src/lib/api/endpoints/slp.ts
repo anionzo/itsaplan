@@ -120,3 +120,21 @@ export const patchSlpSession = (
 
 export const searchSlpIssues = (teamId: number, q: string) =>
   request<SlpIssueOption[]>(`/teams/${teamId}/slp/issue-options?q=${encodeURIComponent(q)}`);
+
+export interface SlpConsoleConfig {
+  consoleOrigin: string | null;
+  embedEnabled: boolean;
+  updatedAt: string | null;
+}
+
+export const getSlpConsole = (teamId: number) =>
+  request<SlpConsoleConfig>(`/teams/${teamId}/slp/console`);
+
+export const putSlpConsole = (
+  teamId: number,
+  body: { consoleOrigin?: string | null; embedEnabled?: boolean },
+) =>
+  request<SlpConsoleConfig>(`/teams/${teamId}/slp/console`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  });

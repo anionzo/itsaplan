@@ -64,3 +64,8 @@ export const patchSlpSessionBody = t.Object({
   issueId: t.Optional(t.Nullable(t.Number())),
   issueLinkLocked: t.Optional(t.Boolean()),
 });
+
+export const putSlpConsoleBody = t.Object({
+  consoleOrigin: t.Optional(t.Nullable(t.String({ maxLength: 2000 }))),
+  embedEnabled: t.Optional(t.Boolean()),
+});

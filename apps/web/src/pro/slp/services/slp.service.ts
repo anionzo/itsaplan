@@ -2,11 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  getSlpConsole,
   getSlpSessionTree,
   listSlpHubs,
   listSlpSessions,
   patchSlpHub,
   patchSlpSession,
+  putSlpConsole,
   searchSlpIssues,
   type SlpHubPatch,
   type SlpSessionListParams,
@@ -64,5 +66,17 @@ export function usePatchSlpSession(teamId: number) {
       patch: SlpSessionPatch;
     }) => patchSlpSession(teamId, hubId, agentId, patch),
     onSuccess: invalidate,
+  });
+}
+
+export const useSlpConsoleQuery = (teamId: number, enabled = true) =>
+  useQuery({ queryKey: qk.slpConsole(teamId), queryFn: () => getSlpConsole(teamId), enabled });
+
+export function usePutSlpConsole(teamId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { consoleOrigin?: string | null; embedEnabled?: boolean }) =>
+      putSlpConsole(teamId, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
   });
 }

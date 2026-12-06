@@ -419,4 +419,57 @@ describe('SLP registry', () => {
     expect(invalidKind.data).toMatchObject({ accepted: 0, duplicates: 0 });
     expect(invalidKind.data!.rejected).toHaveLength(1);
   });
+  it('reads and writes the console configuration with browser-only writes', async () => {
+    const { asOwner, asFirstKey, teamId } = await setup();
+
+    const empty = await asOwner.teams({ teamId }).slp.console.get();
+    expect(empty.status).toBe(200);
+    expect(empty.data).toMatchObject({ consoleOrigin: null, embedEnabled: true });
+
+    const saved = await asOwner
+      .teams({ teamId })
+      .slp.console.put({ consoleOrigin: 'https://paseo.example.com', embedEnabled: false });
+    expect(saved.status).toBe(200);
+    expect(saved.data).toMatchObject({
+      consoleOrigin: 'https://paseo.example.com',
+      embedEnabled: false,
+    });
+    expect(saved.data!.updatedAt).toBeTruthy();
+
+    const reread = await asOwner.teams({ teamId }).slp.console.get();
+    expect(reread.data!.consoleOrigin).toBe('https://paseo.example.com');
+
+    const cleared = await asOwner.teams({ teamId }).slp.console.put({ consoleOrigin: null });
+    expect(cleared.status).toBe(200);
+    expect(cleared.data!.consoleOrigin).toBeNull();
+
+    const machineRead = await asFirstKey.teams({ teamId }).slp.console.get();
+    expect(machineRead.status).toBe(200);
+    const machineWrite = await asFirstKey
+      .teams({ teamId })
+      .slp.console.put({ consoleOrigin: 'https://evil.example.com' });
+    expect(machineWrite.status).toBe(403);
+  });
+
+  it('rejects console origins that are not bare HTTPS origins', async () => {
+    const { asOwner, teamId } = await setup();
+
+    for (const bad of [
+      'http://paseo.example.com',
+      'https://user:pw@paseo.example.com',
+      'https://paseo.example.com/console',
+      'https://paseo.example.com/?x=1',
+      'https://paseo.example.com/#frag',
+      'not a url',
+    ]) {
+      const res = await asOwner.teams({ teamId }).slp.console.put({ consoleOrigin: bad });
+      expect(res.status).toBe(400);
+    }
+
+    const good = await asOwner
+      .teams({ teamId })
+      .slp.console.put({ consoleOrigin: 'https://paseo.example.com/' });
+    expect(good.status).toBe(200);
+    expect(good.data!.consoleOrigin).toBe('https://paseo.example.com');
+  });
 });

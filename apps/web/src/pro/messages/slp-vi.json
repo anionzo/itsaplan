@@ -54,5 +54,14 @@
   "issueLink": "Issue liên kết",
   "issuePanelTitle": "SLP sessions",
   "hubsFailed": "Không tải được các hub.",
-  "sessionsFailed": "Không tải được các session."
+  "sessionsFailed": "Không tải được các session.",
+  "console": "Bảng điều khiển Paseo",
+  "consoleDescription": "Paseo web console nhúng của nhóm. Origin console là cấu hình của nhóm; máy không thể thay đổi.",
+  "consoleOriginLabel": "Origin console",
+  "consoleSave": "Lưu",
+  "consoleSaved": "Đã lưu cấu hình console",
+  "consoleClear": "Xóa",
+  "consoleEmbed": "Nhúng console vào trang này",
+  "consoleNotConfigured": "Chưa cấu hình origin console. Quản trị viên có thể nhập HTTPS origin của một bản Paseo web tự host.",
+  "consoleOpenExternal": "Mở trong tab mới"
 }

@@ -17,6 +17,7 @@ import SlpSessionFilters, { type SlpFilters } from './components/SlpSessionFilte
 import SlpSessionsCard from './components/SlpSessionsCard';
 import SlpSessionTree from './components/SlpSessionTree';
 import SlpHubEditDialog from './components/SlpHubEditDialog';
+import SlpConsoleCard from './components/SlpConsoleCard';
 import SlpSessionDetailActions from './components/SlpSessionDetailActions';
 
 export default function SlpSettingsSection({ teamId }: { teamId: number }) {
@@ -59,6 +60,7 @@ export default function SlpSettingsSection({ teamId }: { teamId: number }) {
         ) : (
           <SlpHubsCard hubs={hubs.data ?? []} canEdit={canEdit} onEdit={setEditingHub} />
         )}
+        <SlpConsoleCard teamId={teamId} canEdit={canEdit} />
         <Card>
           <CardHeader>
             <CardTitle>{t('sessions')}</CardTitle>

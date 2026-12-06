@@ -77,3 +77,50 @@ export const slpSessionEvent = pgTable(
   },
   (table) => [index('slp_session_event_hub_agent_ts_idx').on(table.hubId, table.agentId, table.ts)],
 );
+
+// The SQL is hand-written in pro-migrations/0011_slp_console.sql.
+export const slpConsoleConfig = pgTable('slp_console_config', {
+  teamId: integer('team_id').primaryKey(),
+  consoleOrigin: text('console_origin'),
+  passwordSyncEnabled: boolean('password_sync_enabled').notNull().default(false),
+  embedEnabled: boolean('embed_enabled').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const slpConsoleProfile = pgTable(
+  'slp_console_profile',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    teamId: integer('team_id').notNull(),
+    serverId: text('server_id').notNull(),
+    label: text('label'),
+    profileCiphertext: text('profile_ciphertext').notNull(),
+    profileIv: text('profile_iv').notNull(),
+    profileAuthTag: text('profile_auth_tag').notNull(),
+    trustFingerprint: text('trust_fingerprint').notNull(),
+    passwordCiphertext: text('password_ciphertext'),
+    passwordIv: text('password_iv'),
+    passwordAuthTag: text('password_auth_tag'),
+    trustedBy: text('trusted_by'),
+    trustedAt: timestamp('trusted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('slp_console_profile_team_idx').on(table.teamId)],
+);
+
+export const slpConsoleBootstrap = pgTable(
+  'slp_console_bootstrap',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    teamId: integer('team_id').notNull(),
+    userId: text('user_id').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    result: jsonb('result').$type<Record<string, unknown>>(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('slp_console_bootstrap_team_idx').on(table.teamId, table.createdAt)],
+);
