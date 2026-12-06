@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "Mật khẩu",
   "pairingPasswordSaved": "Đã đồng bộ",
   "pairingTrustedAt": "Đã tin cậy",
+  "consoleResetBrowser": "Xóa cache trình duyệt",
+  "consoleBrowserResetDone": "Đã xóa dữ liệu Paseo trên trình duyệt",
+  "consoleNoAccess": "Bạn chưa có quyền truy cập nhóm nào có quyền xem Paseo console.",
+  "consoleTeamSelect": "Chọn nhóm",
+  "pairingEditHost": "Đổi tên host",
+  "pairingEditTitle": "Đổi tên host console",
+  "pairingEditDescription": "Thay đổi tên hiển thị của host này trong Paseo console nhúng.",
+  "pairingUpdated": "Đã cập nhật tên host",
+  "pairingLabelPlaceholder": "Ví dụ: Mac Studio / VPS Prod",
+  "pairingLabelHint": "Để trống nếu muốn dùng server ID.",
   "navSections": {
     "slp": {
       "label": "SLP registry",

@@ -8,8 +8,10 @@ import {
   getSlpConsole,
   getSlpSessionTree,
   listSlpConsoleProfiles,
+  listSlpConsoles,
   listSlpHubs,
   listSlpSessions,
+  patchSlpConsoleProfile,
   patchSlpHub,
   patchSlpSession,
   previewSlpPairing,
@@ -74,6 +76,32 @@ export function usePatchSlpSession(teamId: number) {
   });
 }
 
+const CONSOLE_SYNC_NEEDED_PREFIX = 'slp_console_sync_needed:';
+
+export function markSlpConsoleSyncNeeded(teamId: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(`${CONSOLE_SYNC_NEEDED_PREFIX}${teamId}`, '1');
+  } catch {
+    // ignore storage restriction
+  }
+}
+
+export function consumeSlpConsoleSyncNeeded(teamId: number): boolean {
+  if (typeof window === 'undefined') return false;
+  const key = `${CONSOLE_SYNC_NEEDED_PREFIX}${teamId}`;
+  try {
+    const needed = window.localStorage.getItem(key) === '1';
+    if (needed) window.localStorage.removeItem(key);
+    return needed;
+  } catch {
+    return false;
+  }
+}
+
+export const useSlpConsolesQuery = () =>
+  useQuery({ queryKey: qk.slpConsoles, queryFn: listSlpConsoles });
+
 export const useSlpConsoleQuery = (teamId: number, enabled = true) =>
   useQuery({ queryKey: qk.slpConsole(teamId), queryFn: () => getSlpConsole(teamId), enabled });
 
@@ -85,7 +113,11 @@ export function usePutSlpConsole(teamId: number) {
       embedEnabled?: boolean;
       passwordSyncEnabled?: boolean;
     }) => putSlpConsole(teamId, body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
+        qc.invalidateQueries({ queryKey: qk.slpConsoles }),
+      ]),
   });
 }
 
@@ -111,11 +143,30 @@ export function useConfirmSlpPairing(teamId: number) {
       label?: string | null;
       password?: string | null;
     }) => confirmSlpPairing(teamId, body),
-    onSuccess: () =>
-      Promise.all([
+    onSuccess: () => {
+      markSlpConsoleSyncNeeded(teamId);
+      return Promise.all([
         qc.invalidateQueries({ queryKey: qk.slpConsoleProfiles(teamId) }),
         qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
-      ]),
+        qc.invalidateQueries({ queryKey: qk.slpConsoles }),
+      ]);
+    },
+  });
+}
+
+export function usePatchSlpConsoleProfile(teamId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ profileId, label }: { profileId: string; label: string | null }) =>
+      patchSlpConsoleProfile(teamId, profileId, { label }),
+    onSuccess: () => {
+      markSlpConsoleSyncNeeded(teamId);
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: qk.slpConsoleProfiles(teamId) }),
+        qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
+        qc.invalidateQueries({ queryKey: qk.slpConsoles }),
+      ]);
+    },
   });
 }
 
@@ -123,11 +174,14 @@ export function useDeleteSlpConsoleProfile(teamId: number) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (profileId: string) => deleteSlpConsoleProfile(teamId, profileId),
-    onSuccess: () =>
-      Promise.all([
+    onSuccess: () => {
+      markSlpConsoleSyncNeeded(teamId);
+      return Promise.all([
         qc.invalidateQueries({ queryKey: qk.slpConsoleProfiles(teamId) }),
         qc.invalidateQueries({ queryKey: qk.slpConsole(teamId) }),
-      ]),
+        qc.invalidateQueries({ queryKey: qk.slpConsoles }),
+      ]);
+    },
   });
 }
 

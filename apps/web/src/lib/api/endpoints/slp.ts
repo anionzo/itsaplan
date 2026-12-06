@@ -121,6 +121,17 @@ export const patchSlpSession = (
 export const searchSlpIssues = (teamId: number, q: string) =>
   request<SlpIssueOption[]>(`/teams/${teamId}/slp/issue-options?q=${encodeURIComponent(q)}`);
 
+export interface SlpUserConsoleEntry {
+  teamId: number;
+  teamRef: string;
+  teamName: string;
+  consoleOrigin: string | null;
+  embedEnabled: boolean;
+  passwordSyncEnabled: boolean;
+  profileCount: number;
+  canEdit: boolean;
+}
+
 export interface SlpConsoleConfig {
   consoleOrigin: string | null;
   embedEnabled: boolean;
@@ -154,6 +165,8 @@ export interface SlpConsoleBootstrapToken {
   token: string;
   expiresAt: string;
 }
+
+export const listSlpConsoles = () => request<SlpUserConsoleEntry[]>('/slp/consoles');
 
 export const getSlpConsole = (teamId: number) =>
   request<SlpConsoleConfig>(`/teams/${teamId}/slp/console`);
@@ -189,6 +202,19 @@ export const confirmSlpPairing = (
     method: 'POST',
     body: JSON.stringify(body),
   });
+
+export const patchSlpConsoleProfile = (
+  teamId: number,
+  profileId: string,
+  body: { label: string | null },
+) =>
+  request<SlpConsoleProfile>(
+    `/teams/${teamId}/slp/console/profiles/${encodeURIComponent(profileId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    },
+  );
 
 export const deleteSlpConsoleProfile = (teamId: number, profileId: string) =>
   request<void>(`/teams/${teamId}/slp/console/profiles/${encodeURIComponent(profileId)}`, {

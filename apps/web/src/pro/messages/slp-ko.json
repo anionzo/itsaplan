@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "비밀번호",
   "pairingPasswordSaved": "동기화됨",
   "pairingTrustedAt": "신뢰 시각",
+  "consoleResetBrowser": "브라우저 캐시 초기화",
+  "consoleBrowserResetDone": "브라우저의 Paseo 캐시가 삭제되었습니다",
+  "consoleNoAccess": "Paseo 콘솔 권한이 있는 팀에 액세스할 수 없습니다.",
+  "consoleTeamSelect": "팀 선택",
+  "pairingEditHost": "호스트 이름 변경",
+  "pairingEditTitle": "콘솔 호스트 이름 변경",
+  "pairingEditDescription": "내장 Paseo 콘솔에 표시되는 이름을 변경합니다.",
+  "pairingUpdated": "콘솔 호스트가 업데이트되었습니다",
+  "pairingLabelPlaceholder": "예: Mac Studio / 운영 VPS",
+  "pairingLabelHint": "비워 두면 서버 ID를 사용합니다.",
   "navSections": {
     "slp": {
       "label": "SLP 레지스트리",

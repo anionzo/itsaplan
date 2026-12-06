@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "Password",
   "pairingPasswordSaved": "Synced",
   "pairingTrustedAt": "Trusted",
+  "consoleResetBrowser": "Reset browser cache",
+  "consoleBrowserResetDone": "Browser Paseo cache cleared",
+  "consoleNoAccess": "You do not have access to any team with Paseo console permissions.",
+  "consoleTeamSelect": "Select team",
+  "pairingEditHost": "Rename host",
+  "pairingEditTitle": "Rename console host",
+  "pairingEditDescription": "Change the display name shown in the embedded Paseo console.",
+  "pairingUpdated": "Console host updated",
+  "pairingLabelPlaceholder": "e.g. Mac Studio / Prod VPS",
+  "pairingLabelHint": "Leave blank to use the server ID.",
   "navSections": {
     "slp": {
       "label": "SLP registry",

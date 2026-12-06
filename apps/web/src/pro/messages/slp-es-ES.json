@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "Contraseña",
   "pairingPasswordSaved": "Sincronizada",
   "pairingTrustedAt": "Confiado",
+  "consoleResetBrowser": "Restablecer caché del navegador",
+  "consoleBrowserResetDone": "Caché de Paseo del navegador borrada",
+  "consoleNoAccess": "No tienes acceso a ningún equipo con permisos para la consola Paseo.",
+  "consoleTeamSelect": "Seleccionar equipo",
+  "pairingEditHost": "Renombrar host",
+  "pairingEditTitle": "Renombrar host de consola",
+  "pairingEditDescription": "Cambia el nombre visible que se muestra en la consola Paseo incrustada.",
+  "pairingUpdated": "Host de consola actualizado",
+  "pairingLabelPlaceholder": "p. ej., Mac Studio / VPS Prod",
+  "pairingLabelHint": "Déjalo vacío para usar el ID del servidor.",
   "navSections": {
     "slp": {
       "label": "Registro SLP",

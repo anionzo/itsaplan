@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "كلمة المرور",
   "pairingPasswordSaved": "متزامنة",
   "pairingTrustedAt": "تاريخ الوثوق",
+  "consoleResetBrowser": "إعادة تعيين ذاكرة المتصفح",
+  "consoleBrowserResetDone": "تم مسح بيانات Paseo في المتصفح",
+  "consoleNoAccess": "ليس لديك صلاحية للوصول إلى أي فريق لديه أذونات وحدة تحكم Paseo.",
+  "consoleTeamSelect": "اختر الفريق",
+  "pairingEditHost": "إعادة تسمية المضيف",
+  "pairingEditTitle": "إعادة تسمية مضيف وحدة التحكم",
+  "pairingEditDescription": "تغيير اسم العرض الظاهر في وحدة تحكم Paseo المضمنة.",
+  "pairingUpdated": "تم تحديث مضيف وحدة التحكم",
+  "pairingLabelPlaceholder": "مثال: Mac Studio / VPS الإنتاج",
+  "pairingLabelHint": "اتركه فارغًا لاستخدام معرّف الخادم.",
   "navSections": {
     "slp": {
       "label": "سجل SLP",

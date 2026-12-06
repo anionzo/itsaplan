@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "رمز عبور",
   "pairingPasswordSaved": "همگام‌سازی‌شده",
   "pairingTrustedAt": "زمان اعتماد",
+  "consoleResetBrowser": "بازنشانی حافظه مرورگر",
+  "consoleBrowserResetDone": "داده‌های Paseo در مرورگر پاک شد",
+  "consoleNoAccess": "به هیچ تیمی با دسترسی کنسول Paseo دسترسی ندارید.",
+  "consoleTeamSelect": "انتخاب تیم",
+  "pairingEditHost": "تغییر نام میزبان",
+  "pairingEditTitle": "تغییر نام میزبان کنسول",
+  "pairingEditDescription": "نام نمایشی نشان‌داده‌شده در کنسول تعبیه‌شده Paseo را تغییر دهید.",
+  "pairingUpdated": "میزبان کنسول به‌روزرسانی شد",
+  "pairingLabelPlaceholder": "مثلاً: Mac Studio / VPS تولید",
+  "pairingLabelHint": "برای استفاده از شناسه سرور خالی بگذارید.",
   "navSections": {
     "slp": {
       "label": "ثبت SLP",

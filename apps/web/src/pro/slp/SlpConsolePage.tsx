@@ -8,9 +8,19 @@ import { Button } from '@/components/ui/button';
 import SectionPageView from '@/components/common/page/SectionPageView';
 import { teamSectionPath } from '@/utils/paths';
 import { useTeamQuery } from '@/services/teams.service';
-import { useCreateSlpConsoleBootstrap, useSlpConsoleQuery } from './services/slp.service';
+import {
+  consumeSlpConsoleSyncNeeded,
+  useCreateSlpConsoleBootstrap,
+  useSlpConsoleQuery,
+} from './services/slp.service';
 
-export default function SlpConsolePage({ teamId }: { teamId: number }) {
+export default function SlpConsolePage({
+  teamId,
+  resetSeq = 0,
+}: {
+  teamId: number;
+  resetSeq?: number;
+}) {
   const t = useTranslations('slp');
   const config = useSlpConsoleQuery(teamId);
   const teamQuery = useTeamQuery(teamId);
@@ -24,7 +34,7 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
   const consoleOrigin = config.data?.consoleOrigin ?? null;
   const embedEnabled = config.data?.embedEnabled ?? true;
   const profileCount = config.data?.profileCount ?? 0;
-  const shouldBootstrap = canEdit && profileCount > 0;
+  const isReset = resetSeq > 0;
 
   useEffect(() => {
     if (config.isPending || !consoleOrigin || !embedEnabled) {
@@ -32,8 +42,14 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
       return;
     }
     if (teamQuery.isPending) return;
-    if (!shouldBootstrap) {
-      setIframeSrc(consoleOrigin);
+
+    const needsSync = canEdit && consumeSlpConsoleSyncNeeded(teamId);
+    const wantsBootstrap = canEdit && (profileCount > 0 || needsSync);
+    const resetPrefix = isReset ? 'reset=1&' : '';
+    const resetOnlyUrl = `${consoleOrigin}/bootstrap.html#reset=1`;
+
+    if (!wantsBootstrap) {
+      setIframeSrc(isReset ? resetOnlyUrl : consoleOrigin);
       return;
     }
 
@@ -42,10 +58,12 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
     mutateBootstrap()
       .then((res) => {
         if (cancelled) return;
-        setIframeSrc(`${consoleOrigin}/bootstrap.html#token=${encodeURIComponent(res.token)}`);
+        setIframeSrc(
+          `${consoleOrigin}/bootstrap.html#${resetPrefix}token=${encodeURIComponent(res.token)}`,
+        );
       })
       .catch(() => {
-        if (!cancelled) setIframeSrc(consoleOrigin);
+        if (!cancelled) setIframeSrc(isReset ? resetOnlyUrl : consoleOrigin);
       });
 
     return () => {
@@ -56,7 +74,10 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
     config.isPending,
     consoleOrigin,
     embedEnabled,
-    shouldBootstrap,
+    canEdit,
+    profileCount,
+    isReset,
+    resetSeq,
     teamQuery.isPending,
     mutateBootstrap,
   ]);
@@ -96,7 +117,7 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
 
   return iframeSrc ? (
     <iframe
-      key={teamId}
+      key={`${teamId}:${resetSeq}`}
       title={t('console')}
       src={iframeSrc}
       className="block min-h-0 w-full flex-1 border-0 bg-background"

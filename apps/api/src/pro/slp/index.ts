@@ -13,6 +13,7 @@ import { setComputedScopeKinds } from '#modules/sync/service';
 import {
   confirmSlpPairingBody,
   exchangeSlpBootstrapBody,
+  patchSlpConsoleProfileBody,
   patchSlpHubBody,
   patchSlpSessionBody,
   previewSlpPairingBody,
@@ -31,9 +32,11 @@ import {
   deleteConsoleProfile,
   exchangeConsoleBootstrap,
   listConsoleProfiles,
+  listUserConsoles,
   previewPairing,
   putConsoleConfig,
   readConsoleConfig,
+  updateConsoleProfileLabel,
 } from './console';
 import {
   ingestEvents,
@@ -265,6 +268,15 @@ export const proSlpRoutes = new Elysia({
     },
   )
 
+  .get('/slp/consoles', ({ user }) => listUserConsoles(requireUser(user).id), {
+    response: { 200: t.Any(), ...accessErrors },
+    detail: {
+      summary: 'List SLP consoles accessible to the signed-in user',
+      description:
+        'Return team console metadata across every team where the caller has slp_registry:read.',
+    },
+  })
+
   .get('/teams/:teamId/slp/console', ({ params }) => readConsoleConfig(Number(params.teamId)), {
     params: teamParams,
     teamPermission: [REGISTRY, 'read'],
@@ -352,6 +364,26 @@ export const proSlpRoutes = new Elysia({
         description:
           'Verify the echoed trust fingerprint, encrypt the parsed host profile (and optional ' +
           'password when enabled) at rest, and discard the raw pairing offer.',
+        ...requiresPermission([REGISTRY, 'edit']),
+      },
+    },
+  )
+
+  .patch(
+    '/teams/:teamId/slp/console/profiles/:profileId',
+    ({ params, body, request }) => {
+      requireBrowserSession(request, 'Pairing administration requires a browser session');
+      return updateConsoleProfileLabel(Number(params.teamId), params.profileId, body.label);
+    },
+    {
+      params: slpConsoleProfileParams,
+      body: patchSlpConsoleProfileBody,
+      teamPermission: [REGISTRY, 'edit'],
+      response: { 200: t.Any(), ...commonErrors },
+      detail: {
+        summary: 'Rename a Paseo console profile',
+        description:
+          'Update or clear the display label for a saved Paseo console host without altering its trust pin.',
         ...requiresPermission([REGISTRY, 'edit']),
       },
     },

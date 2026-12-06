@@ -10,6 +10,8 @@ export { default as ScheduleDialog } from './ScheduleDialog';
 export { default as SignInExtras } from './SignInExtras';
 export { default as SlpSettingsSection } from './slp/SlpSettingsSection';
 export { default as SlpConsolePage } from './slp/SlpConsolePage';
+export { default as GlobalConsolePage } from './slp/GlobalSlpConsolePage';
+export { default as HeaderConsoleButton } from './slp/components/SlpConsoleHeaderButton';
 export { default as useProjectSettingsSections } from './useProjectSettingsSections';
 export { default as useTeamSections } from './useTeamSections';
 export { default as WorkspaceRailActions } from './WorkspaceRailActions';

@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "Пароль",
   "pairingPasswordSaved": "Синхронізовано",
   "pairingTrustedAt": "Підтверджено",
+  "consoleResetBrowser": "Скинути кеш браузера",
+  "consoleBrowserResetDone": "Кеш Paseo у браузері очищено",
+  "consoleNoAccess": "У вас немає доступу до жодної команди з правами для консолі Paseo.",
+  "consoleTeamSelect": "Вибрати команду",
+  "pairingEditHost": "Перейменувати хост",
+  "pairingEditTitle": "Перейменувати хост консолі",
+  "pairingEditDescription": "Змініть відображувану назву цього хоста у вбудованій консолі Paseo.",
+  "pairingUpdated": "Хост консолі оновлено",
+  "pairingLabelPlaceholder": "напр. Mac Studio / Prod VPS",
+  "pairingLabelHint": "Залиште порожнім, щоб використовувати ID сервера.",
   "navSections": {
     "slp": {
       "label": "Реєстр SLP",

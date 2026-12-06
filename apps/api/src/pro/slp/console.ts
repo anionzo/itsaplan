@@ -1,8 +1,13 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import { decryptSecret, encryptSecret } from '@repo/crypto';
 import { db } from '@repo/db';
 import { HttpError, iso } from '#shared/lib';
+import { hasPermission, type PermissionResource } from '#shared/permissions';
+import { mergePermissions } from '#shared/workspace-roles';
+import { getTeamPermissions } from '#modules/members/service';
+import { listTeams, runsTeam } from '#modules/teams/service';
+import { workspaceGrant } from '#modules/workspaces/service';
 import { slpConsoleBootstrap, slpConsoleConfig, slpConsoleProfile } from './tables';
 import {
   buildHostProfile,
@@ -12,6 +17,18 @@ import {
 } from './pairing';
 
 const BOOTSTRAP_TTL_MS = 60_000;
+const REGISTRY = 'slp_registry' as PermissionResource;
+
+export type UserConsoleEntryDto = {
+  teamId: number;
+  teamRef: string;
+  teamName: string;
+  consoleOrigin: string | null;
+  embedEnabled: boolean;
+  passwordSyncEnabled: boolean;
+  profileCount: number;
+  canEdit: boolean;
+};
 
 function assertConsoleOrigin(value: string): void {
   let url: URL;
@@ -170,6 +187,61 @@ export async function putConsoleConfig(
   return readConsoleConfig(teamId);
 }
 
+export async function listUserConsoles(userId: string): Promise<UserConsoleEntryDto[]> {
+  const teams = await listTeams(userId);
+  if (teams.length === 0) return [];
+
+  const teamIds = teams.map((entry) => entry.id);
+  const [configs, counts] = await Promise.all([
+    db.select().from(slpConsoleConfig).where(inArray(slpConsoleConfig.teamId, teamIds)),
+    db
+      .select({ teamId: slpConsoleProfile.teamId, count: sql<number>`count(*)` })
+      .from(slpConsoleProfile)
+      .where(inArray(slpConsoleProfile.teamId, teamIds))
+      .groupBy(slpConsoleProfile.teamId),
+  ]);
+  const configByTeam = new Map(configs.map((row) => [row.teamId, row]));
+  const countByTeam = new Map(counts.map((row) => [row.teamId, Number(row.count)]));
+
+  const permissionsByTeam = await Promise.all(
+    teams.map(async (entry) => {
+      if (runsTeam(entry.role)) return { entry, canRead: true, canEdit: true };
+      const [own, grant] = await Promise.all([
+        getTeamPermissions(entry.id, userId),
+        workspaceGrant(entry.id, userId),
+      ]);
+      const perms = mergePermissions(own, grant === 'owner' ? null : grant);
+      return {
+        entry,
+        canRead: hasPermission(perms, REGISTRY, 'read'),
+        canEdit: hasPermission(perms, REGISTRY, 'edit'),
+      };
+    }),
+  );
+
+  return permissionsByTeam
+    .filter((item) => item.canRead)
+    .map(({ entry, canEdit }) => {
+      const config = configByTeam.get(entry.id);
+      return {
+        teamId: entry.id,
+        teamRef: entry.ref,
+        teamName: entry.name,
+        consoleOrigin: config?.consoleOrigin ?? null,
+        embedEnabled: config?.embedEnabled ?? true,
+        passwordSyncEnabled: config?.passwordSyncEnabled ?? false,
+        profileCount: countByTeam.get(entry.id) ?? 0,
+        canEdit,
+      };
+    })
+    .sort((a, b) => {
+      const aConfigured = a.consoleOrigin ? 0 : 1;
+      const bConfigured = b.consoleOrigin ? 0 : 1;
+      if (aConfigured !== bConfigured) return aConfigured - bConfigured;
+      return a.teamName.localeCompare(b.teamName);
+    });
+}
+
 export async function listConsoleProfiles(teamId: number): Promise<ConsoleProfileDto[]> {
   const rows = await db
     .select()
@@ -291,6 +363,45 @@ export async function confirmPairing(
     })
     .returning();
   return profileDto(saved);
+}
+
+export async function updateConsoleProfileLabel(
+  teamId: number,
+  profileId: string,
+  rawLabel: string | null,
+): Promise<ConsoleProfileDto> {
+  const [existing] = await db
+    .select()
+    .from(slpConsoleProfile)
+    .where(and(eq(slpConsoleProfile.teamId, teamId), eq(slpConsoleProfile.id, profileId)))
+    .limit(1);
+  if (!existing) throw new HttpError(404, 'Console profile not found');
+
+  const now = new Date();
+  const nextLabel = rawLabel?.trim() || null;
+  const decryptedProfile = JSON.parse(
+    decryptSecret({
+      ciphertext: existing.profileCiphertext,
+      iv: existing.profileIv,
+      authTag: existing.profileAuthTag,
+    }),
+  ) as PaseoHostProfile;
+  decryptedProfile.label = nextLabel ?? existing.serverId;
+  decryptedProfile.updatedAt = now.toISOString();
+  const encryptedProfile = encryptSecret(JSON.stringify(decryptedProfile));
+
+  const [updated] = await db
+    .update(slpConsoleProfile)
+    .set({
+      label: nextLabel,
+      profileCiphertext: encryptedProfile.ciphertext,
+      profileIv: encryptedProfile.iv,
+      profileAuthTag: encryptedProfile.authTag,
+      updatedAt: now,
+    })
+    .where(and(eq(slpConsoleProfile.teamId, teamId), eq(slpConsoleProfile.id, profileId)))
+    .returning();
+  return profileDto(updated);
 }
 
 export async function deleteConsoleProfile(teamId: number, profileId: string): Promise<void> {

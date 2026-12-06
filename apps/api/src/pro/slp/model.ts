@@ -76,6 +76,10 @@ export const slpConsoleProfileParams = t.Object({
   profileId: t.String({ format: 'uuid' }),
 });
 
+export const patchSlpConsoleProfileBody = t.Object({
+  label: t.Nullable(t.String({ maxLength: 200 })),
+});
+
 export const previewSlpPairingBody = t.Object({
   pairingLink: t.String({ minLength: 1, maxLength: 4096 }),
 });

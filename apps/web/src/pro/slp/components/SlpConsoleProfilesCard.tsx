@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { KeyRound, Plus, Trash2 } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import type { SlpConsoleProfile } from '@/lib/api/endpoints/slp';
 import { useRelativeTime } from '@/context/relativeTimeContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,7 @@ import {
   useSlpConsoleQuery,
 } from '../services/slp.service';
 import SlpPairingDialog from './SlpPairingDialog';
+import SlpProfileRenameDialog from './SlpProfileRenameDialog';
 
 export default function SlpConsoleProfilesCard({
   teamId,
@@ -37,6 +39,7 @@ export default function SlpConsoleProfilesCard({
   const profiles = useSlpConsoleProfilesQuery(teamId);
   const remove = useDeleteSlpConsoleProfile(teamId);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingProfile, setEditingProfile] = useState<SlpConsoleProfile | null>(null);
 
   async function handleDelete(profileId: string) {
     await remove.mutateAsync(profileId);
@@ -110,15 +113,25 @@ export default function SlpConsoleProfilesCard({
                   </TableCell>
                   {canEdit && (
                     <TableCell className="text-end">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={remove.isPending}
-                        onClick={() => void handleDelete(profile.id)}
-                        aria-label={t('pairingDeleteHost')}
-                      >
-                        <Trash2 />
-                      </Button>
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => setEditingProfile(profile)}
+                          aria-label={t('pairingEditHost')}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          disabled={remove.isPending}
+                          onClick={() => void handleDelete(profile.id)}
+                          aria-label={t('pairingDeleteHost')}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
                     </TableCell>
                   )}
                 </TableRow>
@@ -131,6 +144,13 @@ export default function SlpConsoleProfilesCard({
             teamId={teamId}
             passwordSyncEnabled={config.data?.passwordSyncEnabled ?? false}
             onClose={() => setDialogOpen(false)}
+          />
+        )}
+        {editingProfile && (
+          <SlpProfileRenameDialog
+            teamId={teamId}
+            profile={editingProfile}
+            onClose={() => setEditingProfile(null)}
           />
         )}
       </CardContent>

@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "Kata sandi",
   "pairingPasswordSaved": "Tersinkron",
   "pairingTrustedAt": "Dipercaya",
+  "consoleResetBrowser": "Reset cache browser",
+  "consoleBrowserResetDone": "Cache Paseo di browser telah dihapus",
+  "consoleNoAccess": "Anda tidak memiliki akses ke tim mana pun dengan izin konsol Paseo.",
+  "consoleTeamSelect": "Pilih tim",
+  "pairingEditHost": "Ubah nama host",
+  "pairingEditTitle": "Ubah nama host konsol",
+  "pairingEditDescription": "Ubah nama tampilan yang muncul di konsol Paseo tertanam.",
+  "pairingUpdated": "Host konsol diperbarui",
+  "pairingLabelPlaceholder": "mis. Mac Studio / VPS Prod",
+  "pairingLabelHint": "Kosongkan untuk menggunakan ID server.",
   "navSections": {
     "slp": {
       "label": "Registri SLP",

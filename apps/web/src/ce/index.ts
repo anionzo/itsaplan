@@ -8,6 +8,8 @@ export { default as agentActionGroupIcons } from './agentActionGroupIcons';
 export { default as BrandMark } from './BrandMark';
 export { default as BrandPanel } from './BrandPanel';
 export { default as GodSectionExtras } from './GodSectionExtras';
+export { default as GlobalConsolePage } from './GlobalConsolePage';
+export { default as HeaderConsoleButton } from './HeaderConsoleButton';
 export { default as godSections } from './godSections';
 export { default as IssueSectionExtras } from './IssueSectionExtras';
 export { default as IssueTitleExtras } from './IssueTitleExtras';

@@ -66,6 +66,7 @@ export const qk = {
     ['team', teamId, 'slp', 'tree', hubId, agentId] as const,
   slpIssueSearch: (teamId: number, q: string) =>
     ['team', teamId, 'slp', 'issue-search', q] as const,
+  slpConsoles: ['slp', 'consoles'] as const,
   slpConsole: (teamId: number) => ['team', teamId, 'slp', 'console'] as const,
   slpConsoleProfiles: (teamId: number) => ['team', teamId, 'slp', 'console-profiles'] as const,
   teamProjects: (teamId: number, params: unknown) => ['team', teamId, 'projects', params] as const,

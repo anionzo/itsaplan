@@ -192,3 +192,7 @@ export const inviteLink = (origin: string, token: string) => `${origin}/invite/$
 
 // God mode: instance administration, outside the project shell (see GOD_SECTIONS).
 export const godPath = (section: string) => `/god/${section}`;
+
+// Global Paseo console, aggregating every team where the user can view SLP.
+export const consolePath = (teamRef?: string) =>
+  teamRef ? `/console?team=${encodeURIComponent(teamRef)}` : '/console';

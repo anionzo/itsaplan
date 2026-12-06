@@ -863,4 +863,123 @@ describe('SLP registry', () => {
     expect(mismatchBody.conflicts).toHaveLength(1);
     expect(mismatchBody.conflicts[0].serverId).toBe('srv_upgrade_test');
   });
+
+  it('lists accessible user consoles across teams and renames console profiles', async () => {
+    const { asOwner, asFirstKey, teamId } = await setup();
+    const readerRole = await createRole(asOwner, 'MKT', {
+      name: 'SLP reader',
+      permissions: { slp_registry: { read: true } },
+    });
+    const asReader = await addProjectMember(asOwner, 'MKT', readerRole.data!.id);
+    const stranger = await signUpTestUser({ name: 'Stranger' });
+    const asStranger = authedApi(stranger.cookie);
+
+    await asOwner.teams({ teamId }).slp.console.put({
+      consoleOrigin: 'https://paseo.example.com',
+      embedEnabled: true,
+      passwordSyncEnabled: true,
+    });
+
+    const offer = {
+      v: 2,
+      serverId: 'srv_rename_test',
+      daemonPublicKeyB64: 'RenamePubKey123==',
+      relay: { endpoint: 'relay.paseo.sh:443', useTls: true },
+    };
+    const pairingLink = `https://paseo.example.com/#offer=${Buffer.from(
+      JSON.stringify(offer),
+    ).toString('base64url')}`;
+    const preview = await asOwner
+      .teams({ teamId })
+      .slp.console.pairing.preview.post({ pairingLink });
+    const saved = await asOwner.teams({ teamId }).slp.console.pairing.confirm.post({
+      pairingLink,
+      trustFingerprint: preview.data!.trustFingerprint,
+      label: 'Initial Box',
+      password: 'rename-secret-pw',
+    });
+    expect(saved.status).toBe(200);
+
+    type ConsoleItem = {
+      teamId: number;
+      consoleOrigin: string | null;
+      embedEnabled: boolean;
+      passwordSyncEnabled: boolean;
+      profileCount: number;
+      canEdit: boolean;
+    };
+    const ownerConsoles = await asOwner.slp.consoles.get();
+    expect(ownerConsoles.status).toBe(200);
+    expect(
+      (ownerConsoles.data as ConsoleItem[]).find((entry) => entry.teamId === teamId),
+    ).toMatchObject({
+      teamId,
+      consoleOrigin: 'https://paseo.example.com',
+      embedEnabled: true,
+      passwordSyncEnabled: true,
+      profileCount: 1,
+      canEdit: true,
+    });
+
+    const readerConsoles = await asReader.slp.consoles.get();
+    expect(readerConsoles.status).toBe(200);
+    const readerList = readerConsoles.data as ConsoleItem[];
+    expect(readerList[0]).toMatchObject({
+      teamId,
+      consoleOrigin: 'https://paseo.example.com',
+      profileCount: 1,
+      canEdit: false,
+    });
+
+    const strangerConsoles = await asStranger.slp.consoles.get();
+    expect(strangerConsoles.status).toBe(200);
+    expect((strangerConsoles.data as ConsoleItem[]).some((entry) => entry.teamId === teamId)).toBe(
+      false,
+    );
+
+    expect(
+      (
+        await asFirstKey
+          .teams({ teamId })
+          .slp.console.profiles({ profileId: saved.data!.id })
+          .patch({ label: 'Blocked' })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await asOwner
+          .teams({ teamId })
+          .slp.console.profiles({ profileId: crypto.randomUUID() })
+          .patch({ label: 'Missing' })
+      ).status,
+    ).toBe(404);
+
+    const renamed = await asOwner
+      .teams({ teamId })
+      .slp.console.profiles({ profileId: saved.data!.id })
+      .patch({ label: 'Renamed Studio' });
+    expect(renamed.status).toBe(200);
+    expect(renamed.data).toMatchObject({
+      id: saved.data!.id,
+      label: 'Renamed Studio',
+      trustFingerprint: saved.data!.trustFingerprint,
+      hasPassword: true,
+    });
+
+    const token = (await asOwner.teams({ teamId }).slp.console.bootstrap.post()).data!
+      .token as string;
+    const exchange = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token, pins: [] }),
+      }),
+    );
+    expect(exchange.status).toBe(200);
+    const exchangeBody = (await exchange.json()) as {
+      profiles: Array<{ profile: { label: string }; password?: string }>;
+    };
+    expect(exchangeBody.profiles[0].profile.label).toBe('Renamed Studio');
+    expect(exchangeBody.profiles[0].password).toBe('rename-secret-pw');
+  });
 });

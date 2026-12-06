@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "Parola",
   "pairingPasswordSaved": "Eşitlendi",
   "pairingTrustedAt": "Güvenildi",
+  "consoleResetBrowser": "Tarayıcı önbelleğini sıfırla",
+  "consoleBrowserResetDone": "Tarayıcıdaki Paseo önbelleği temizlendi",
+  "consoleNoAccess": "Paseo konsol iznine sahip hiçbir ekibe erişiminiz yok.",
+  "consoleTeamSelect": "Ekip seç",
+  "pairingEditHost": "Ana bilgisayarı yeniden adlandır",
+  "pairingEditTitle": "Konsol ana bilgisayarını yeniden adlandır",
+  "pairingEditDescription": "Gömülü Paseo konsolunda gösterilen görünen adı değiştirin.",
+  "pairingUpdated": "Konsol ana bilgisayarı güncellendi",
+  "pairingLabelPlaceholder": "örn. Mac Studio / Canlı VPS",
+  "pairingLabelHint": "Sunucu kimliğini kullanmak için boş bırakın.",
   "navSections": {
     "slp": {
       "label": "SLP kaydı",

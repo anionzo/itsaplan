@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "密碼",
   "pairingPasswordSaved": "已同步",
   "pairingTrustedAt": "信任時間",
+  "consoleResetBrowser": "重設瀏覽器快取",
+  "consoleBrowserResetDone": "已清除瀏覽器中的 Paseo 快取",
+  "consoleNoAccess": "您沒有權限存取任何啟用 Paseo 主控台的團隊。",
+  "consoleTeamSelect": "選擇團隊",
+  "pairingEditHost": "重新命名主機",
+  "pairingEditTitle": "重新命名主控台主機",
+  "pairingEditDescription": "修改此主機在內嵌 Paseo 主控台中顯示的名稱。",
+  "pairingUpdated": "主控台主機已更新",
+  "pairingLabelPlaceholder": "例如：Mac Studio / 正式機 VPS",
+  "pairingLabelHint": "留空則使用伺服器 ID。",
   "navSections": {
     "slp": {
       "label": "SLP 註冊表",

@@ -97,6 +97,16 @@
   "pairingPasswordColumn": "Password",
   "pairingPasswordSaved": "Sincronizzata",
   "pairingTrustedAt": "Verificato",
+  "consoleResetBrowser": "Ripristina cache del browser",
+  "consoleBrowserResetDone": "Cache Paseo del browser svuotata",
+  "consoleNoAccess": "Non hai accesso ad alcun team con i permessi per la console Paseo.",
+  "consoleTeamSelect": "Seleziona team",
+  "pairingEditHost": "Rinomina host",
+  "pairingEditTitle": "Rinomina host console",
+  "pairingEditDescription": "Modifica il nome visualizzato mostrato nella console Paseo incorporata.",
+  "pairingUpdated": "Host console aggiornato",
+  "pairingLabelPlaceholder": "es. Mac Studio / VPS Prod",
+  "pairingLabelHint": "Lascia vuoto per usare l'ID server.",
   "navSections": {
     "slp": {
       "label": "Registro SLP",

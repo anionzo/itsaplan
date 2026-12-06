@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import OnOffStatus from '@/components/common/fields/OnOffStatus';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +17,9 @@ export default function SlpConsoleCard({ teamId, canEdit }: { teamId: number; ca
   const put = usePutSlpConsole(teamId);
   const [origin, setOrigin] = useState('');
   const lastServerKey = useRef<string | undefined>(undefined);
+  const [resetRunId, setResetRunId] = useState(0);
+  const [resettingBrowser, setResettingBrowser] = useState(false);
+  const savedOrigin = config.data?.consoleOrigin ?? null;
 
   useEffect(() => {
     if (!config.data) return;
@@ -26,6 +29,27 @@ export default function SlpConsoleCard({ teamId, canEdit }: { teamId: number; ca
       setOrigin(config.data.consoleOrigin ?? '');
     }
   }, [teamId, config.data]);
+
+  useEffect(() => {
+    if (!resettingBrowser || !savedOrigin) return;
+    function onMessage(event: MessageEvent) {
+      if (
+        event.origin === savedOrigin &&
+        (event.data as { type?: string } | null)?.type === 'paseo-bootstrap-reset-done'
+      ) {
+        setResettingBrowser(false);
+        toast.success(t('consoleBrowserResetDone'));
+      }
+    }
+    const timer = window.setTimeout(() => {
+      setResettingBrowser(false);
+    }, 5000);
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      window.clearTimeout(timer);
+    };
+  }, [resettingBrowser, savedOrigin, t]);
 
   if (config.isPending || !config.data) return null;
 
@@ -50,12 +74,26 @@ export default function SlpConsoleCard({ teamId, canEdit }: { teamId: number; ca
             <CardDescription>{t('consoleDescription')}</CardDescription>
           </div>
           {saved.consoleOrigin && (
-            <Button variant="outline" size="sm" asChild>
-              <a href={saved.consoleOrigin} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="size-4" />
-                {t('consoleOpenExternal')}
-              </a>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={resettingBrowser}
+                onClick={() => {
+                  setResetRunId((id) => id + 1);
+                  setResettingBrowser(true);
+                }}
+              >
+                <RotateCcw className="size-4" />
+                {t('consoleResetBrowser')}
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <a href={saved.consoleOrigin} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="size-4" />
+                  {t('consoleOpenExternal')}
+                </a>
+              </Button>
+            </div>
           )}
         </div>
       </CardHeader>
@@ -131,6 +169,15 @@ export default function SlpConsoleCard({ teamId, canEdit }: { teamId: number; ca
         )}
         {!saved.consoleOrigin && (
           <p className="text-sm text-muted-foreground">{t('consoleNotConfigured')}</p>
+        )}
+        {resettingBrowser && saved.consoleOrigin && (
+          <iframe
+            key={resetRunId}
+            title={t('consoleResetBrowser')}
+            src={`${saved.consoleOrigin}/bootstrap.html#reset=1&silent=1`}
+            className="pointer-events-none fixed size-0 border-0 opacity-0"
+            aria-hidden
+          />
         )}
       </CardContent>
     </Card>

@@ -29,6 +29,18 @@ export default function SlpPairingConfirmStep({
 
   return (
     <div className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="slp-pairing-label">{t('pairingLabelInput')}</Label>
+        <Input
+          id="slp-pairing-label"
+          autoFocus
+          value={label}
+          onChange={(event) => setLabel(event.target.value)}
+          placeholder={t('pairingLabelPlaceholder')}
+        />
+        <p className="text-xs text-muted-foreground">{t('pairingLabelHint')}</p>
+      </div>
+
       <div className="space-y-2 rounded-md border p-3 text-sm">
         <div className="flex justify-between gap-2">
           <span className="text-muted-foreground">{t('paseoServerId')}</span>
@@ -60,16 +72,6 @@ export default function SlpPairingConfirmStep({
             {preview.trustFingerprint}
           </code>
         </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="slp-pairing-label">{t('pairingLabelInput')}</Label>
-        <Input
-          id="slp-pairing-label"
-          value={label}
-          onChange={(event) => setLabel(event.target.value)}
-          placeholder={preview.serverId}
-        />
       </div>
 
       {passwordSyncEnabled && (
