@@ -10,6 +10,7 @@ import { teamOf } from '#tests/helpers/agents';
 import { addProjectMember } from '#tests/helpers/members';
 import { createRole } from '#tests/helpers/roles';
 import { setPermissionExtensions } from '#shared/permissions';
+import { computeTrustFingerprint } from '../slp/pairing';
 import { slpConsoleBootstrap, slpConsoleProfile } from '../slp/tables';
 import { auditEvent, flushAuditWrites, installAuditLog } from '../audit-log';
 
@@ -772,5 +773,94 @@ describe('SLP registry', () => {
     expect(deleted.status).toBe(204);
     expect((await asOwner.teams({ teamId }).slp.console.profiles.get()).data).toEqual([]);
     expect((await asOwner.teams({ teamId }).slp.console.get()).data!.profileCount).toBe(0);
+  });
+
+  it('accepts Paseo automatic upgrade to protected security mode during bootstrap exchange', async () => {
+    const { asOwner, teamId } = await setup();
+    await asOwner.teams({ teamId }).slp.console.put({
+      consoleOrigin: 'https://paseo.example.com',
+      embedEnabled: true,
+      passwordSyncEnabled: true,
+    });
+
+    const unpinnedOffer = {
+      v: 2,
+      serverId: 'srv_upgrade_test',
+      daemonPublicKeyB64: 'UpgradePubKey456==',
+      relay: { endpoint: 'relay.paseo.sh:443', useTls: true },
+    };
+    const pairingLink = `https://paseo.example.com/#offer=${Buffer.from(
+      JSON.stringify(unpinnedOffer),
+    ).toString('base64url')}`;
+
+    const preview = await asOwner
+      .teams({ teamId })
+      .slp.console.pairing.preview.post({ pairingLink });
+    expect(preview.status).toBe(200);
+    expect(preview.data!.minimumSecurityMode).toBeNull();
+
+    const saved = await asOwner.teams({ teamId }).slp.console.pairing.confirm.post({
+      pairingLink,
+      trustFingerprint: preview.data!.trustFingerprint,
+      password: 'upgrade-secret-pw',
+    });
+    expect(saved.status).toBe(200);
+
+    const protectedPin = computeTrustFingerprint({
+      serverId: 'srv_upgrade_test',
+      daemonPublicKeyB64: 'UpgradePubKey456==',
+      relayEndpoint: 'relay.paseo.sh:443',
+      useTls: true,
+      minimumSecurityMode: 'protected',
+    });
+    const upgradeToken = (await asOwner.teams({ teamId }).slp.console.bootstrap.post()).data!
+      .token as string;
+    const upgradeRes = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          token: upgradeToken,
+          pins: [{ serverId: 'srv_upgrade_test', fingerprint: protectedPin }],
+        }),
+      }),
+    );
+    expect(upgradeRes.status).toBe(200);
+    const upgradeBody = (await upgradeRes.json()) as {
+      profiles: Array<{ profile: { serverId: string }; password?: string }>;
+      conflicts: unknown[];
+    };
+    expect(upgradeBody.conflicts).toEqual([]);
+    expect(upgradeBody.profiles).toHaveLength(1);
+    expect(upgradeBody.profiles[0].profile.serverId).toBe('srv_upgrade_test');
+    expect(upgradeBody.profiles[0].password).toBe('upgrade-secret-pw');
+
+    const rotatedKeyPin = computeTrustFingerprint({
+      serverId: 'srv_upgrade_test',
+      daemonPublicKeyB64: 'RotatedKey789==',
+      relayEndpoint: 'relay.paseo.sh:443',
+      useTls: true,
+      minimumSecurityMode: 'protected',
+    });
+    const mismatchToken = (await asOwner.teams({ teamId }).slp.console.bootstrap.post()).data!
+      .token as string;
+    const mismatchRes = await app.handle(
+      new Request('http://localhost/slp-console/bootstrap/exchange', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          token: mismatchToken,
+          pins: [{ serverId: 'srv_upgrade_test', fingerprint: rotatedKeyPin }],
+        }),
+      }),
+    );
+    expect(mismatchRes.status).toBe(200);
+    const mismatchBody = (await mismatchRes.json()) as {
+      profiles: unknown[];
+      conflicts: Array<{ serverId: string }>;
+    };
+    expect(mismatchBody.profiles).toEqual([]);
+    expect(mismatchBody.conflicts).toHaveLength(1);
+    expect(mismatchBody.conflicts[0].serverId).toBe('srv_upgrade_test');
   });
 });

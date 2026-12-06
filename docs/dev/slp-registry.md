@@ -522,7 +522,11 @@ ${serverId}|${daemonPublicKeyB64}|${relayEndpoint}|${useTls}|${minimumSecurityMo
 where `serverId` and `daemonPublicKeyB64` are trimmed, `relayEndpoint` is normalized `host:port`
 (or `[ipv6]:port`) with the hostname lowercased, `useTls` is `true` or `false` (defaulting to
 `port === 443` when omitted from an `#offer=` payload), and `minimumSecurityMode` is `protected` or
-an empty string. Both the API and the browser bootstrap page compute this exact digest.
+an empty string. Both the API and the browser bootstrap page compute this exact digest. Because Paseo
+0.19.1 automatically upgrades a relay connection's `minimumSecurityMode` to `protected` after a
+protected handshake, the bootstrap exchange accepts either `minimumSecurityMode` state for the exact
+same `(serverId, daemonPublicKeyB64, relayEndpoint, useTls)`, and the bootstrap merge preserves any
+existing local `minimumSecurityMode: "protected"` pin without downgrading it.
 
 `console_origin` is an HTTPS origin with no credentials, query string or fragment. A pairing link
 containing `password=` is rejected; the administrator enters the password in a separate password

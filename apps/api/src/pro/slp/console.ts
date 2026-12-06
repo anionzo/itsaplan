@@ -4,7 +4,12 @@ import { decryptSecret, encryptSecret } from '@repo/crypto';
 import { db } from '@repo/db';
 import { HttpError, iso } from '#shared/lib';
 import { slpConsoleBootstrap, slpConsoleConfig, slpConsoleProfile } from './tables';
-import { buildHostProfile, parsePairingLink, type PaseoHostProfile } from './pairing';
+import {
+  buildHostProfile,
+  computeTrustFingerprint,
+  parsePairingLink,
+  type PaseoHostProfile,
+} from './pairing';
 
 const BOOTSTRAP_TTL_MS = 60_000;
 
@@ -374,22 +379,6 @@ export async function exchangeConsoleBootstrap(input: {
   const conflicts: BootstrapExchangeConflict[] = [];
 
   for (const row of rows) {
-    const localPins = pinsByServer.get(row.serverId);
-    const matchesOrMissing =
-      !localPins ||
-      localPins.size === 0 ||
-      (localPins.size === 1 && localPins.has(row.trustFingerprint));
-
-    if (!matchesOrMissing) {
-      conflicts.push({
-        serverId: row.serverId,
-        label: row.label,
-        expectedFingerprint: row.trustFingerprint,
-        localFingerprint: [...localPins][0] ?? '',
-      });
-      continue;
-    }
-
     const decryptedProfile = JSON.parse(
       decryptSecret({
         ciphertext: row.profileCiphertext,
@@ -398,6 +387,38 @@ export async function exchangeConsoleBootstrap(input: {
       }),
     ) as PaseoHostProfile & { password?: unknown };
     delete decryptedProfile.password;
+
+    const acceptedFingerprints = new Set<string>([row.trustFingerprint]);
+    const relayConn = decryptedProfile.connections?.[0];
+    if (relayConn?.type === 'relay') {
+      acceptedFingerprints.add(
+        computeTrustFingerprint({
+          serverId: row.serverId,
+          daemonPublicKeyB64: relayConn.daemonPublicKeyB64,
+          relayEndpoint: relayConn.relayEndpoint,
+          useTls: relayConn.useTls,
+          minimumSecurityMode:
+            relayConn.minimumSecurityMode === 'protected' ? undefined : 'protected',
+        }),
+      );
+    }
+
+    const localPins = pinsByServer.get(row.serverId);
+    const matchesOrMissing =
+      !localPins ||
+      localPins.size === 0 ||
+      [...localPins].every((pin) => acceptedFingerprints.has(pin));
+
+    if (!matchesOrMissing) {
+      conflicts.push({
+        serverId: row.serverId,
+        label: row.label,
+        expectedFingerprint: row.trustFingerprint,
+        localFingerprint:
+          [...localPins].find((pin) => !acceptedFingerprints.has(pin)) ?? [...localPins][0] ?? '',
+      });
+      continue;
+    }
 
     let password: string | undefined;
     if (
