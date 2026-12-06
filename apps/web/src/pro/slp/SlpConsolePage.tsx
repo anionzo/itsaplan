@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ExternalLink, RefreshCw } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import SectionPageView from '@/components/common/page/SectionPageView';
@@ -20,7 +20,6 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
   const mutateBootstrap = bootstrap.mutateAsync;
 
   const [iframeSrc, setIframeSrc] = useState<string | null>(null);
-  const [reloadSeq, setReloadSeq] = useState(0);
 
   const consoleOrigin = config.data?.consoleOrigin ?? null;
   const embedEnabled = config.data?.embedEnabled ?? true;
@@ -60,12 +59,13 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
     shouldBootstrap,
     teamQuery.isPending,
     mutateBootstrap,
-    reloadSeq,
   ]);
 
-  return (
-    <SectionPageView title={t('console')} description={t('consolePageDescription')} wide>
-      {config.isPending ? null : !consoleOrigin ? (
+  if (config.isPending) return null;
+
+  if (!consoleOrigin) {
+    return (
+      <SectionPageView title={t('console')} description={t('consolePageDescription')} wide>
         <div className="rounded-md border border-dashed p-8 text-center">
           <p className="text-sm text-muted-foreground">{t('consoleNotConfigured')}</p>
           {team && (
@@ -74,7 +74,13 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
             </Button>
           )}
         </div>
-      ) : !embedEnabled ? (
+      </SectionPageView>
+    );
+  }
+
+  if (!embedEnabled) {
+    return (
+      <SectionPageView title={t('console')} description={t('consolePageDescription')} wide>
         <div className="rounded-md border border-dashed p-8 text-center">
           <p className="text-sm text-muted-foreground">{t('consoleEmbedDisabled')}</p>
           <Button variant="outline" size="sm" className="mt-4" asChild>
@@ -84,41 +90,20 @@ export default function SlpConsolePage({ teamId }: { teamId: number }) {
             </a>
           </Button>
         </div>
-      ) : (
-        <div className="space-y-2">
-          <div className="flex justify-end gap-2">
-            {canEdit && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setReloadSeq((seq) => seq + 1)}
-                disabled={bootstrap.isPending}
-              >
-                <RefreshCw className="size-4" />
-                {t('consoleReload')}
-              </Button>
-            )}
-            <Button variant="outline" size="sm" asChild>
-              <a href={consoleOrigin} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="size-4" />
-                {t('consoleOpenExternal')}
-              </a>
-            </Button>
-          </div>
-          {iframeSrc ? (
-            <iframe
-              key={`${teamId}:${reloadSeq}`}
-              title={t('console')}
-              src={iframeSrc}
-              className="h-[78vh] w-full rounded-md border bg-background"
-            />
-          ) : (
-            <div className="flex h-[78vh] w-full items-center justify-center rounded-md border bg-background text-sm text-muted-foreground">
-              {t('consoleBootstrapping')}
-            </div>
-          )}
-        </div>
-      )}
-    </SectionPageView>
+      </SectionPageView>
+    );
+  }
+
+  return iframeSrc ? (
+    <iframe
+      key={teamId}
+      title={t('console')}
+      src={iframeSrc}
+      className="block min-h-0 w-full flex-1 border-0 bg-background"
+    />
+  ) : (
+    <div className="flex min-h-0 w-full flex-1 items-center justify-center bg-background text-sm text-muted-foreground">
+      {t('consoleBootstrapping')}
+    </div>
   );
 }
