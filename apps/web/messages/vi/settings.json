@@ -224,7 +224,10 @@
       "hardHelp": "Issue không thể chuyển vào trạng thái khi đã đầy, từ bất kỳ đâu.",
       "badgeSoft": "tối đa {limit}",
       "badgeHard": "tối đa {limit}, bắt buộc"
-    }
+    },
+    "deleteWithIssues": "{count, plural, other {Xóa trạng thái và # issue}}",
+    "deleteHasArchived": "{count, plural, =1 {Trạng thái này có 1 issue đã lưu trữ. Chọn cách xử lý nó.} other {Trạng thái này có # issue, trong đó {archived} đã lưu trữ. Chọn cách xử lý chúng.}}",
+    "deleteIssuesHint": "{count, plural, =1 {Issue sẽ bị xóa cùng bình luận và lịch sử.} other {Cả # issue sẽ bị xóa cùng bình luận và lịch sử.}}"
   },
   "issueTypes": {
     "add": "Thêm loại",
@@ -302,7 +305,8 @@
       "datetime_range": "khoảng ngày & giờ",
       "select": "chọn một",
       "multi_select": "chọn nhiều",
-      "member": "thành viên"
+      "member": "thành viên",
+      "multi_member": "nhiều thành viên"
     },
     "global": "Toàn cục (mọi loại)",
     "globalShort": "Toàn cục",
@@ -383,7 +387,9 @@
     "icon": "Biểu tượng hành động",
     "searchIcons": "Tìm biểu tượng",
     "noIcons": "Không tìm thấy biểu tượng",
-    "setDate": "Đặt ngày"
+    "setDate": "Đặt ngày",
+    "addCondition": "Điều kiện",
+    "preview": "Trên một issue:"
   },
   "webhooks": {
     "new": "Webhook mới",
@@ -634,7 +640,9 @@
     "accountSignsInAs": "Token đăng nhập dưới {login}.",
     "accountConnectThis": "Kết nối",
     "accountCheckFailed": "Không kiểm tra được token.",
-    "accountConnected": "Đã kết nối tài khoản {provider}"
+    "accountConnected": "Đã kết nối tài khoản {provider}",
+    "bitbucketWorkspace": "Workspace (tùy chọn)",
+    "bitbucketWorkspaceHint": "Chỉ dành cho access token: ID workspace từ địa chỉ bitbucket.org của nó."
   },
   "importExport": {
     "jira": {

@@ -35,7 +35,8 @@
   "showRows": "Hiển thị {count}",
   "widgetGroups": {
     "issues": "Issue",
-    "agents": "AI agent & webhook"
+    "agents": "AI agent & webhook",
+    "cycles": "Chu kỳ"
   },
   "widgets": {
     "stat": {
@@ -81,6 +82,18 @@
     "agent_workload": {
       "label": "Khối lượng agent",
       "description": "Với mỗi agent: issue được ủy quyền đang mở và các lần chạy thành công"
+    },
+    "velocity": {
+      "label": "Tốc độ",
+      "description": "Issue dự kiến và hoàn thành trong các chu kỳ đã kết thúc gần đây"
+    },
+    "cycle_people": {
+      "label": "Thành viên trong chu kỳ",
+      "description": "Tiến độ chu kỳ hiện tại theo thành viên hoặc nhãn"
+    },
+    "cycle_time": {
+      "label": "Thời gian ở các cột",
+      "description": "Thời gian các issue hoàn thành trong chu kỳ hiện tại ở mỗi cột"
     }
   },
   "breakdown": {
@@ -98,7 +111,8 @@
       "type": "Theo loại",
       "assignee": "Theo người được giao",
       "delegate": "Theo người được ủy quyền"
-    }
+    },
+    "wholeProject": "Toàn bộ dự án"
   },
   "recentIssues": {
     "empty": "Không có issue nào khớp bộ lọc này.",
@@ -243,5 +257,9 @@
     "inProgress": "Đang làm",
     "backlog": "Backlog",
     "unassigned": "Chưa giao"
-  }
+  },
+  "currentCycle": "Chu kỳ hiện tại",
+  "noActiveCycle": "Không có chu kỳ đang hoạt động.",
+  "cycleEmpty": "Chưa có issue nào trong chu kỳ này.",
+  "cyclesOff": "Chu kỳ đang tắt trong dự án này."
 }

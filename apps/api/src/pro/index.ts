@@ -1,4 +1,4 @@
-import { setWorkspaceScim, extendAuth } from '@repo/auth';
+import { setPersonalWorkspaces, setWorkspaceScim, extendAuth } from '@repo/auth';
 import { setOwnedWorkspaceLimit } from '#shared/limits';
 import { setPermissionExtensions } from '#shared/permissions';
 import { installScheduleIssueEvents } from './schedule-issue-events';
@@ -21,6 +21,7 @@ extendAuth({
 
 if (process.env.NODE_ENV !== 'test') {
   setOwnedWorkspaceLimit(0);
+  setPersonalWorkspaces(true);
   setWorkspaceScim(true);
   installScheduleIssueEvents();
   installEmailDomainPolicies();

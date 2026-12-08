@@ -40,7 +40,8 @@
     "startDate": "Bắt đầu",
     "dueDate": "Hạn",
     "created": "Ngày tạo",
-    "updated": "Ngày cập nhật"
+    "updated": "Ngày cập nhật",
+    "loggedTime": "Đã ghi"
   },
   "calendar": {
     "previousMonth": "Tháng trước",

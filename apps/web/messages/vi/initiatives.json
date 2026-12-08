@@ -166,5 +166,28 @@
     "loadFailed": "Không thể tải tài liệu liên kết. Thử lại.",
     "untitled": "Chưa đặt tên",
     "remove": "Hủy liên kết {title}"
+  },
+  "report": {
+    "byState": "Theo trạng thái",
+    "ofScope": "trên {scope}",
+    "pace": "Nhịp độ",
+    "perWeek": "mỗi tuần, {days, plural, other {# ngày qua}}",
+    "doneBy": "Dự kiến hoàn thành",
+    "atPace": "với nhịp độ hiện tại",
+    "afterTarget": "sau mục tiêu {days, plural, other {# ngày}}",
+    "beforeTarget": "trước mục tiêu {days, plural, other {# ngày}}",
+    "onTarget": "đúng ngày mục tiêu",
+    "noForecast": "chưa hoàn thành gì trong {days, plural, other {# ngày qua}}",
+    "projection": "Với nhịp độ hiện tại",
+    "band": "Khoảng dự kiến, từ {from} đến {to}",
+    "target": "Mục tiêu",
+    "targetOn": "Mục tiêu, {date}",
+    "burnupLabel": {
+      "forecast": "Tiến độ: đã xong {done} / {scope}, phần còn lại dự kiến xong vào {date} theo nhịp độ hiện tại",
+      "none": "Tiến độ: đã xong {done} / {scope}"
+    },
+    "emptyTitle": "Chưa có issue nào",
+    "emptyDescription": "Liên kết issue với sáng kiến này để xem tiến độ.",
+    "inProgress": "Đang làm · {count}"
   }
 }

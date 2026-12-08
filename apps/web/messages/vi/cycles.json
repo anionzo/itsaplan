@@ -8,7 +8,8 @@
   },
   "views": {
     "table": "Bảng",
-    "timeline": "Dòng thời gian"
+    "timeline": "Dòng thời gian",
+    "velocity": "Tốc độ"
   },
   "columns": {
     "name": "Tên",
@@ -72,5 +73,75 @@
   "dragFailed": "Không chuyển được cycle",
   "notFound": "Không tìm thấy cycle.",
   "defaultName": "Sprint {n}",
-  "issuesDone": "Issue đã xong"
+  "issuesDone": "Issue đã xong",
+  "tabs": {
+    "issues": "Issue",
+    "progress": "Tiến độ"
+  },
+  "openProgress": "Mở tiến độ",
+  "behind": "Chậm {count}",
+  "daysLeft": "Còn {days} ngày",
+  "report": {
+    "scope": "Phạm vi",
+    "addedNote": "+{count} sau khi bắt đầu",
+    "started": "Đang làm",
+    "done": "Hoàn thành",
+    "behindPace": "Chậm tiến độ",
+    "expected": "Dự kiến {count} đến hôm nay",
+    "planned": "Đã lên kế hoạch",
+    "added": "Thêm sau khi bắt đầu",
+    "movedTo": "Chuyển sang {cycle}",
+    "movedOn": "Đã chuyển đi",
+    "burnup": "Biểu đồ tiến độ",
+    "burnupLabel": {
+      "active": "Tiến độ: đã xong {done} / {scope}, đường mục tiêu hôm nay là {pace}",
+      "completed": "Tiến độ: đã xong {done} / {scope} khi kết thúc chu kỳ"
+    },
+    "pace": "Nhịp độ",
+    "today": "Hôm nay",
+    "people": "Thành viên",
+    "labels": "Nhãn",
+    "storyPoints": "Điểm câu chuyện",
+    "estimated": "Ước tính",
+    "logged": "Đã ghi nhận",
+    "loggedOfEstimate": "Đã ghi nhận / ước tính",
+    "noAssignee": "Chưa giao",
+    "formerMember": "Cựu thành viên",
+    "showIssues": "Xem các issue này",
+    "upcomingTitle": "Chưa bắt đầu",
+    "upcomingDescription": "Tiến độ sẽ hiển thị tại đây khi chu kỳ bắt đầu.",
+    "loadFailed": "Không thể tải báo cáo.",
+    "timeInColumns": "Thời gian ở mỗi cột",
+    "cycleTime": "Thời gian chu kỳ",
+    "waiting": "Chờ lâu nhất",
+    "cycleTimeHint": "Từ cột bắt đầu đầu tiên đến hoàn thành, trung bình mỗi issue",
+    "noneDone": "Chưa có issue nào hoàn thành.",
+    "noneStarted": "Chưa có issue hoàn thành nào đi qua cột đang làm.",
+    "waitingIn": "{time} ở {column}",
+    "pointsOver": "{points, plural, other {# điểm câu chuyện}}, thường là {usual} mỗi chu kỳ",
+    "timeOver": "Ước tính {time}, thường là {usual} mỗi chu kỳ",
+    "loggedOver": "Đã ghi nhận {logged} / ước tính {estimate}",
+    "pointsValue": "{value} SP",
+    "estimateValue": "ước tính {value}",
+    "loggedValue": "đã ghi {value}"
+  },
+  "velocity": {
+    "donePerCycle": "Issue hoàn thành mỗi chu kỳ",
+    "plannedPerCycle": "Issue dự kiến mỗi chu kỳ",
+    "averageOver": "{count, plural, =1 {từ chu kỳ gần nhất} other {trung bình # chu kỳ gần nhất}}",
+    "doneOfPlanned": "Hoàn thành / dự kiến",
+    "movedPerCycle": "Chuyển đi mỗi chu kỳ",
+    "lastCycles": "{count, plural, =1 {Chu kỳ gần nhất} other {# chu kỳ gần nhất}}",
+    "chartLabel": "Issue dự kiến và hoàn thành {count, plural, =1 {trong {first}} other {từ {first} đến {last}}}",
+    "cycle": "Chu kỳ",
+    "planned": "Dự kiến",
+    "added": "Thêm mới",
+    "done": "Hoàn thành",
+    "movedOn": "Chuyển đi",
+    "plannedPoints": "SP dự kiến",
+    "donePoints": "SP hoàn thành",
+    "averageDone": "Trung bình hoàn thành",
+    "emptyTitle": "Chưa có chu kỳ nào kết thúc",
+    "emptyDescription": "Tốc độ sẽ hiển thị số lượng dự kiến và hoàn thành sau khi có chu kỳ kết thúc."
+  }
 }

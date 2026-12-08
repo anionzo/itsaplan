@@ -42,6 +42,7 @@
     "labels": "Мітки",
     "estimatePoints": "Сторі-поїнти",
     "estimateTime": "Оцінка за часом",
+    "loggedTime": "Витрачений час",
     "startDate": "Дата початку",
     "dueDate": "Дедлайн",
     "created": "Створено",
@@ -64,6 +65,10 @@
     "month": "Місяць",
     "byDay": "За днями",
     "byWeek": "За тижнями"
+  },
+  "subtaskFilters": {
+    "all": "Усі",
+    "open": "Лише відкриті"
   },
   "weekStart": {
     "6": "Субота",
@@ -90,6 +95,7 @@
     "nestedInCard": "Усередині батьківської картки",
     "nestedInRow": "Усередині батьківського рядка",
     "subtasksCollapsed": "Починати згорнутими",
+    "subtaskFilter": "Показувати",
     "groupsCollapsed": "Починати зі згорнутими групами",
     "placeBy": "Розміщувати за",
     "mode": "Вигляд",

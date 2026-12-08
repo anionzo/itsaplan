@@ -1,5 +1,6 @@
 import { db, agentRun, aiAgent, issue, project } from '@repo/db';
 import { and, eq, inArray, ne, sql } from 'drizzle-orm';
+import { runThreadId } from '#modules/agents/core/runtime/thread-ids';
 import { emitExtensionWebhookEvent } from '#modules/webhooks/emit';
 import { workflow, workflowRun, workflowRunStep, workflowStep } from './tables';
 
@@ -169,6 +170,7 @@ export async function startStep(tx: Tx, ctx: StepContext): Promise<void> {
       projectId: ctx.workflow.projectId,
       issueId: ctx.run.issueId,
       trigger: 'event',
+      threadId: runThreadId({ agentId: agent.id, issueId: ctx.run.issueId }),
       startedByUserId: ctx.run.startedBy,
       prompt: input,
     })

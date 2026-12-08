@@ -9,7 +9,8 @@ import {
   DateBadge,
   DelegateAvatar,
 } from '@/features/issue/components/shared/IssueBadges';
-import { PriorityIcon, StateIcon } from '@/features/issue/components/shared/IssueIcons';
+import { PriorityIcon } from '@/features/issue/components/shared/IssueIcons';
+import StateIcon from '@/components/common/StateIcon';
 import { type TableColumn } from '../../utils/table';
 import { TableLabelsCell } from './TableLabelsCell';
 
@@ -116,6 +117,12 @@ export function TableBuiltinCell({
       return (
         <div className="text-xs text-muted-foreground">
           {issue.estimateMinutes == null ? DASH : formatMinutes(issue.estimateMinutes)}
+        </div>
+      );
+    case 'loggedTime':
+      return (
+        <div className="text-xs text-muted-foreground">
+          {issue.loggedMinutes > 0 ? formatMinutes(issue.loggedMinutes) : DASH}
         </div>
       );
     case 'startDate':

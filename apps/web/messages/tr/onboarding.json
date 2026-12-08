@@ -1,10 +1,10 @@
 {
-  "label": "It's a Plan'a hoş geldiniz",
+  "label": "{app} uygulamasına hoş geldiniz",
   "goTo": "{number}. slayta git",
   "next": "İleri",
   "start": "Başlayın",
   "getInPro": "Pro ile edinin",
-  "proNote": "Cloud ve Self-hosted Pro'da kullanılabilir.",
+  "proNote": "It's a Plan Pro'da kullanılabilir.",
   "replay": "Ürün turunu aç",
   "slides": {
     "dashboards": {

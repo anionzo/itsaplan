@@ -313,10 +313,9 @@ provider decides which accounts are active, and god mode cannot deactivate or re
 Deactivating someone at the provider (`active: false`) keeps their teams and projects, but the
 account cannot sign in, and its sessions and API keys are refused until it is reactivated.
 Reactivating gives them the projects their groups grant. Deleting someone deletes the
-account. The delete is refused while they are the only owner of a project outside their own
-workspaces: deactivate them instead, or hand the project to another owner first. The instance
-owner is outside SCIM's reach, and a repeated create for an address the provider already
-linked answers "already exists" rather than overwriting the link.
+account, and the teams and projects they owned alone pass to the owner of their workspace. The
+instance owner is outside SCIM's reach, and a repeated create for an address the provider
+already linked answers "already exists" rather than overwriting the link.
 
 A pushed group grants nothing until you say what it is for: on the same page, open a group
 and add the projects its members should join, and the role they join on. A project belongs
@@ -333,6 +332,34 @@ payload embeds a `groups` attribute instead of being assigned through a separate
 push, and anyone who signs in through OIDC while their identity provider puts a `groups`
 claim on the token — set that up as a claim mapping on the OIDC client if the provider
 supports one. Either way, map the group the same way once it shows up.
+
+## External S3 storage
+
+The stack stores attachments in the bundled RustFS unless `S3_EXTERNAL_ENDPOINT` is set. To
+store them in an external S3-compatible store, such as AWS S3 or Cloudflare R2:
+
+1. Create a bucket in the store and an access key that can read and write it.
+2. Set these values in `.env`:
+
+   | Variable                                   | Value                                                                                    |
+   | ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+   | `S3_EXTERNAL_ENDPOINT`                     | URL of the store, for example `https://s3.eu-central-1.amazonaws.com`                    |
+   | `S3_BUCKET`                                | name of the bucket                                                                       |
+   | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | the access key                                                                           |
+   | `S3_REGION`                                | region of the bucket, `us-east-1` by default                                             |
+   | `S3_FORCE_PATH_STYLE`                      | `false` for a store that serves only virtual-host-style buckets, such as Cloudflare R2   |
+
+3. Run `docker compose up -d`.
+4. Attach a file to an issue to check the store.
+
+The compose file does not pass `S3_ENDPOINT` from `.env` to the services: that value is the
+address for local development.
+
+### Limitations
+
+- Attachments uploaded to RustFS do not open after the switch. To keep them, copy the
+  objects of the RustFS bucket to the new bucket before step 3.
+- RustFS keeps running and stores no new files.
 
 ## Updating
 

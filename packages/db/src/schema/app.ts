@@ -67,6 +67,9 @@ export const workspace = pgTable(
     sharingEnabled: boolean('sharing_enabled').notNull().default(true),
     // Whether only the teams with team.sharing_selected may. Its owner sets it.
     sharingTeamsOnly: boolean('sharing_teams_only').notNull().default(false),
+    // True while the instance owner holds it because the account that owned it was deleted
+    // (releaseWorkspaces). Such a workspace counts against no limit on owned workspaces.
+    inherited: boolean('inherited').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -843,6 +846,14 @@ export const agentRun = pgTable(
     ),
     // The mention comment body at enqueue time, framed into the agent's prompt.
     prompt: text('prompt').notNull(),
+    // The conversation the run belongs to, named by whoever queues it (runThreadId in the
+    // api). An internal agent recalls it while its memory is on. With `continuesThread` an
+    // internal agent recalls it whatever its memory setting, and an external agent resumes
+    // the session its runner reported for an earlier run of the thread.
+    threadId: text('thread_id').notNull(),
+    continuesThread: boolean('continues_thread').notNull().default(false),
+    // The session an external agent's runner worked in, as it reported it with the result.
+    sessionId: text('session_id'),
     // pending -> success | failed | canceled. Like webhook_delivery, a claim keeps the row
     // 'pending' and pushes next_attempt_at forward by a lease, so a run whose poller
     // crashes mid-flight becomes claimable again after the lease expires.
@@ -879,7 +890,8 @@ export const agentRun = pgTable(
     uniqueIndex('agent_run_schedule_fire_uq').on(t.scheduleId, t.scheduledFor),
     index('agent_run_due_idx').on(t.status, t.nextAttemptAt),
     index('agent_run_schedule_idx').on(t.scheduleId),
-    index('agent_run_project_idx').on(t.projectId),
+    // Backs the dashboard reads of a project's runs over the last days.
+    index('agent_run_project_created_idx').on(t.projectId, t.createdAt),
     // Back an issue's run list and the cascades of an issue or comment delete.
     index('agent_run_issue_idx')
       .on(t.issueId, t.id.desc())
@@ -894,6 +906,9 @@ export const agentRun = pgTable(
     index('agent_run_root_run_idx')
       .on(t.rootRunId)
       .where(sql`${t.rootRunId} IS NOT NULL`),
+    // Back the lookups of an agent's runs in a conversation: the session a run that continues
+    // it resumes, and whether it holds the agent's earlier turns.
+    index('agent_run_thread_idx').on(t.threadId, t.agentId),
   ],
 );
 
@@ -1083,6 +1098,9 @@ export const gitProviderConnection = pgTable(
     provider: text('provider').notNull(),
     baseUrl: text('base_url').notNull(),
     accountLogin: text('account_login').notNull(),
+    // The Bitbucket workspace of an access token, which reads that workspace and has no
+    // user account. Null for a token that signs in as a user.
+    workspace: text('workspace'),
     ciphertext: text('ciphertext').notNull(),
     iv: text('iv').notNull(),
     authTag: text('auth_tag').notNull(),
@@ -1617,8 +1635,8 @@ export const customField = pgTable(
     }),
     name: text('name').notNull(),
     fieldType: text('field_type').notNull(),
-    // Who a 'member' field may hold: every candidate, the people only, or the
-    // agents only. NULL for every other field type.
+    // Who a 'member' or 'multi_member' field may hold: every candidate, the people
+    // only, or the agents only. NULL for every other field type.
     memberScope: text('member_scope'),
     // When true the field renders in the issue body (under the description),
     // like a second description; when false it renders as a Properties row.
@@ -1629,11 +1647,11 @@ export const customField = pgTable(
   (t) => [
     check(
       'custom_field_field_type_check',
-      sql`${t.fieldType} IN ('text', 'markdown', 'url', 'number', 'boolean', 'date', 'datetime', 'datetime_range', 'select', 'multi_select', 'member')`,
+      sql`${t.fieldType} IN ('text', 'markdown', 'url', 'number', 'boolean', 'date', 'datetime', 'datetime_range', 'select', 'multi_select', 'member', 'multi_member')`,
     ),
     check(
       'custom_field_member_scope_check',
-      sql`(${t.fieldType} = 'member') = (${t.memberScope} IS NOT NULL) AND (${t.memberScope} IS NULL OR ${t.memberScope} IN ('all', 'humans', 'agents'))`,
+      sql`(${t.fieldType} IN ('member', 'multi_member')) = (${t.memberScope} IS NOT NULL) AND (${t.memberScope} IS NULL OR ${t.memberScope} IN ('all', 'humans', 'agents'))`,
     ),
   ],
 );
@@ -1936,6 +1954,10 @@ export const issue = pgTable(
     index('issue_initiative_idx')
       .on(t.initiativeId)
       .where(sql`${t.initiativeId} IS NOT NULL`),
+    // Back the text search: a trigram index serves ~* for a word of three letters or
+    // more, and <% for a title word typed with a typo.
+    index('issue_title_trgm_idx').using('gin', t.title.op('gin_trgm_ops')),
+    index('issue_description_trgm_idx').using('gin', t.description.op('gin_trgm_ops')),
   ],
 );
 
@@ -2118,7 +2140,11 @@ export const issueFieldValue = pgTable(
     // issue keeps the rest of its values.
     valueUserId: text('value_user_id').references(() => user.id, { onDelete: 'set null' }),
   },
-  (t) => [unique().on(t.issueId, t.fieldId)],
+  (t) => [
+    unique().on(t.issueId, t.fieldId),
+    // Backs the text search in custom field text.
+    index('issue_field_value_text_trgm_idx').using('gin', t.valueText.op('gin_trgm_ops')),
+  ],
 );
 
 export const issueFieldOption = pgTable(
@@ -2135,6 +2161,24 @@ export const issueFieldOption = pgTable(
       .references(() => customFieldOption.id, { onDelete: 'cascade' }),
   },
   (t) => [primaryKey({ columns: [t.issueId, t.fieldId, t.optionId] })],
+);
+
+// The people and agents a 'multi_member' field holds on an issue, one row each. A
+// 'member' field keeps its one person in issue_field_value instead.
+export const issueFieldMember = pgTable(
+  'issue_field_member',
+  {
+    issueId: integer('issue_id')
+      .notNull()
+      .references(() => issue.id, { onDelete: 'cascade' }),
+    fieldId: integer('field_id')
+      .notNull()
+      .references(() => customField.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.issueId, t.fieldId, t.userId] })],
 );
 
 // File attachments on issues. Bytes live in the S3-compatible object store;
@@ -2405,6 +2449,14 @@ export const issueActivity = pgTable(
     index('issue_activity_issue_idx').on(t.issueId, t.createdAt.desc(), t.id.desc()),
     index('issue_activity_reply_idx').on(t.replyToId),
     index('issue_activity_initiative_idx').on(t.initiativeId, t.createdAt.desc(), t.id.desc()),
+    // Backs the count of issues created per week: one entry per issue.
+    index('issue_activity_creation_idx')
+      .on(t.createdAt)
+      .where(sql`${t.action} = 'created'`),
+    // Backs the text search in comments.
+    index('issue_activity_comment_trgm_idx')
+      .using('gin', t.body.op('gin_trgm_ops'))
+      .where(sql`${t.kind} = 'comment'`),
   ],
 );
 
@@ -2788,6 +2840,8 @@ export const projectAction = pgTable(
     icon: text('icon').notNull().default(''),
     condition: jsonb('condition').notNull().default({}),
     effect: jsonb('effect').notNull().default({}),
+    // The blocks the api's extensions keep on the action (setActionExtensions in apps/api).
+    extensions: jsonb('extensions').notNull().default({}),
     position: doublePrecision('position').notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -2847,7 +2901,8 @@ export const webhookDelivery = pgTable(
     index('webhook_delivery_due_idx')
       .on(t.nextAttemptAt)
       .where(sql`${t.status} = 'pending'`),
-    index('webhook_delivery_webhook_idx').on(t.webhookId),
+    // Backs the dashboard read of a webhook's deliveries over the last days.
+    index('webhook_delivery_webhook_created_idx').on(t.webhookId, t.createdAt),
   ],
 );
 

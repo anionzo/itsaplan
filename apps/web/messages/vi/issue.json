@@ -389,7 +389,8 @@
     "worklogRemoved": "đã xóa <v>{time}</v> đã ghi vào <v>{date}</v>",
     "commentEdited": "đã sửa một bình luận",
     "commentDeleted": "đã xóa một bình luận",
-    "issueMoved": "đã chuyển issue này từ <v>{from}</v> sang <v>{to}</v>"
+    "issueMoved": "đã chuyển issue này từ <v>{from}</v> sang <v>{to}</v>",
+    "subtaskDeleted": "đã xóa công việc con <v>{subtask}</v>"
   },
   "development": {
     "title": "Phát triển",

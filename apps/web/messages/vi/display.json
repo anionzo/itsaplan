@@ -46,7 +46,8 @@
     "dueDate": "Ngày đến hạn",
     "created": "Ngày tạo",
     "updated": "Ngày cập nhật",
-    "statusAge": "Thời gian ở trạng thái"
+    "statusAge": "Thời gian ở trạng thái",
+    "loggedTime": "Thời gian đã ghi"
   },
   "stateTypes": {
     "backlog": "Backlog",
@@ -66,9 +67,9 @@
     "byWeek": "Theo tuần"
   },
   "weekStart": {
-    "6": "Thứ bảy",
     "0": "Chủ nhật",
-    "1": "Thứ hai"
+    "1": "Thứ hai",
+    "6": "Thứ bảy"
   },
   "dateFields": {
     "dueDate": "Ngày đến hạn",
@@ -100,7 +101,8 @@
     "scale": "Thang",
     "dragToReorder": "Kéo để sắp xếp lại",
     "customField": "Trường tùy chỉnh",
-    "viewIcon": "Biểu tượng chế độ xem"
+    "viewIcon": "Biểu tượng chế độ xem",
+    "subtaskFilter": "Hiển thị"
   },
   "sections": {
     "board": "Bảng",
@@ -111,5 +113,9 @@
     "columns": "Cột",
     "dates": "Ngày"
   },
-  "layoutCommand": "Bố cục {layout}"
+  "layoutCommand": "Bố cục {layout}",
+  "subtaskFilters": {
+    "all": "Tất cả",
+    "open": "Chỉ đang mở"
+  }
 }

@@ -59,14 +59,17 @@ export function escapeHtml(s: string): string {
     .replace(/'/g, '&#39;');
 }
 
-// Escapes LIKE metacharacters so the query is matched literally (Postgres LIKE uses
-// '\' as the default escape character).
-export function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+// The largest value of a Postgres integer column. Postgres refuses a larger parameter
+// for one (22003), and no row holds it.
+export const PG_INT_MAX = 2_147_483_647;
+
+// The term with its LIKE wildcards escaped, so a query with a % in it looks for that
+// character.
+export function escapeLike(term: string): string {
+  return term.replace(/([\\%_])/g, '\\$1');
 }
 
-// The ILIKE pattern for the term. The wildcards a member types are escaped, so a query
-// with a % in it looks for that character.
+// The ILIKE pattern for a term anywhere in the text.
 export function likePattern(term: string): string {
   return `%${escapeLike(term)}%`;
 }

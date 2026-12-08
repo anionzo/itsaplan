@@ -10,9 +10,8 @@ import FilterBar from '@/components/layout/FilterBar';
 import DisplayPopover from '@/components/layout/DisplayPopover';
 import BoardLayout from '@/features/work-items/components/BoardLayout';
 import { useLocalBoardSettings } from '@/hooks/useLocalBoardSettings';
-
-// Where this board's layout, display settings and filters are kept, per initiative.
-const INITIATIVE_BOARD_STORE_KEY = 'planner_initiative_board_settings';
+import { useProjectFeatures } from '@/hooks/useProjectFeatures';
+import { INITIATIVE_BOARD_STORE_KEY } from '../../utils/board';
 
 // The initiative's issues rendered as the work items board (kanban/table/timeline/
 // calendar) with filters and display settings, but no saved views. The board is
@@ -20,9 +19,11 @@ const INITIATIVE_BOARD_STORE_KEY = 'planner_initiative_board_settings';
 // real issues and the live board refresh keeps it current.
 export default function InitiativeIssuesBoard({ initiativeId }: { initiativeId: number }) {
   const { project, customFields, onOpenIssue, onAddIssue } = useShell();
+  const features = useProjectFeatures();
   const board = useLocalBoardSettings(
     INITIATIVE_BOARD_STORE_KEY,
     initiativeId,
+    features,
     project ? customFields : null,
   );
   const initiativeOptions = useInitiativeOptionsQuery(project?.project.ref ?? null).data ?? [];

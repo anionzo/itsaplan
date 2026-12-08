@@ -1489,15 +1489,71 @@
     {
       "idx": 212,
       "version": "7",
-      "when": 1796137080026,
-      "tag": "0212_sso_provider",
+      "when": 1796059743729,
+      "tag": "0212_multi_member_field",
       "breakpoints": true
     },
     {
       "idx": 213,
       "version": "7",
-      "when": 1796137382158,
-      "tag": "0213_sso_timestamps",
+      "when": 1796085969910,
+      "tag": "0213_agent_run_thread",
+      "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1796295620046,
+      "tag": "0214_issue_search_trgm",
+      "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1796307271338,
+      "tag": "0215_issue_search_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1796326659748,
+      "tag": "0216_action_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1796390401490,
+      "tag": "0217_workspace_inherited",
+      "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1796416795894,
+      "tag": "0218_board_rev_on_worklogs",
+      "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1796473145006,
+      "tag": "0219_issue_history_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1796640191503,
+      "tag": "0220_widget_query_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 221,
+      "version": "7",
+      "when": 1796647935876,
+      "tag": "0221_git_connection_workspace",
       "breakpoints": true
     }
   ]

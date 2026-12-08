@@ -1,10 +1,10 @@
 {
-  "label": "Selamat datang di It's a Plan",
+  "label": "Selamat datang di {app}",
   "goTo": "Buka slide {number}",
   "next": "Berikutnya",
   "start": "Mulai",
   "getInPro": "Dapatkan di Pro",
-  "proNote": "Tersedia di Cloud dan Self-hosted Pro.",
+  "proNote": "Tersedia di It's a Plan Pro.",
   "replay": "Buka tur produk",
   "slides": {
     "dashboards": {

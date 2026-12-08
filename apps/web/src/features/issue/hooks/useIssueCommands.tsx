@@ -21,7 +21,7 @@ import type { IssuePatch } from '@/lib/api/endpoints/issues';
 import { matchedActions } from '@/utils/actions';
 import { actionIcon } from '@/utils/actionIcons';
 import { calendarSystem, toDateStr } from '@/utils/dates';
-import { useActionsQuery } from '@/services/actions.service';
+import { useQuickActionsQuery } from '@/services/actions.service';
 import { useIssueQuery, useRestoreIssue, useUpdateIssue } from '@/services/issues.service';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useSession } from '@/lib/auth-client';
@@ -34,7 +34,7 @@ import type { Command, CommandSection } from '@/utils/commands';
 import { ApplyActionDialog } from '../components/actions/ApplyActionDialog';
 import { DeleteIssueDialog } from '../components/actions/DeleteIssueDialog';
 import { useArchiveAction } from './useArchiveAction';
-import { StateIcon } from '../components/shared/IssueIcons';
+import StateIcon from '@/components/common/StateIcon';
 import { dueDatePresets } from '../utils/dueDatePresets';
 import { useDueDatePresetLabel } from './useDueDatePresetLabel';
 import { buildIssuePrompt } from '../utils/issuePrompt';
@@ -66,7 +66,7 @@ export function useIssueCommands(
   const updateIssue = useUpdateIssue(projectKey);
   const { archive, dialog: archiveDialog } = useArchiveAction(project, onDeleted);
   const restoreIssue = useRestoreIssue(projectKey);
-  const actionsQuery = useActionsQuery(projectKey);
+  const actionsQuery = useQuickActionsQuery(projectKey);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [confirmingAction, setConfirmingAction] = useState<ActionDef | null>(null);
 

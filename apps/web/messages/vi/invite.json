@@ -49,5 +49,7 @@
     "empty": "Không có lời mời đang chờ. Lời mời mới gửi tới email đã xác minh của bạn sẽ xuất hiện ở đây.",
     "verifyRequired": "Xác minh địa chỉ email để tự động tìm thấy lời mời. Bạn vẫn có thể mở liên kết lời mời được chia sẻ với mình.",
     "loadFailedAccount": "Không thể tải lời mời. Vui lòng thử lại."
-  }
+  },
+  "lockedTitle": "Không gian làm việc này đang bị khóa",
+  "lockedSubtitle": "Bạn có thể tham gia sau khi nó được mở khóa"
 }

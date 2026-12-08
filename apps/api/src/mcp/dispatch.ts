@@ -9,6 +9,7 @@ import {
 import type { McpCredential } from './credential';
 import { structuredResult, type StructuredResult } from './result';
 import { withPublicAttachmentUrls, withStoredAttachmentUrls } from './attachment-urls';
+import { VIEW, toCompact } from './compact';
 
 // Methods that carry a request body; the rest put their arguments in the query.
 
@@ -18,7 +19,8 @@ import { withPublicAttachmentUrls, withStoredAttachmentUrls } from './attachment
 const BASE = 'http://localhost';
 
 // Runs a tool call as an in-process request against the real route and returns the
-// response body as text. Path params fill the URL; the remaining arguments become
+// response body as text, cut to its compact form for a compact tool (mcpCompactTool) unless
+// the call sets `view: "full"`. Path params fill the URL; the remaining arguments become
 // the JSON body (POST/PUT/PATCH) or the query string (GET/DELETE). The caller's API
 // credential is forwarded to the route session guard so permission checks run
 // exactly as they do over HTTP.
@@ -38,6 +40,8 @@ export async function dispatchTool(
   opts: { viaMcpEndpoint: boolean; projectId?: number; clientRequest?: Request },
 ): Promise<{ text: string; isError: boolean; structuredContent: StructuredResult }> {
   const rest = withStoredAttachmentUrls(args);
+  const compact = rest[VIEW] === 'full' ? null : tool.compact;
+  if (tool.compact) delete rest[VIEW];
 
   let path = tool.path;
   for (const name of tool.pathParams) {
@@ -76,7 +80,10 @@ export async function dispatchTool(
   if (credential.kind === 'oauth') setMcpOAuthToken(request, credential.accessToken);
   if (opts.clientRequest) setMcpClientRequest(request, opts.clientRequest);
   const response = await app.handle(request);
-  const text = withPublicAttachmentUrls(await response.text());
+  let text = withPublicAttachmentUrls(await response.text());
+  if (compact && response.ok) {
+    text = JSON.stringify(toCompact(JSON.parse(text), compact));
+  }
   return {
     text,
     isError: response.status >= 400,

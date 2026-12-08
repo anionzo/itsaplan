@@ -38,7 +38,6 @@
   "agentsPanel": "Chat AI ed esecuzioni degli agenti",
   "runningRuns": "{count, plural, one {# esecuzione} other {# esecuzioni}} in corso",
   "sections": "Sezioni",
-  "doubleClickToRename": "Doppio clic per rinominare",
   "groups": {
     "project": "Progetto",
     "workflow": "Workflow",
@@ -76,6 +75,9 @@
     "hide": "Nascondi dai miei progetti",
     "unhide": "Mostra nei miei progetti",
     "noHiddenProjects": "Nessun progetto nascosto",
+    "teamEmptyHint": "Crea il primo progetto di questa squadra.",
+    "teamEmptyReadOnlyHint": "Solo i proprietari e i manager della squadra possono creare progetti.",
+    "createProject": "Crea progetto",
     "hiddenTag": "Nascosto"
   }
 }

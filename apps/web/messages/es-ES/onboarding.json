@@ -1,10 +1,10 @@
 {
-  "label": "Te damos la bienvenida a It's a Plan",
+  "label": "Te damos la bienvenida a {app}",
   "goTo": "Ir a la diapositiva {number}",
   "next": "Siguiente",
   "start": "Empezar",
   "getInPro": "Consíguelo en Pro",
-  "proNote": "Disponible en Cloud y Self-hosted Pro.",
+  "proNote": "Disponible en It's a Plan Pro.",
   "replay": "Abrir el recorrido del producto",
   "slides": {
     "dashboards": {

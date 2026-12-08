@@ -3,8 +3,9 @@ import { mcpImageTool, mcpTool } from '#mcp/generate';
 import { noContent } from '#shared/http';
 import { guards, entityGuard, requiresPermission } from '#shared/guards';
 import { authContext } from '#shared/auth-context';
-import { readableProjectIds, requireUser } from '#shared/access';
+import { assertPermission, readableProjectIds, requireUser } from '#shared/access';
 import { HttpError } from '#shared/lib';
+import { inLockedWorkspace } from '#shared/workspace-locks';
 import { accessErrors, commonErrors, errors } from '#shared/responses';
 import { paginate } from '#shared/pagination';
 import { deleteObjects } from '@repo/storage';
@@ -31,6 +32,7 @@ import {
   InitiativeCountsResponse,
   InitiativeOptionListResponse,
   InitiativePageResponse,
+  InitiativeReportResponse,
   InitiativeResponse,
   InitiativeSearchHitListResponse,
   createInitiativeBody,
@@ -66,6 +68,7 @@ import {
   type InitiativeAttachmentRow,
 } from './attachments';
 import { listFeed } from './activity';
+import { getInitiativeReport } from './report';
 
 // Public shape returned to the UI, identical to an issue attachment's: never the
 // object key. `url` is the public, no-auth download route, so it can be embedded
@@ -357,6 +360,36 @@ export const initiativeRoutes = new Elysia({
   )
 
   .get(
+    '/initiatives/:initiativeId/report',
+    // The report names issues and totals them per assignee and label, so it also needs
+    // work item read, as the cycle report does.
+    async ({ params, projectId, user }) => {
+      await assertPermission(projectId, user, 'work_items', 'read');
+      return getInitiativeReport(params.initiativeId);
+    },
+    {
+      params: initiativeParams,
+      initiative: 'read',
+      response: { 200: InitiativeReportResponse, ...commonErrors },
+      detail: {
+        summary: 'Get an initiative report',
+        description:
+          "An initiative's progress, read now. summary counts the linked issues that are not " +
+          'canceled and how many are completed; people and labels give the same per assignee ' +
+          'and per label. Every count gives issues and story points. burnup gives scope, ' +
+          "started and completed per day from the initiative's start, with a completion date " +
+          'forecast from the closing rate of the last 4 weeks and the target date. ' +
+          'timeInColumns gives the average days a completed issue spent in each started ' +
+          'column and the cycle time. waiting lists the open issues longest in a started ' +
+          'column. workload gives story points and estimate minutes per assignee. logged ' +
+          "gives the minutes logged on each assignee's issues, by anyone, against the " +
+          'estimate of those issues.',
+        ...mcpTool('get_initiative_report'),
+      },
+    },
+  )
+
+  .get(
     '/initiatives/:initiativeId/attachments',
     async ({ params }) => (await listInitiativeAttachments(params.initiativeId)).map(attachmentDto),
     {
@@ -457,7 +490,9 @@ export const initiativeRoutes = new Elysia({
     '/initiative-attachments/:publicId/raw',
     async ({ params, query, request }) => {
       const row = await getInitiativeAttachment(params.publicId);
-      if (!row) throw new HttpError(404, 'Attachment not found');
+      if (!row || (await inLockedWorkspace(() => getInitiativeAttachmentProjectId(row.publicId)))) {
+        throw new HttpError(404, 'Attachment not found');
+      }
 
       return attachmentObjectResponse({
         s3Key: row.s3Key,

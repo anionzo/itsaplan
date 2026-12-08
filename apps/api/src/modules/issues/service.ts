@@ -9,15 +9,16 @@ import {
   issueType,
   issueFieldValue,
   issueFieldOption,
+  issueFieldMember,
   issueAttachment,
   issueKeyAlias,
   issueWorklog,
   customField,
-  customFieldOption,
   initiative,
   cycle,
   team,
   issueLink,
+  user,
   MAX_SUBTASK_DEPTH,
   lockIssueTree,
   parentLinkProblem,
@@ -29,7 +30,6 @@ import {
   eq,
   exists,
   gte,
-  ilike,
   inArray,
   isNotNull,
   isNull,
@@ -43,7 +43,7 @@ import {
   type SQLWrapper,
 } from 'drizzle-orm';
 import type { IssueQuery } from '#modules/agents/core/issue-query';
-import { escapeLike, iso, num, numOrNull, shareLive, HttpError } from '#shared/lib';
+import { iso, num, numOrNull, shareLive, HttpError, withoutNul } from '#shared/lib';
 import type { ProjectRow } from '#modules/projects/service';
 import { projectRefSql } from '#modules/teams/ref';
 import { assertProjectFeature } from '#shared/access';
@@ -91,9 +91,10 @@ import { enqueueAgentRun } from '#modules/agents/core/run-queue';
 import { runOrigin } from '#modules/agents/core/run-initiator';
 import { deleteThreadsWhere } from '#modules/agents/core/runtime/memory';
 import { queueStatusRuns } from '#modules/agents/schedules/issue-runs';
-import { applySubtaskAutomation } from './automation';
+import { applySubtaskAutomation, type AutomationMove } from './automation';
 import { pushLinkedIssueState } from '#modules/git/issue-sync';
 import { attachIssueSources } from './sources';
+import { findIssueHits, matchContext, snippetOf } from './search';
 import { assertWipLimit, columnAutoAssignee, wipLimitBreach } from '#modules/columns/service';
 
 // Data access for issues and their per-issue data: labels, custom field values,
@@ -108,6 +109,8 @@ export interface IssueFieldValueEntry {
   value: string | number | boolean | null;
   valueEnd: string | null;
   optionIds: number[];
+  // The people a multi_member field holds; absent on every other type.
+  userIds?: string[];
 }
 
 export interface IssueRow {
@@ -281,6 +284,7 @@ export interface IssueSearchHit {
   identifier: string;
   title: string;
   columnId: number;
+  column: { name: string; stateType: string; color: string };
   position: number;
   typeId: number | null;
   initiativeId: number | null;
@@ -288,6 +292,7 @@ export interface IssueSearchHit {
   parentId: number | null;
   parent: { id: number; identifier: string; title: string } | null;
   assigneeUserId: string | null;
+  assignee: { name: string; image: string | null } | null;
   delegateUserId: string | null;
   priority: string | null;
   dueDate: string | null;
@@ -301,6 +306,8 @@ export interface IssueSearchHit {
   statusSince: string;
   completedAt: string | null;
   source: string | null;
+  // From a text search: the text around the match when the title lacks a query word.
+  snippet: string | null;
 }
 
 // When an issue entered the completed state it is still in, read the way the
@@ -326,46 +333,6 @@ const parentSequenceNumber = sql<number | null>`(
 const parentTitle = sql<string | null>`(
   SELECT p.title FROM ${issue} p WHERE p.id = ${issue}.parent_id)`;
 
-// The issue number in a text query: a bare number, or "KEY-42".
-function parseIssueNumber(raw: string): { key: string | null; seq: number } | null {
-  if (/^\d+$/.test(raw)) return { key: null, seq: Number(raw) };
-  const m = raw.match(/^([A-Za-z][A-Za-z0-9]*)-(\d+)$/);
-  return m ? { key: m[1], seq: Number(m[2]) } : null;
-}
-
-// Text search: raw matches, case-insensitively, the title, description, scalar custom
-// field text values and select/multi_select option labels, or numberMatch.
-function textMatch(raw: string, numberMatch: SQL | undefined): SQL {
-  const pattern = `%${escapeLike(raw)}%`;
-  return or(
-    ilike(issue.title, pattern),
-    ilike(issue.description, pattern),
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(issueFieldValue)
-        .where(
-          and(eq(issueFieldValue.issueId, issue.id), ilike(issueFieldValue.valueText, pattern)),
-        ),
-    ),
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(issueFieldOption)
-        .innerJoin(customFieldOption, eq(customFieldOption.id, issueFieldOption.optionId))
-        .where(
-          and(eq(issueFieldOption.issueId, issue.id), ilike(customFieldOption.value, pattern)),
-        ),
-    ),
-    numberMatch,
-  )!;
-}
-
-function hitOrder(numberMatch: SQL | undefined): SQL[] {
-  const recent = sql`${issue.updatedAt} desc`;
-  return numberMatch ? [sql`case when ${numberMatch} then 0 else 1 end`, recent] : [recent];
-}
-
 interface IssueOrder {
   sort?: 'position' | 'updated' | 'created' | 'dueDate' | 'priority';
   dir?: 'asc' | 'desc';
@@ -383,6 +350,8 @@ const sortValues = {
   priority: priorityRank,
 };
 
+const recentFirst = [sql`${issue.updatedAt} desc`];
+
 // id breaks ties in the same direction, so position asc matches the board and desc is its
 // exact reverse.
 function listOrder({ sort, dir }: IssueOrder, fallback: SQL[]): SQL[] {
@@ -391,6 +360,7 @@ function listOrder({ sort, dir }: IssueOrder, fallback: SQL[]): SQL[] {
   return [sql`${sortValues[sort]} ${direction} nulls last`, sql`${issue.id} ${direction}`];
 }
 
+// Read from issue joined to projectColumn and, left, to user (the assignee).
 const hitColumns = {
   id: issue.id,
   sequenceNumber: issue.sequenceNumber,
@@ -399,8 +369,14 @@ const hitColumns = {
   cycleId: issue.cycleId,
   parentId: issue.parentId,
   assigneeUserId: issue.assigneeUserId,
+  assignee: { name: user.name, image: user.image },
   delegateUserId: issue.delegateUserId,
   columnId: issue.columnId,
+  column: {
+    name: projectColumn.name,
+    stateType: projectColumn.stateType,
+    color: projectColumn.color,
+  },
   position: issue.position,
   title: issue.title,
   priority: issue.priority,
@@ -429,6 +405,7 @@ type HitRow = Omit<
   | 'statusSince'
   | 'completedAt'
   | 'estimatePoints'
+  | 'snippet'
 > & {
   archivedAt: Date | null;
   createdAt: Date;
@@ -438,6 +415,7 @@ type HitRow = Omit<
   parentSequenceNumber: number | null;
   parentTitle: string | null;
   estimatePoints: string | null;
+  matchContext?: string | null;
 };
 
 function toHit(
@@ -450,6 +428,7 @@ function toHit(
     parentSequenceNumber,
     parentTitle,
     estimatePoints,
+    matchContext,
     ...r
   }: HitRow,
   projectKey: string,
@@ -474,6 +453,7 @@ function toHit(
     completedAt: completedAt ? iso(completedAt) : null,
     estimatePoints: numOrNull(estimatePoints),
     source: null,
+    snippet: matchContext ? snippetOf(matchContext) : null,
   };
 }
 
@@ -516,15 +496,40 @@ function fieldConds(filters: FieldFilters): SQL[] {
   return conds;
 }
 
-// Server-side issue read backing two routes: text search (search_issues) and the
-// filtered list (list_issues). Text search (filters.query) is textMatch, and also
-// matches the issue number: a bare number, or "KEY-42" for this project. The other
-// fields apply as exact filters (used by list_issues). includeArchived adds archived
-// issues to the result (search always sets it; list defaults to active only).
+// The rows of ids in that order. A row deleted since the search is left out.
+function inOrderOf<T extends { id: number }>(ids: number[], rows: T[]): T[] {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
+// Text search in one project, archived issues included: findIssueHits, where "KEY-42"
+// matches only this project's key. scope as for findIssueHits.
 export async function searchIssues(
   project: ProjectRow,
-  filters: IssueQuery &
+  query: string,
+  { limit, scope }: { limit: number; scope?: number[] },
+): Promise<IssueSearchHit[]> {
+  const raw = withoutNul(query.trim());
+  const { ids, mode } = await findIssueHits([project.id], raw, { limit, scope });
+  if (!ids.length) return [];
+  const rows = await db
+    .select({ ...hitColumns, matchContext: matchContext(raw, mode) })
+    .from(issue)
+    .innerJoin(projectColumn, eq(projectColumn.id, issue.columnId))
+    .leftJoin(user, eq(user.id, issue.assigneeUserId))
+    .where(inArray(issue.id, ids));
+  const hits = inOrderOf(ids, rows).map((r) => toHit(r, project.key));
+  await Promise.all([attachLabels(hits), attachIssueSources(hits)]);
+  return hits;
+}
+
+// The filtered list (list_issues): every field set applies as an exact filter. Active
+// issues only unless includeArchived.
+export async function filterIssues(
+  project: ProjectRow,
+  filters: Omit<IssueQuery, 'query'> &
     IssueOrder & {
+      ids?: number[];
       createdFrom?: Date;
       createdTo?: Date;
       updatedFrom?: Date;
@@ -535,15 +540,7 @@ export async function searchIssues(
   const conds: SQL[] = [eq(issue.projectId, project.id)];
   if (!opts.includeArchived) conds.push(isNull(issue.archivedAt));
 
-  const raw = filters.query?.trim();
-  let numberMatch: SQL | undefined;
-  if (raw) {
-    const number = parseIssueNumber(raw);
-    if (number && (number.key === null || number.key.toLowerCase() === project.key.toLowerCase()))
-      numberMatch = eq(issue.sequenceNumber, number.seq);
-    conds.push(textMatch(raw, numberMatch));
-  }
-
+  if (filters.ids) conds.push(inArray(issue.id, filters.ids));
   // Exact filters, mirroring matchesIssue: undefined skips the filter, null matches
   // rows where the column is null, a value matches equality.
   if (filters.columnId !== undefined) conds.push(eq(issue.columnId, filters.columnId));
@@ -601,9 +598,11 @@ export async function searchIssues(
   const base = db
     .select(hitColumns)
     .from(issue)
+    .innerJoin(projectColumn, eq(projectColumn.id, issue.columnId))
+    .leftJoin(user, eq(user.id, issue.assigneeUserId))
     .where(and(...conds))
-    .orderBy(...listOrder(filters, hitOrder(numberMatch)));
-  const rows = filters.limit !== undefined ? await base.limit(filters.limit) : await base;
+    .orderBy(...listOrder(filters, recentFirst));
+  const rows = await (filters.limit !== undefined ? base.limit(filters.limit) : base);
 
   const hits = rows.map((r) => toHit(r, project.key));
   await Promise.all([attachLabels(hits), attachIssueSources(hits)]);
@@ -638,49 +637,26 @@ function toCrossProjectHit({
   return { ...toHit(r, projectKey), projectId, projectRef, projectKey, projectName, teamName };
 }
 
-// Text search across the given projects, archived issues included, at most
-// perProjectLimit hits from each project. "KEY-42" matches issue 42 of every listed
-// project whose key is KEY, since a key is unique only within its team.
+// Text search across the given projects, archived issues included: findIssueHits, at
+// most perProjectLimit hits from each project. "KEY-42" matches issue 42 of every
+// listed project whose key is KEY, since a key is unique only within its team.
 export async function searchIssuesInProjects(
   projectIds: number[],
   query: string,
-  { limit, perProjectLimit }: { limit: number; perProjectLimit: number },
+  { limit, perProjectLimit, scope }: { limit: number; perProjectLimit: number; scope?: number[] },
 ): Promise<CrossProjectIssueHit[]> {
-  const raw = query.trim();
-  if (!projectIds.length || !raw) return [];
-  const number = parseIssueNumber(raw);
-  const numberMatch = number
-    ? and(
-        eq(issue.sequenceNumber, number.seq),
-        number.key === null
-          ? undefined
-          : sql`lower(${projectTable.key}) = ${number.key.toLowerCase()}`,
-      )
-    : undefined;
-  const order = hitOrder(numberMatch);
-  // Only the id and the rank: the window sees every match, the hit columns are read
-  // for the rows that pass the cap.
-  const ranked = db
-    .select({
-      id: issue.id,
-      rank: sql<number>`row_number() over (partition by ${issue.projectId} order by ${sql.join(order, sql`, `)})`.as(
-        'rank',
-      ),
-    })
-    .from(issue)
-    .innerJoin(projectTable, eq(projectTable.id, issue.projectId))
-    .where(and(inArray(issue.projectId, projectIds), textMatch(raw, numberMatch)))
-    .as('ranked');
+  const raw = withoutNul(query.trim());
+  const { ids, mode } = await findIssueHits(projectIds, raw, { limit, perProjectLimit, scope });
+  if (!ids.length) return [];
   const rows = await db
-    .select(crossProjectHitColumns)
+    .select({ ...crossProjectHitColumns, matchContext: matchContext(raw, mode) })
     .from(issue)
-    .innerJoin(ranked, eq(ranked.id, issue.id))
     .innerJoin(projectTable, eq(projectTable.id, issue.projectId))
     .innerJoin(team, eq(team.id, projectTable.teamId))
-    .where(lte(ranked.rank, perProjectLimit))
-    .orderBy(...order)
-    .limit(limit);
-  const hits = rows.map(toCrossProjectHit);
+    .innerJoin(projectColumn, eq(projectColumn.id, issue.columnId))
+    .leftJoin(user, eq(user.id, issue.assigneeUserId))
+    .where(inArray(issue.id, ids));
+  const hits = inOrderOf(ids, rows).map(toCrossProjectHit);
   await Promise.all([attachLabels(hits), attachIssueSources(hits)]);
   return hits;
 }
@@ -713,23 +689,16 @@ export async function listIssuesInProjects(
   if (!opts.includeArchived) conds.push(isNull(issue.archivedAt));
   if (filters.cycleIds) conds.push(inArray(issue.cycleId, filters.cycleIds));
   if (filters.parentIds) conds.push(inArray(issue.parentId, filters.parentIds));
-  if (filters.stateTypes)
-    conds.push(
-      inArray(
-        issue.columnId,
-        db
-          .select({ id: projectColumn.id })
-          .from(projectColumn)
-          .where(inArray(projectColumn.stateType, filters.stateTypes)),
-      ),
-    );
+  if (filters.stateTypes) conds.push(inArray(projectColumn.stateType, filters.stateTypes));
   const rows = await db
     .select(crossProjectHitColumns)
     .from(issue)
     .innerJoin(projectTable, eq(projectTable.id, issue.projectId))
     .innerJoin(team, eq(team.id, projectTable.teamId))
+    .innerJoin(projectColumn, eq(projectColumn.id, issue.columnId))
+    .leftJoin(user, eq(user.id, issue.assigneeUserId))
     .where(and(...conds))
-    .orderBy(...listOrder(filters, hitOrder(undefined)))
+    .orderBy(...listOrder(filters, recentFirst))
     .limit(filters.limit);
   const hits = rows.map(toCrossProjectHit);
   await Promise.all([attachLabels(hits), attachIssueSources(hits)]);
@@ -883,7 +852,7 @@ async function attachFieldValues(
   issueIds: number[] | SQLWrapper,
 ): Promise<void> {
   if (issues.length === 0) return;
-  const [scalarRows, optionRows] = await Promise.all([
+  const [scalarRows, optionRows, memberRows] = await Promise.all([
     db
       .select({
         issueId: issueFieldValue.issueId,
@@ -906,6 +875,14 @@ async function attachFieldValues(
       })
       .from(issueFieldOption)
       .where(inArray(issueFieldOption.issueId, issueIds)),
+    db
+      .select({
+        issueId: issueFieldMember.issueId,
+        fieldId: issueFieldMember.fieldId,
+        userId: issueFieldMember.userId,
+      })
+      .from(issueFieldMember)
+      .where(inArray(issueFieldMember.issueId, issueIds)),
   ]);
 
   // issueId -> fieldId -> entry, built up from both queries then flushed onto
@@ -926,6 +903,8 @@ async function attachFieldValues(
     entry.valueEnd = row.valueDatetimeEnd ? iso(row.valueDatetimeEnd) : null;
   }
   for (const row of optionRows) entryFor(row.issueId, row.fieldId).optionIds.push(row.optionId);
+  for (const row of memberRows)
+    (entryFor(row.issueId, row.fieldId).userIds ??= []).push(row.userId);
 
   for (const i of issues) {
     const fields = byIssue.get(i.id);
@@ -1305,8 +1284,8 @@ export async function createIssue(
   return created;
 }
 
-// The identifiers ("MKT-42") of the given issues, for the activity entries a parent
-// change writes. An id with no issue is absent from the map.
+// The identifiers ("MKT-42") of the given issues, for the activity entries of parent
+// links. An id with no issue is absent from the map.
 async function identifiers(ids: number[]): Promise<Map<number, string>> {
   const out = new Map<number, string>();
   if (ids.length === 0) return out;
@@ -1351,6 +1330,52 @@ export async function recordParentChange(
   await recordActivityEntries(entries, actor);
 }
 
+// The parent links a delete breaks among the issues that stay: a parent that loses a
+// subtask, a subtask that loses its parent.
+export interface BrokenTreeLinks {
+  entries: { issueId: number; event: ActivityInput }[];
+  orphanIds: number[];
+}
+
+// Read before the delete, while the deleted rows can still be named.
+export async function readBrokenTreeLinks(issueIds: number[]): Promise<BrokenTreeLinks> {
+  if (issueIds.length === 0) return { entries: [], orphanIds: [] };
+  const gone = new Set(issueIds);
+  const [removed, orphans, names] = await Promise.all([
+    db
+      .select({ id: issue.id, parentId: issue.parentId })
+      .from(issue)
+      .where(inArray(issue.id, issueIds)),
+    db
+      .select({ id: issue.id, parentId: issue.parentId })
+      .from(issue)
+      .where(and(inArray(issue.parentId, issueIds), notInArray(issue.id, issueIds))),
+    identifiers(issueIds),
+  ]);
+  const side = (id: number) => rowSide(names.get(id), id);
+  const entries: BrokenTreeLinks['entries'] = [];
+  for (const row of removed)
+    if (row.parentId !== null && !gone.has(row.parentId))
+      entries.push({
+        issueId: row.parentId,
+        event: { action: 'subtask_delete', from: side(row.id) },
+      });
+  for (const row of orphans)
+    entries.push({ issueId: row.id, event: { action: 'parent', from: side(row.parentId!) } });
+  return { entries, orphanIds: orphans.map((row) => row.id) };
+}
+
+// Writes the links readBrokenTreeLinks found, once the issues are deleted. A subtask
+// left without its parent changed, so it is also sent as issue.updated.
+export async function recordBrokenTreeLinks(
+  links: BrokenTreeLinks,
+  actor?: ActivityActor,
+): Promise<void> {
+  await recordActivityEntries(links.entries, actor);
+  for (const row of await getIssues(links.orphanIds))
+    await emitIssueEvent('issue.updated', row, actor);
+}
+
 export interface IssuePatch {
   columnId?: number;
   position?: number;
@@ -1383,7 +1408,13 @@ export async function updateIssue(
   id: number,
   patch: IssuePatch,
   actor?: ActivityActor,
-  opts?: { onlyIfColumnId?: number; skipIfMoveRefused?: boolean; skipAutoAssignee?: boolean },
+  opts?: {
+    onlyIfColumnId?: number;
+    skipIfMoveRefused?: boolean;
+    skipAutoAssignee?: boolean;
+    // Appended with every issue the subtask automations move because of this update.
+    automationMoves?: AutomationMove[];
+  },
 ): Promise<IssueRow | null> {
   const before = await loadSnapshot(id);
   if (!before) return null;
@@ -1476,7 +1507,7 @@ export async function updateIssue(
       if (before.columnId !== after.columnId) {
         await emitIssueEvent('issue.state_changed', after, actor);
         await queueStatusRuns([id], after.columnId, actorId(actor));
-        await applySubtaskAutomation(after, actor);
+        await applySubtaskAutomation(after, actor, opts?.automationMoves ?? []);
         await pushLinkedIssueState(id, after.columnId);
       }
     }
@@ -1508,6 +1539,7 @@ async function enqueueDelegateRun(after: IssueRow, actor?: ActivityActor): Promi
 // attachments, and activity all go by their ON DELETE CASCADE on issue_id; the agents'
 // conversation threads about it live outside the cascades and are deleted after. Unlike
 // archiving, this cannot be undone, so nothing would ever read those threads again.
+// Its parent and its subtasks record the broken link in their feeds.
 // Returns the deleted attachment rows so the caller can remove their objects from the
 // store. Returns null if the issue did not exist.
 export async function deleteIssue(
@@ -1517,6 +1549,7 @@ export async function deleteIssue(
   // Read before the delete: the issue.deleted payload is the issue as it last read.
   const deleted = await getIssue(issueId);
   if (!deleted) return null;
+  const links = await readBrokenTreeLinks([issueId]);
   const attachments = await db.transaction(async (tx) => {
     const attachmentRows = await tx
       .select()
@@ -1526,6 +1559,7 @@ export async function deleteIssue(
     return removed.length ? attachmentRows.map(mapAttachment) : null;
   });
   if (!attachments) return null;
+  await recordBrokenTreeLinks(links, actorUserId);
   await deleteThreadsWhere({ issueId });
   await emitIssueEvent('issue.deleted', deleted, actorUserId);
   return attachments;
@@ -1594,16 +1628,62 @@ export async function setIssueLabels(
 // (activity feed, webhooks, delegate runs) still fire, but the client makes one
 // request and refetches the board once instead of N times.
 
-// The subset of `ids` that belong to this project (active or archived). The bulk
-// routes are project-scoped by their guard; filtering here drops any id the client
-// sent that is not in this project, so a bulk action can never reach across projects.
-async function issuesInProject(projectId: number, ids: number[]): Promise<number[]> {
-  if (ids.length === 0) return [];
+// The issues a bulk request names: by id, or by the number in their key (42 in MKT-42).
+export interface IssueSelection {
+  by: 'id' | 'number';
+  values: number[];
+}
+
+// A key of another project is dropped here, as an id of another project is by
+// issuesInProject.
+export function issueSelection(
+  projectKey: string,
+  body: { ids?: number[]; keys?: string[] },
+): IssueSelection {
+  if (body.ids && body.keys) throw new HttpError(400, 'Send ids or keys, not both');
+  if (body.ids) return { by: 'id', values: body.ids };
+  if (!body.keys) throw new HttpError(400, 'Send ids or keys');
+  const prefix = `${projectKey}-`;
+  return {
+    by: 'number',
+    values: body.keys
+      .filter((key) => key.startsWith(prefix))
+      .map((key) => Number(key.slice(prefix.length))),
+  };
+}
+
+// The ids of the selected issues that belong to this project (active or archived). The
+// bulk routes are project-scoped by their guard; filtering here drops any issue of
+// another project, so a bulk action can never reach across projects.
+export async function issuesInProject(
+  projectId: number,
+  { by, values }: IssueSelection,
+): Promise<number[]> {
+  if (values.length === 0) return [];
+  const column = by === 'id' ? issue.id : issue.sequenceNumber;
   const rows = await db
     .select({ id: issue.id })
     .from(issue)
-    .where(and(eq(issue.projectId, projectId), inArray(issue.id, ids)));
+    .where(and(eq(issue.projectId, projectId), inArray(column, values)));
   return rows.map((r) => r.id);
+}
+
+// One issue of this project, for a request that names it in `<field>Id` or `<field>Key`.
+export async function issueIdInProject(
+  project: { id: number; key: string },
+  field: 'from' | 'to',
+  id: number | null | undefined,
+  key: string | undefined,
+): Promise<number> {
+  if ((id === undefined) === (key === undefined))
+    throw new HttpError(400, `Send ${field}Id or ${field}Key`);
+  const selection = issueSelection(
+    project.key,
+    typeof id === 'number' ? { ids: [id] } : { keys: [key!] },
+  );
+  const [found] = await issuesInProject(project.id, selection);
+  if (found === undefined) throw new HttpError(404, 'Issue not found');
+  return found;
 }
 
 // Moves a cycle's unfinished issues — the ones outside a completed or canceled
@@ -1638,11 +1718,11 @@ export async function transferCycleIssues(
 // Applies the same patch to every listed issue. Returns how many were updated.
 export async function bulkUpdateIssues(
   projectId: number,
-  ids: number[],
+  selection: IssueSelection,
   patch: IssuePatch,
   actorUserId?: string | null,
 ): Promise<number> {
-  const valid = await issuesInProject(projectId, ids);
+  const valid = await issuesInProject(projectId, selection);
   // The whole batch is checked against the limit and the checklists before any of it
   // is written: per-issue checks inside the loop would move issues until one was
   // refused, leaving the move half-applied. The column is checked first so
@@ -1684,15 +1764,15 @@ export async function bulkUpdateIssues(
 // it, and the ticks stay. Returns how many issues were updated.
 export async function completeIssues(
   projectId: number,
-  ids: number[],
+  selection: IssueSelection,
   columnId: number,
   itemIds: number[],
   actorUserId?: string | null,
 ): Promise<number> {
   await assertColumn(projectId, columnId);
-  const valid = await issuesInProject(projectId, ids);
+  const valid = await issuesInProject(projectId, selection);
   await tickChecklistItems(valid, itemIds);
-  return bulkUpdateIssues(projectId, valid, { columnId }, actorUserId);
+  return bulkUpdateIssues(projectId, { by: 'id', values: valid }, { columnId }, actorUserId);
 }
 
 // How many of the listed issues are not already in the target column — the ones a
@@ -1711,13 +1791,13 @@ async function countEnteringColumn(ids: number[], columnId: number): Promise<num
 // many issues changed.
 export async function bulkAddLabels(
   projectId: number,
-  ids: number[],
+  selection: IssueSelection,
   labelIds: number[],
   actorUserId?: string | null,
 ): Promise<number> {
   const add = [...new Set(labelIds)];
   await assertIssueLabels(projectId, add);
-  const valid = await issuesInProject(projectId, ids);
+  const valid = await issuesInProject(projectId, selection);
   if (add.length === 0 || valid.length === 0) return 0;
 
   const rows = await db
@@ -1742,32 +1822,28 @@ export async function bulkAddLabels(
   return changed;
 }
 
-// Archives every listed issue. Returns how many were archived (already-archived
-// issues re-stamp to a no-op and still count).
+// Archives the issues issuesInProject returned. Returns how many were archived
+// (already-archived issues re-stamp to a no-op and still count).
 export async function bulkArchiveIssues(
-  projectId: number,
   ids: number[],
   actorUserId?: string | null,
 ): Promise<number> {
-  const valid = await issuesInProject(projectId, ids);
-  for (const id of valid) await archiveIssue(id, actorUserId);
-  return valid.length;
+  for (const id of ids) await archiveIssue(id, actorUserId);
+  return ids.length;
 }
 
-// Deletes every listed issue. Returns the count deleted and their attachment rows
-// so the caller can remove the objects from the store.
+// Deletes the issues issuesInProject returned. Returns the count deleted and their
+// attachment rows so the caller can remove the objects from the store.
 export async function bulkDeleteIssues(
-  projectId: number,
   ids: number[],
   actorUserId: string | null,
 ): Promise<{ deleted: number; attachments: AttachmentRow[] }> {
-  const valid = await issuesInProject(projectId, ids);
   const attachments: AttachmentRow[] = [];
-  for (const id of valid) {
+  for (const id of ids) {
     const rows = await deleteIssue(id, actorUserId);
     if (rows) attachments.push(...rows);
   }
-  return { deleted: valid.length, attachments };
+  return { deleted: ids.length, attachments };
 }
 
 // --- Custom field values on an issue ---------------------------------------------
@@ -1780,6 +1856,8 @@ export interface IssueFieldValueRow {
   // The end of a datetime_range as an ISO datetime; null for every other type.
   valueEnd: string | null;
   optionIds: number[];
+  // The people a multi_member field holds; absent on every other type.
+  userIds?: string[];
 }
 
 function pickScalarValue(row: {
@@ -1842,6 +1920,17 @@ export async function getIssueFieldValues(issueId: number): Promise<IssueFieldVa
     list.push(r.optionId);
   }
 
+  const memberRows = await db
+    .select({ fieldId: issueFieldMember.fieldId, userId: issueFieldMember.userId })
+    .from(issueFieldMember)
+    .where(eq(issueFieldMember.issueId, issueId));
+  const membersByField = new Map<number, string[]>();
+  for (const r of memberRows) {
+    let list = membersByField.get(r.fieldId);
+    if (!list) membersByField.set(r.fieldId, (list = []));
+    list.push(r.userId);
+  }
+
   return rows.map((row) => ({
     fieldId: row.fieldId,
     name: row.name,
@@ -1849,6 +1938,7 @@ export async function getIssueFieldValues(issueId: number): Promise<IssueFieldVa
     value: pickScalarValue(row),
     valueEnd: row.valueDatetimeEnd ? iso(row.valueDatetimeEnd) : null,
     optionIds: optionsByField.get(row.fieldId) ?? [],
+    ...(row.fieldType === 'multi_member' && { userIds: membersByField.get(row.fieldId) ?? [] }),
   }));
 }
 
@@ -1972,9 +2062,10 @@ async function fieldMarkdown(issueId: number, fieldId: number): Promise<string> 
 
 // Sets one field's value on one issue. projectId is the issue's project: the field
 // is resolved inside it, so a field id belonging to another project does not match.
-// For select/multi_select fields, pass optionIds (replaces the full selection); for
-// every other field type, pass value matching the field's type. A datetime_range
-// takes its end in valueEnd.
+// For select/multi_select fields, pass optionIds (replaces the full selection); for a
+// multi_member field, userIds (replaces everyone it holds); for every other field
+// type, pass value matching the field's type. A datetime_range takes its end in
+// valueEnd.
 export async function setIssueFieldValue(
   projectId: number,
   issueId: number,
@@ -1983,6 +2074,7 @@ export async function setIssueFieldValue(
     value?: string | number | boolean | null;
     valueEnd?: string | null;
     optionIds?: number[];
+    userIds?: string[];
   },
   actor?: ActivityActor,
 ): Promise<void> {
@@ -2020,8 +2112,34 @@ export async function setIssueFieldValue(
   // like every other one. A multi_select names several rows and keeps its text.
   let loggedValue: string | null;
   let loggedId: number | string | null = null;
+  // The people a multi_member write adds: each is checked like a member field's one
+  // before anything is written, and told afterwards.
+  let addedMembers: string[] = [];
 
-  if (field.fieldType === 'select' || field.fieldType === 'multi_select') {
+  if (field.fieldType === 'multi_member') {
+    const next = [...new Set(input.userIds ?? [])];
+    const before = (
+      await db
+        .select({ userId: issueFieldMember.userId })
+        .from(issueFieldMember)
+        .where(and(eq(issueFieldMember.issueId, issueId), eq(issueFieldMember.fieldId, fieldId)))
+    ).map((row) => row.userId);
+    addedMembers = next.filter((userId) => !before.includes(userId));
+    for (const userId of addedMembers)
+      await assertFieldMember(projectId, field.memberScope, userId);
+
+    await db
+      .delete(issueFieldMember)
+      .where(and(eq(issueFieldMember.issueId, issueId), eq(issueFieldMember.fieldId, fieldId)));
+    if (next.length) {
+      await db
+        .insert(issueFieldMember)
+        .values(next.map((userId) => ({ issueId, fieldId, userId })));
+    }
+    const names = await Promise.all(next.map((userId) => userName(userId)));
+    loggedValue = names.length ? names.join(', ') : null;
+    loggedId = next.length === 1 ? next[0] : null;
+  } else if (field.fieldType === 'select' || field.fieldType === 'multi_select') {
     const optionIds = input.optionIds ?? [];
     // An option must be one of this field's own: the issue_field_option foreign key
     // only requires it to exist somewhere. Resolved before the delete so a rejected
@@ -2109,9 +2227,10 @@ export async function setIssueFieldValue(
     actor,
   );
 
-  if (memberUserId && memberUserId !== previousMemberUserId) {
-    await enqueueFieldRun(projectId, issueId, field, memberUserId, actorUserId);
-    await notifyFieldMember(projectId, issueId, memberUserId, entry?.id ?? null, actorUserId);
+  if (memberUserId && memberUserId !== previousMemberUserId) addedMembers = [memberUserId];
+  for (const userId of addedMembers) {
+    await enqueueFieldRun(projectId, issueId, field, userId, actorUserId);
+    await notifyFieldMember(projectId, issueId, userId, entry?.id ?? null, actorUserId);
   }
 
   // A markdown field is written in the same editor as the description and reaches

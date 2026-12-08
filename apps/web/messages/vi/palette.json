@@ -16,5 +16,6 @@
   "toggleRuns": "Hiện hoặc ẩn các lượt chạy agent",
   "board": "Bảng",
   "commands": "Lệnh",
-  "switchProject": "Chuyển dự án"
+  "switchProject": "Chuyển dự án",
+  "recentIssues": "Issue gần đây"
 }

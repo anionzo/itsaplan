@@ -99,11 +99,16 @@ export const qk = {
   anyBoardIssues: ['boardIssues'] as const,
   // A project's archived issues.
   archivedIssues: (projectKey: string) => ['archivedIssues', projectKey] as const,
-  // Command-palette issue search, scoped to a project and the search term.
-  issueSearch: (projectKey: string, q: string) => ['issueSearch', projectKey, q] as const,
+  // Command-palette issue search: a project, the search term, and whether the other
+  // projects' hits are shown beside these.
+  issueSearch: (projectKey: string, q: string, allProjects: boolean) =>
+    ['issueSearch', projectKey, q, allProjects] as const,
+  recentIssues: (projectKey: string, ids: number[]) => ['recentIssues', projectKey, ids] as const,
   issueSubtree: (projectKey: string, ids: number[]) => ['issueSubtree', projectKey, ids] as const,
   issueSearchAll: (q: string, excludeProjectId: number | null) =>
     ['issueSearchAll', q, excludeProjectId] as const,
+  columnIssueCount: (projectKey: string, columnId: number) =>
+    ['columnIssueCount', projectKey, columnId] as const,
   // The project's auto-archive thresholds and subtask automations (the
   // Configuration settings section).
   autoArchive: (projectKey: string) => ['autoArchive', projectKey] as const,
@@ -116,7 +121,9 @@ export const qk = {
   gitRepositoryMapping: (projectKey: string, repositoryId: number) =>
     ['gitConnections', projectKey, 'mapping', repositoryId] as const,
   views: (projectKey: string) => ['views', projectKey] as const,
+  // Every action of the project; the quick actions sit under it, so both refresh together.
   actions: (projectKey: string) => ['actions', projectKey] as const,
+  quickActions: (projectKey: string) => ['actions', projectKey, 'quick'] as const,
   webhooks: (projectKey: string) => ['webhooks', projectKey] as const,
   webhookEventTypes: (projectKey: string) => ['webhookEventTypes', projectKey] as const,
   webhookDeliveries: (webhookId: number) => ['webhookDeliveries', webhookId] as const,
@@ -326,6 +333,8 @@ export const qk = {
   initiativeSearch: (q: string, projectId: number | null) =>
     ['initiativeSearch', q, projectId] as const,
   initiative: (id: number) => ['initiative', id] as const,
+  // Under the initiative's own key, so what refreshes the initiative refreshes it too.
+  initiativeReport: (id: number) => ['initiative', id, 'report'] as const,
   initiativeFeed: (id: number) => ['initiativeFeed', id] as const,
   // Prefix keys: issue mutations invalidate every initiative query without
   // knowing the id (see invalidateInitiatives in issues.service).
@@ -335,12 +344,15 @@ export const qk = {
   // Cycles: a project's list and one cycle. Issue mutations invalidate the whole
   // 'cycles' subtree, since planning an issue moves a cycle's progress. The list the
   // page reads is split in two — what is still planned, and the paged archive —
-  // under the same prefix, so one invalidation covers all three.
+  // under the same prefix, so one invalidation covers them and the velocity.
   cycles: (projectKey: string) => ['cycles', projectKey] as const,
   plannedCycles: (projectKey: string) => ['cycles', projectKey, 'planned'] as const,
   cycleOptions: (projectKey: string) => ['cycles', projectKey, 'options'] as const,
   completedCycles: (projectKey: string) => ['cycles', projectKey, 'completed'] as const,
+  cycleVelocity: (projectKey: string) => ['cycles', projectKey, 'velocity'] as const,
   cycle: (id: number) => ['cycle', id] as const,
+  // Under the cycle's key, so what refreshes the cycle refreshes its report.
+  cycleReport: (id: number) => ['cycle', id, 'report'] as const,
   anyCycles: ['cycles'] as const,
   anyCycle: ['cycle'] as const,
   attachments: (id: number) => ['attachments', id] as const,

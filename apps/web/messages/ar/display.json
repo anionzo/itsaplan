@@ -42,6 +42,7 @@
     "labels": "الوسوم",
     "estimatePoints": "نقاط القصة",
     "estimateTime": "تقدير الوقت",
+    "loggedTime": "الوقت المسجّل",
     "startDate": "تاريخ البدء",
     "dueDate": "تاريخ الاستحقاق",
     "created": "الإنشاء",
@@ -64,6 +65,10 @@
     "month": "شهر",
     "byDay": "حسب اليوم",
     "byWeek": "حسب الأسبوع"
+  },
+  "subtaskFilters": {
+    "all": "الكل",
+    "open": "المفتوحة فقط"
   },
   "weekStart": {
     "6": "السبت",
@@ -90,6 +95,7 @@
     "nestedInCard": "داخل البطاقة الأم",
     "nestedInRow": "داخل الصف الأم",
     "subtasksCollapsed": "البدء مطوية",
+    "subtaskFilter": "عرض",
     "groupsCollapsed": "البدء بمجموعات مطوية",
     "placeBy": "الترتيب حسب",
     "mode": "طريقة العرض",

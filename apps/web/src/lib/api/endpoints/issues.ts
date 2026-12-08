@@ -1,5 +1,6 @@
 import type { CycleStatus } from '@/lib/api/endpoints/cycles';
-import type { ActionEffect } from '@/lib/api/endpoints/actions';
+import type { StateType } from '@/lib/api/endpoints/columns';
+import type { ActionEffect, ActionBlocks, ActionInputs } from '@/lib/api/endpoints/actions';
 import type { InitiativeStatus } from '@/lib/api/endpoints/initiatives';
 import { request } from '@/lib/api/core/client';
 import type { AgentRunTrigger } from '@/lib/api/endpoints/agents';
@@ -25,6 +26,8 @@ export interface IssueFieldValueEntry {
   value: string | number | boolean | null;
   valueEnd: string | null;
   optionIds: number[];
+  // The people a multi_member field holds; absent on every other type.
+  userIds?: string[];
 }
 
 export interface Issue {
@@ -93,11 +96,13 @@ export interface IssueSearchHit {
   identifier: string;
   title: string;
   columnId: number;
+  column: { name: string; stateType: StateType; color: string };
   typeId: number | null;
   initiativeId: number | null;
   cycleId: number | null;
   parentId: number | null;
   assigneeUserId: string | null;
+  assignee: { name: string; image: string | null } | null;
   delegateUserId: string | null;
   priority: string | null;
   dueDate: string | null;
@@ -105,6 +110,8 @@ export interface IssueSearchHit {
   archived: boolean;
   // The issue's source, as on Issue.
   source: string | null;
+  // The text around the match when the title lacks a word of the search.
+  snippet: string | null;
 }
 
 export interface CrossProjectIssueHit extends IssueSearchHit {
@@ -122,6 +129,8 @@ export interface IssueFieldValue {
   value: string | number | boolean | null;
   valueEnd: string | null;
   optionIds: number[];
+  // The people a multi_member field holds; absent on every other type.
+  userIds?: string[];
 }
 
 // A custom field value on the way in (setFieldValue). `value` carries the
@@ -131,6 +140,8 @@ export interface IssueFieldValueInput {
   value?: string | number | boolean | null;
   valueEnd?: string | null;
   optionIds?: number[];
+  // Everyone a multi_member field holds; replaces the current list.
+  userIds?: string[];
 }
 
 // How an issue carries the initiative and the cycle it belongs to: the id plus
@@ -229,6 +240,7 @@ export interface IssueRef {
   title: string;
   columnId: number;
   typeId: number | null;
+  assigneeUserId: string | null;
   archived: boolean;
   // The issue's source, as on Issue.
   source: string | null;
@@ -340,10 +352,17 @@ export const getIssueBySeq = (projectKey: string, seq: number, signal?: AbortSig
 
 export const listIssueCycles = (id: number) => request<IssueCycleEntry[]>(`/issues/${id}/cycles`);
 
-export const applyIssueAction = (id: number, actionId: number, effect: ActionEffect) =>
+// The action as the person confirmed it: what it sets, its blocks, and what they gave the blocks.
+export interface AppliedAction {
+  effect: ActionEffect;
+  extensions?: ActionBlocks;
+  inputs?: ActionInputs;
+}
+
+export const applyIssueAction = (id: number, actionId: number, applied: AppliedAction) =>
   request<Issue>(`/issues/${id}/actions/${actionId}`, {
     method: 'POST',
-    body: JSON.stringify({ effect }),
+    body: JSON.stringify(applied),
   });
 
 export const updateIssue = (id: number, patch: IssuePatch) =>
@@ -423,12 +442,23 @@ export const restoreIssue = (id: number) =>
 
 // Server-side text search for the command palette. Always returns all matches,
 // archived included (each hit carries an `archived` flag).
-export const searchIssues = (projectKey: string, params: { q?: string; limit?: number }) => {
+// allProjects: the other projects' hits are shown beside these, so a hit with only some
+// of the words comes back only when no issue in any project holds every word.
+export const searchIssues = (
+  projectKey: string,
+  params: { q?: string; limit?: number; allProjects?: boolean },
+) => {
   const qs = new URLSearchParams();
   if (params.q) qs.set('q', params.q);
   if (params.limit != null) qs.set('limit', String(params.limit));
+  if (params.allProjects) qs.set('allProjects', 'true');
   return request<IssueSearchHit[]>(`/projects/${projectKey}/issues/search?${qs.toString()}`);
 };
+
+export const listIssuesByIds = (projectKey: string, ids: number[]) =>
+  request<IssueSearchHit[]>(
+    `/projects/${encodeURIComponent(projectKey)}/issues?ids=${ids.join(',')}`,
+  );
 
 export const listSubtree = (projectKey: string, ids: number[]) =>
   request<SubtreeIssue[]>(

@@ -268,7 +268,9 @@
     "inlineCode": "Mã inline",
     "quote": "Trích dẫn",
     "bulletList": "Danh sách dấu đầu dòng",
-    "numberedList": "Danh sách đánh số"
+    "numberedList": "Danh sách đánh số",
+    "personCard": "Thẻ thành viên",
+    "openIssues": "{count, plural, other {# issue đang mở}}"
   },
   "chart": {
     "download": "Lưu biểu đồ",

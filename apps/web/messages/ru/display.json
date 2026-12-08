@@ -42,6 +42,7 @@
     "labels": "Метки",
     "estimatePoints": "Стори-поинты",
     "estimateTime": "Оценка по времени",
+    "loggedTime": "Затраченное время",
     "startDate": "Дата начала",
     "dueDate": "Дедлайн",
     "created": "Создано",
@@ -64,6 +65,10 @@
     "month": "Месяц",
     "byDay": "По дням",
     "byWeek": "По неделям"
+  },
+  "subtaskFilters": {
+    "all": "Все",
+    "open": "Только открытые"
   },
   "weekStart": {
     "6": "Суббота",
@@ -90,6 +95,7 @@
     "nestedInCard": "Внутри родительской карточки",
     "nestedInRow": "Внутри родительской строки",
     "subtasksCollapsed": "Начинать свёрнутыми",
+    "subtaskFilter": "Показывать",
     "groupsCollapsed": "Начинать со свёрнутыми группами",
     "placeBy": "Размещать по",
     "mode": "Вид",

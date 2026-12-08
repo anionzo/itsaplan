@@ -42,6 +42,7 @@
     "labels": "Étiquettes",
     "estimatePoints": "Story points",
     "estimateTime": "Estimation de temps",
+    "loggedTime": "Temps enregistré",
     "startDate": "Date de début",
     "dueDate": "Échéance",
     "created": "Date de création",
@@ -64,6 +65,10 @@
     "month": "Mois",
     "byDay": "Par jour",
     "byWeek": "Par semaine"
+  },
+  "subtaskFilters": {
+    "all": "Toutes",
+    "open": "Ouvertes seulement"
   },
   "weekStart": {
     "6": "Samedi",
@@ -90,6 +95,7 @@
     "nestedInCard": "Dans la carte parente",
     "nestedInRow": "Dans la ligne parente",
     "subtasksCollapsed": "Réduites au départ",
+    "subtaskFilter": "Afficher",
     "groupsCollapsed": "Groupes réduits au départ",
     "placeBy": "Positionner selon",
     "mode": "Mode",

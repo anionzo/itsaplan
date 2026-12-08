@@ -3,6 +3,7 @@ import {
   GOOGLE_REDIRECT_URI,
   OIDC_REDIRECT_URI,
   getAuthSettings,
+  personalWorkspacesAvailable,
   setAuthSettings,
   getEmailSettings,
   resolveEmailConfig,
@@ -27,7 +28,6 @@ import { HttpError, rethrowDuplicate } from '#shared/lib';
 import { accessErrors, commonErrors, errors } from '#shared/responses';
 import { paginate } from '#shared/pagination';
 import { noContent } from '#shared/http';
-import { deleteProject } from '#modules/projects/service';
 import { SCIM_BASE_URL } from '#modules/scim/resource';
 import {
   MappableProjectListResponse,
@@ -81,7 +81,6 @@ import {
   StorageSettingsBody,
   TelegramSettingsBody,
   TelegramSettingsResponse,
-  deleteUserQuery,
   listUsersQuery,
   projectParams,
   roleParams,
@@ -91,6 +90,7 @@ import {
   userParams,
 } from './model';
 import { deliverTestEmail } from './email-test';
+import { assertAuthFieldsOn, assertRouteSectionOn } from './sections';
 import {
   getEmailTemplates,
   previewEmail,
@@ -120,8 +120,8 @@ import {
   setSharingSettings,
   getApiDocsSettings,
   setApiDocsSettings,
-  getApiKeySettings,
-  setApiKeySettings,
+  apiKeySettingsView,
+  saveApiKeySettings,
 } from '#modules/settings/service';
 import { getUpdateStatus } from '#modules/settings/updates';
 import { RoleResponse, createRoleBody, updateRoleBody } from '#modules/roles/model';
@@ -138,6 +138,7 @@ import {
   AgentSettingsSchema,
   ApiDocsSettingsSchema,
   ApiKeySettingsSchema,
+  ApiKeySettingsViewSchema,
   EmbedSitesSchema,
   HotkeyCombosSchema,
   JobSettingsBody,
@@ -187,9 +188,10 @@ function assertActiveSwitchable(lock: ActiveLock | null): void {
 export const godRoutes = new Elysia({ name: 'god', detail: { tags: ['God'] } })
   .use(authContext)
   // Every route in this plugin is instance administration, so the role check runs
-  // once here instead of per route.
-  .onBeforeHandle(({ user }) => {
+  // once here instead of per route, with the check that its section is on.
+  .onBeforeHandle(({ user, path }) => {
     requireGod(user);
+    assertRouteSectionOn(path);
   })
 
   .get(
@@ -198,6 +200,7 @@ export const godRoutes = new Elysia({ name: 'god', detail: { tags: ['God'] } })
       ...(await getAuthSettings()),
       hasEmailProvider: await hasConfiguredEmailProvider(),
       hasSsoProvider: await hasSsoProvider(),
+      personalWorkspacesAvailable: personalWorkspacesAvailable(),
     }),
     {
       response: { 200: AuthSettingsResponse, ...errors(401, 403) },
@@ -212,6 +215,7 @@ export const godRoutes = new Elysia({ name: 'god', detail: { tags: ['God'] } })
   .put(
     '/god/auth-settings',
     async ({ body }) => {
+      assertAuthFieldsOn(body);
       const ready = await hasConfiguredEmailProvider();
       // Verification mail and magic links have no way to reach the user without a
       // provider, so they cannot be turned on before one is configured.
@@ -225,7 +229,12 @@ export const godRoutes = new Elysia({ name: 'god', detail: { tags: ['God'] } })
         throw new HttpError(400, 'Configure a single sign-on provider first');
       }
       const next = await setAuthSettings(body);
-      return { ...next, hasEmailProvider: ready, hasSsoProvider: sso };
+      return {
+        ...next,
+        hasEmailProvider: ready,
+        hasSsoProvider: sso,
+        personalWorkspacesAvailable: personalWorkspacesAvailable(),
+      };
     },
     {
       body: AuthSettingsBody,
@@ -600,22 +609,23 @@ export const godRoutes = new Elysia({ name: 'god', detail: { tags: ['God'] } })
     },
   })
 
-  .get('/god/api-key-settings', () => getApiKeySettings(), {
-    response: { 200: ApiKeySettingsSchema, ...errors(401, 403) },
+  .get('/god/api-key-settings', () => apiKeySettingsView(), {
+    response: { 200: ApiKeySettingsViewSchema, ...errors(401, 403) },
     detail: {
       summary: 'Get the API key rate limit',
-      description: 'Get how many requests one API key may send per minute.',
+      description: 'Get how many requests one API key may send per minute, and the most it may be.',
     },
   })
 
-  .put('/god/api-key-settings', ({ body }) => setApiKeySettings(body), {
+  .put('/god/api-key-settings', ({ body }) => saveApiKeySettings(body), {
     body: ApiKeySettingsSchema,
-    response: { 200: ApiKeySettingsSchema, ...errors(400, 401, 403) },
+    response: { 200: ApiKeySettingsViewSchema, ...errors(400, 401, 403) },
     detail: {
       summary: 'Update the API key rate limit',
       description:
         'Set how many requests one API key may send per minute. A key over the limit is ' +
-        'answered with 429 and a Retry-After header. 0 sets no limit.',
+        'answered with 429 and a Retry-After header. 0 sets no limit, or leaves the cap where ' +
+        'the instance has one (`requestsPerMinuteCap`); a limit above the cap is refused.',
     },
   })
 
@@ -854,7 +864,7 @@ export const godRoutes = new Elysia({ name: 'god', detail: { tags: ['God'] } })
 
   .delete(
     '/god/users/:userId',
-    async ({ params, query }) => {
+    async ({ params }) => {
       const target = await getInstanceUser(params.userId);
       if (!target) throw new HttpError(404, 'User not found');
       // An instance owner is not removable here: the role is what grants god mode,
@@ -864,34 +874,16 @@ export const godRoutes = new Elysia({ name: 'god', detail: { tags: ['God'] } })
       if (target.isAgent) {
         throw new HttpError(400, 'Delete the AI agent from its project instead');
       }
-      // Projects this user owns alone outside the workspaces they own. Their membership
-      // goes with the account, so the project would be left with nobody who can manage
-      // it (god mode does not bypass project membership). Either the caller takes those
-      // projects down with the account, or the request is refused until another owner is
-      // added. The ones in their own workspaces pass to the instance owner with it.
-      const sole = target.projects.filter(
-        (p) => p.role === 'owner' && p.ownerCount === 1 && !p.inOwnWorkspace,
-      );
-      if (sole.length > 0 && !query.withProjects) {
-        throw new HttpError(
-          400,
-          `This user is the only owner of ${sole.map((p) => p.projectKey).join(', ')}. Add another owner first, or delete the projects with the account.`,
-        );
-      }
-      if (query.withProjects) {
-        for (const p of sole) await deleteProject(p.projectId);
-      }
       await deleteInstanceUser(params.userId);
       return noContent();
     },
     {
       params: userParams,
-      query: deleteUserQuery,
       response: { 204: t.Void(), ...commonErrors },
       detail: {
         summary: 'Delete a user',
         description:
-          'Remove an account from the instance, with its sessions, memberships and preferences. Optionally deletes the projects it owns alone; a workspace it owns goes with it while it holds no project or AI agent, and passes to the instance owner otherwise.',
+          'Remove an account from the instance, with its sessions, memberships and preferences. A workspace it owns goes with it while it holds no project or AI agent, and passes to the instance owner otherwise. The teams and projects it owns alone pass to the owner of their workspace.',
       },
     },
   )

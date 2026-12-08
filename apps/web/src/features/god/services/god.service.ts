@@ -23,7 +23,7 @@ import {
   type EmailTemplatesBody,
   type SharingSettings,
   type ApiDocsSettings,
-  type ApiKeySettings,
+  type ApiKeySettingsBody,
   type JobSettingsPatch,
   getInstanceAuthSettings,
   updateInstanceAuthSettings,
@@ -92,10 +92,11 @@ function invalidateSignInMethods(qc: ReturnType<typeof useQueryClient>): void {
   void qc.invalidateQueries({ queryKey: qk.authConfig });
 }
 
-export function useInstanceAuthSettingsQuery() {
+export function useInstanceAuthSettingsQuery(enabled = true) {
   return useQuery({
     queryKey: qk.instanceAuthSettings,
     queryFn: () => getInstanceAuthSettings(),
+    enabled,
   });
 }
 
@@ -233,10 +234,11 @@ export function useUpdateInstanceTelegramSettings() {
 
 // What a new project starts with on this instance. Projects that already exist are
 // untouched by a change here.
-export function useInstanceProjectDefaultsQuery() {
+export function useInstanceProjectDefaultsQuery(enabled: boolean) {
   return useQuery({
     queryKey: qk.instanceProjectDefaults,
     queryFn: () => getInstanceProjectDefaults(),
+    enabled,
   });
 }
 
@@ -248,10 +250,11 @@ export function useUpdateInstanceProjectDefaults() {
   });
 }
 
-export function useInstanceSharingSettingsQuery() {
+export function useInstanceSharingSettingsQuery(enabled: boolean) {
   return useQuery({
     queryKey: qk.instanceSharingSettings,
     queryFn: () => getInstanceSharingSettings(),
+    enabled,
   });
 }
 
@@ -263,10 +266,11 @@ export function useUpdateInstanceSharingSettings() {
   });
 }
 
-export function useInstanceApiDocsSettingsQuery() {
+export function useInstanceApiDocsSettingsQuery(enabled: boolean) {
   return useQuery({
     queryKey: qk.instanceApiDocsSettings,
     queryFn: () => getInstanceApiDocsSettings(),
+    enabled,
   });
 }
 
@@ -278,17 +282,18 @@ export function useUpdateInstanceApiDocsSettings() {
   });
 }
 
-export function useInstanceApiKeySettingsQuery() {
+export function useInstanceApiKeySettingsQuery(enabled: boolean) {
   return useQuery({
     queryKey: qk.instanceApiKeySettings,
     queryFn: () => getInstanceApiKeySettings(),
+    enabled,
   });
 }
 
 export function useUpdateInstanceApiKeySettings() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: ApiKeySettings) => updateInstanceApiKeySettings(body),
+    mutationFn: (body: ApiKeySettingsBody) => updateInstanceApiKeySettings(body),
     onSuccess: (data) => qc.setQueryData(qk.instanceApiKeySettings, data),
   });
 }
@@ -323,10 +328,11 @@ export function useTestEmailDraft() {
 }
 
 // What applies to every team's agents: how long their run traces are kept.
-export function useInstanceAgentSettingsQuery() {
+export function useInstanceAgentSettingsQuery(enabled: boolean) {
   return useQuery({
     queryKey: qk.instanceAgentSettings,
     queryFn: () => getInstanceAgentSettings(),
+    enabled,
   });
 }
 
@@ -339,10 +345,11 @@ export function useUpdateInstanceAgentSettings() {
 }
 
 // The sites that may frame the public pages.
-export function useInstanceEmbedSitesQuery() {
+export function useInstanceEmbedSitesQuery(enabled: boolean) {
   return useQuery({
     queryKey: qk.instanceEmbedSites,
     queryFn: () => getInstanceEmbedSites(),
+    enabled,
   });
 }
 
@@ -419,14 +426,12 @@ export function useInstanceUserQuery(userId: string) {
 export function useDeleteInstanceUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { userId: string; withProjects: boolean }) =>
-      deleteInstanceUser(input.userId, input.withProjects),
-    onSuccess: (_data, input) => {
-      qc.removeQueries({ queryKey: qk.instanceUser(input.userId) });
+    mutationFn: deleteInstanceUser,
+    onSuccess: (_data, userId) => {
+      qc.removeQueries({ queryKey: qk.instanceUser(userId) });
       void qc.invalidateQueries({ queryKey: qk.anyInstanceUsers });
-      // Deleting the projects the user owned alone changes the sidebar's project
-      // list and every project-scoped list the session holds.
-      if (input.withProjects) void qc.invalidateQueries({ queryKey: qk.projects });
+      // What the account owned alone passes to its workspace's owner, who may be the reader.
+      void qc.invalidateQueries({ queryKey: qk.projects });
     },
   });
 }

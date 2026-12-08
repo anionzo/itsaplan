@@ -1064,6 +1064,12 @@
         "week": "mỗi tuần",
         "month": "mỗi tháng"
       }
+    },
+    "locked": {
+      "title": "Không gian làm việc này đang bị khóa",
+      "description": "Chủ sở hữu của nó có nhiều không gian làm việc hơn giới hạn của phiên bản này. Không có gì bị xóa, và nó sẽ mở lại với It's a Plan Pro.",
+      "badge": "Đã khóa",
+      "named": "{name} (đã khóa)"
     }
   }
 }

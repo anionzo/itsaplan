@@ -42,6 +42,7 @@
     "labels": "Labels",
     "estimatePoints": "Story points",
     "estimateTime": "Time estimate",
+    "loggedTime": "Logged time",
     "startDate": "Start date",
     "dueDate": "Due date",
     "created": "Created",
@@ -64,6 +65,10 @@
     "month": "Month",
     "byDay": "By day",
     "byWeek": "By week"
+  },
+  "subtaskFilters": {
+    "all": "All",
+    "open": "Open only"
   },
   "weekStart": {
     "6": "Saturday",
@@ -90,6 +95,7 @@
     "nestedInCard": "Inside parent card",
     "nestedInRow": "Inside parent row",
     "subtasksCollapsed": "Start collapsed",
+    "subtaskFilter": "Show",
     "groupsCollapsed": "Groups start collapsed",
     "placeBy": "Place by",
     "mode": "Mode",

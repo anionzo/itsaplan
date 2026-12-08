@@ -29,12 +29,12 @@ export const vi: EmailLocaleTexts = {
       button: 'Đăng nhập',
     },
     inviteProject: {
-      subject: "Bạn được mời vào {project} trên It's a Plan",
+      subject: 'Bạn được mời vào {project} trên {site_name}',
       body: `{inviter} đã mời bạn tham gia {project} với vai trò {role}.\n\n${INVITE_NEXT}`,
       button: 'Mở lời mời',
     },
     inviteTeam: {
-      subject: "Bạn được mời vào {team} trên It's a Plan",
+      subject: 'Bạn được mời vào {team} trên {site_name}',
       body: `{inviter} đã mời bạn tham gia nhóm {team} với vai trò {role}.\n\n${INVITE_NEXT}`,
       button: 'Mở lời mời',
     },
@@ -74,8 +74,8 @@ export const vi: EmailLocaleTexts = {
       button: 'Mở tài liệu',
     },
     test: {
-      subject: "Email thử nghiệm It's a Plan",
-      body: "Nếu đọc được email này, email của It's a Plan hoạt động.",
+      subject: 'Email thử nghiệm {site_name}',
+      body: 'Nếu đọc được email này, email của {site_name} hoạt động.',
       button: '',
     },
   },

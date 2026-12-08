@@ -1,10 +1,10 @@
 {
-  "label": "Ласкаво просимо до It's a Plan",
+  "label": "Ласкаво просимо до {app}",
   "goTo": "Перейти до слайда {number}",
   "next": "Далі",
   "start": "Почати",
   "getInPro": "Отримати це в Pro",
-  "proNote": "Доступно в Cloud і Self-hosted Pro.",
+  "proNote": "Доступно в It's a Plan Pro.",
   "replay": "Відкрити огляд продукту",
   "slides": {
     "dashboards": {

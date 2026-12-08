@@ -76,6 +76,9 @@
     "hide": "Ẩn khỏi dự án của tôi",
     "unhide": "Hiện trong dự án của tôi",
     "noHiddenProjects": "Không có dự án ẩn",
-    "hiddenTag": "Đã ẩn"
+    "hiddenTag": "Đã ẩn",
+    "teamEmptyHint": "Tạo dự án đầu tiên trong nhóm này.",
+    "teamEmptyReadOnlyHint": "Chỉ chủ sở hữu và quản lý nhóm mới có thể tạo dự án.",
+    "createProject": "Tạo dự án"
   }
 }

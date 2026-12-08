@@ -236,7 +236,9 @@
     "answerLimit": "Giới hạn độ dài câu trả lời",
     "answerLimitHint": "Số ký tự của câu trả lời agent được lưu. Phần còn lại bị cắt. Chat hiển thị toàn bộ câu trả lời, nhưng agent bên ngoài chỉ nhận lại phần đã lưu làm lịch sử. 0 nghĩa là không giới hạn.",
     "answerLimitInvalid": "Nhập một số nguyên từ 0 đến {max, number}.",
-    "answerLimitNone": "Không giới hạn. Câu trả lời dài được lưu nguyên vẹn và có thể khiến danh sách lần chạy agent tải chậm."
+    "answerLimitNone": "Không giới hạn. Câu trả lời dài được lưu nguyên vẹn và có thể khiến danh sách lần chạy agent tải chậm.",
+    "personalWorkspacesLocked": "Tài khoản mới không có không gian làm việc riêng mà làm việc trong các nhóm được mời. Các không gian làm việc hiện có được giữ nguyên. Không gian làm việc cho từng người có trong It's a Plan Pro.",
+    "keyRequestsPerMinuteHintCapped": "Số yêu cầu mỗi khóa có thể gửi mỗi phút, gồm cả lệnh gọi công cụ MCP, tối đa {max}. Mỗi bản sao API đếm riêng. Đặt 0 để giữ giới hạn là {max}."
   },
   "authentication": {
     "saved": "Đã lưu cài đặt xác thực",
@@ -572,7 +574,8 @@
       "inviter": "Người gửi lời mời",
       "project": "Tên dự án",
       "team": "Tên nhóm",
-      "role": "Vai trò sau khi tham gia"
+      "role": "Vai trò sau khi tham gia",
+      "site_name": "Tên phiên bản"
     }
   },
   "authProvider": {

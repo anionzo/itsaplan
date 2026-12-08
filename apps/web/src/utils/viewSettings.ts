@@ -35,6 +35,7 @@ export type DisplayProperty =
   | 'labels'
   | 'estimatePoints'
   | 'estimateTime'
+  | 'loggedTime'
   | 'startDate'
   | 'dueDate'
   | 'created'
@@ -69,6 +70,7 @@ export const DISPLAY_PROPERTIES: DisplayProperty[] = [
   'labels',
   'estimatePoints',
   'estimateTime',
+  'loggedTime',
   'startDate',
   'dueDate',
   'created',
@@ -76,11 +78,11 @@ export const DISPLAY_PROPERTIES: DisplayProperty[] = [
   'statusAge',
 ];
 
-// The grouping fields and display properties that need a section or an estimate
-// kind the project can have off. Grouping by one while its section is off would
-// render columns for something the project does not show, and its property would
-// print a value from there; an estimate property would offer a field the project
-// does not use.
+// The grouping fields and display properties that depend on a project setting
+// that can be off: an optional section, an estimate kind, or time logging.
+// Grouping by one while its section is off would render columns for something
+// the project does not show, and its property would print a value from there; an
+// estimate or logged-time property would offer a field the project does not use.
 const SECTION_FIELDS: Partial<
   Record<BuiltinGroupField | DisplayProperty, keyof ProjectFeatureSet>
 > = {
@@ -88,6 +90,7 @@ const SECTION_FIELDS: Partial<
   cycle: 'cycles',
   estimatePoints: 'pointsEstimate',
   estimateTime: 'timeEstimate',
+  loggedTime: 'timeLogging',
 };
 
 // Whether a grouping field or display property applies to a project: the ones behind
@@ -128,6 +131,11 @@ export const WEEK_STARTS: WeekStart[] = [6, 0, 1];
 // per week.
 export type CalendarMode = 'month' | 'byDay' | 'byWeek';
 export const CALENDAR_MODES: CalendarMode[] = ['month', 'byDay', 'byWeek'];
+
+// Which subtasks a parent lists: every one, or only those neither done nor canceled.
+// The done/total count still counts every one.
+export type SubtaskFilter = 'all' | 'open';
+export const SUBTASK_FILTERS: SubtaskFilter[] = ['all', 'open'];
 export const CALENDAR_MAX_DAYS = 7;
 export const CALENDAR_MAX_WEEKS = 4;
 
@@ -154,6 +162,7 @@ export interface ViewSettings {
   // and a progress bar. A card unfolds on its own from there; changing this folds
   // or unfolds every card again.
   collapseSubtasks: boolean;
+  subtaskFilter: SubtaskFilter;
   properties: PropertyKey[];
   timelineScale: TimelineScale;
   // Initial Timeline group state. Individual group toggles are transient and do
@@ -196,6 +205,7 @@ const COMMON: Omit<ViewSettings, 'group' | 'subgroup' | 'properties' | 'sort' | 
   showSubtasks: true,
   separateSubtasks: false,
   collapseSubtasks: false,
+  subtaskFilter: 'open',
   timelineScale: 'week',
   timelineCollapseAll: false,
   calendarDateField: 'dueDate',
@@ -325,6 +335,9 @@ export function normalizeViewSettings(
       typeof s.separateSubtasks === 'boolean' ? s.separateSubtasks : d.separateSubtasks,
     collapseSubtasks:
       typeof s.collapseSubtasks === 'boolean' ? s.collapseSubtasks : d.collapseSubtasks,
+    subtaskFilter: SUBTASK_FILTERS.includes(s.subtaskFilter as SubtaskFilter)
+      ? (s.subtaskFilter as SubtaskFilter)
+      : d.subtaskFilter,
     // Stored order is preserved as-is (it is the Table column order, reorderable
     // by drag); only unknown entries are dropped. A since-deleted custom field's
     // key stays until the next reorder, and is ignored when rendering.

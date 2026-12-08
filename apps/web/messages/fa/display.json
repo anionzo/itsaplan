@@ -42,6 +42,7 @@
     "labels": "برچسب‌ها",
     "estimatePoints": "استوری پوینت",
     "estimateTime": "برآورد زمان",
+    "loggedTime": "زمان ثبت‌شده",
     "startDate": "تاریخ شروع",
     "dueDate": "تاریخ سررسید",
     "created": "ایجاد شده",
@@ -64,6 +65,10 @@
     "month": "ماه",
     "byDay": "روزانه",
     "byWeek": "هفتگی"
+  },
+  "subtaskFilters": {
+    "all": "همه",
+    "open": "فقط باز"
   },
   "weekStart": {
     "6": "شنبه",
@@ -90,6 +95,7 @@
     "nestedInCard": "داخل کارت والد",
     "nestedInRow": "داخل ردیف والد",
     "subtasksCollapsed": "شروع به‌صورت جمع‌شده",
+    "subtaskFilter": "نمایش",
     "groupsCollapsed": "شروع با گروه‌های جمع‌شده",
     "placeBy": "قرارگیری بر اساس",
     "mode": "نما",
